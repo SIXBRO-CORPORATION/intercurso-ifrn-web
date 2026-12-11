@@ -61,6 +61,82 @@ nos arquivos staged e `typecheck`.
 11. **Documentação acompanha o código.** Alteração em rota, acesso, sessão, camada, token de UI ou
     canal realtime atualiza o documento correspondente na mesma mudança.
 
+## Como navegar (estratégia de indexação)
+
+Ordem para localizar qualquer coisa, do mais barato ao mais caro:
+
+1. **Rota → arquivo:** tabela "Índice de rotas" abaixo (a chave do registro leva à página e à view).
+2. **Assunto → doc → seção:** tabelas "Índice da documentação" e "Seções por documento". Ler só a
+   seção indicada (`grep -n "^## " docs/X.md`), não o arquivo inteiro. Todo doc começa com
+   "Resumo operacional".
+3. **Feature → arquivos:** tabela "Índice de features". Cada feature expõe a API pública em
+   `index.ts`; começar por ele.
+4. **Nome conhecido → grep:** convenções de nome abaixo permitem achar por padrão, sem listar pastas.
+5. Só então abrir o arquivo. Evitar varrer `app/src` inteiro.
+
+Padrões de nome (dentro de `app/src/features/<f>/`):
+
+| Procurando | Padrão |
+| --- | --- |
+| Chamada HTTP | `repositories/<f>-repository.ts` |
+| Schema Zod / tipo da API | `schemas/<f>-schema.ts` |
+| Hook de leitura ou escrita | `hooks/use-*.ts` |
+| Tela inteira (montada pela página) | `components/*-view.tsx` |
+| Regra de negócio pura | `utils/*.ts` (teste ao lado, `*.test.ts`) |
+| Mensagem de erro traduzida do backend | `utils/*-error.ts` |
+| Constantes / rótulos | `constants/index.ts` |
+| Endpoint | `core/config/endpoints/index.ts` (`<DOMINIO>_API`) |
+| Caminho de rota | `core/routes/route-registry.ts` (`ROUTES`) |
+| Fixtures de teste | `src/tests/*-fixtures.ts` |
+
+### Índice de rotas (chave → caminho → acesso → onde está)
+
+| Chave | Caminho | Acesso | Página (`app/app/`) | View / feature |
+| --- | --- | --- | --- | --- |
+| `home` | `/` | público | `page.tsx` | redireciona para `matches` |
+| `login` | `/login` | público | `(auth)/login` | `features/auth` (`LoginButton`) |
+| `authCallback` | `/auth/callback` | público | `(auth)/auth/callback` | `features/auth/services/auth-service.ts` |
+| `matches` | `/partidas` | público | `(public)/partidas` | `match/components/match-list-view.tsx` |
+| `match` | `/partidas/:id` | público | `(public)/partidas/[id]` | `match/components/match-detail-view.tsx` |
+| `modalities` | `/modalidades` | público | `(public)/modalidades` | `modality/components/modality-list-view.tsx` |
+| `modalityTeams` | `/modalidades/:id/times` | USER | `(public)/modalidades/[id]/times` | `team/components/team-list-view.tsx` |
+| `myTeams` | `/equipes` | USER | `(dashboard)/equipes` | `team/components/my-teams-view.tsx` |
+| `profile` | `/perfil` | USER | `(dashboard)/perfil` | `shell/components/profile-view.tsx` |
+| `manageMatches` | `/partidas/gerenciar` | MONITOR | `(dashboard)/partidas/gerenciar` | `match/components/monitor-match-view.tsx` |
+| `manageMatch` | `/partidas/gerenciar/:id` | MONITOR | `(dashboard)/partidas/gerenciar/[id]` | `match/components/management/match-console-view.tsx` |
+| `seasons` | `/temporadas` | MONITOR | `(dashboard)/temporadas` | `season/components/season-list.tsx` |
+| `seasonCreate` | `/temporadas/nova` | MONITOR | `(dashboard)/temporadas/nova` | `season/components/create-season-form.tsx` |
+| `season` | `/temporadas/:id` | MONITOR | `(dashboard)/temporadas/[id]` | `season/components/season-detail-view.tsx` |
+
+Fonte da verdade é `route-registry.ts`; esta tabela é só atalho. Ao mexer em rota, atualizá-la junto.
+
+### Índice de features (`app/src/features/`)
+
+| Feature | Responsabilidade | API pública | Pontos de entrada |
+| --- | --- | --- | --- |
+| `auth` | login SUAP, sessão, guards | via `contexts/` e `components/` | `contexts/auth-context.tsx`, `services/auth-service.ts`, `components/auth-guard.tsx`, `components/access-gate.tsx` |
+| `match` | partidas públicas, console do monitor, tempo real | sem `index.ts` ainda | `repositories/match-repository.ts`, `hooks/use-match-live.ts`, `hooks/use-matches-live.ts`, `components/management/` |
+| `modality` | modalidades e regras de gênero/tamanho | `index.ts` | `hooks/use-modalities.ts`, `utils/modality-rules.ts` |
+| `season` | temporadas, período de inscrição | `index.ts` | `hooks/use-active-season.ts`, `utils/registration-state.ts`, `utils/create-season.ts` |
+| `shell` | layout autenticado, navegação, perfil | — | `components/app-shell.tsx`, `constants/nav.ts` |
+| `team` | equipes, criação em 3 passos, convite | — | `components/create-team-dialog.tsx`, `hooks/use-create-team.ts`, `repositories/team-repository.ts` |
+
+Infra e utilidades transversais:
+
+| Assunto | Arquivo |
+| --- | --- |
+| Cliente HTTP (`api`, `authHttp`, refresh) | `app/src/lib/axios.ts` |
+| Provider do TanStack Query | `app/src/lib/query-provider.tsx` |
+| Sessão em memória | `app/src/core/auth/session-store.ts` |
+| Cliente SSE | `app/src/infrastructure/realtime/realtime-client.ts` |
+| Contratos realtime | `app/src/core/realtime/types.ts` |
+| Retorno pós-login | `app/src/infrastructure/storage/return-to-storage.ts` |
+| Envelope de resposta da API | `app/src/shared/schemas/envelope-schema.ts` |
+| Estados de loading/erro/vazio | `app/src/shared/components/request-states.tsx` |
+| Primitivos shadcn | `app/src/shared/components/ui/` |
+| Tokens de design | `app/app/globals.css` |
+| Barreira de rotas fora do registro | `app/proxy.ts` |
+
 ## Índice da documentação
 
 | Tarefa | Documento |
@@ -73,6 +149,18 @@ nos arquivos staged e `typecheck`.
 | Componentes de UI, tokens de design, CLI do shadcn, referências visuais | `docs/SHADCN_UI.md` |
 | Bibliotecas adotadas, variáveis de ambiente | `docs/stack.md` |
 | Subir o ambiente, Docker, branches | `README.md` |
+
+### Seções por documento (ler só a que interessa)
+
+| Documento | Seções úteis |
+| --- | --- |
+| `docs/ROUTING.md` | Estrutura do registro · `href` · `findRoute` · `proxy.ts` · Controle de acesso na UI · Procedimentos (criar, renomear, remover rota, alterar papel, query string) · Armadilhas |
+| `docs/AUTH.md` | Modelo de sessão · Fluxos (bootstrap, login, renovação, logout, caminho de retorno) · Guards e papéis · Como usar em código novo · Armadilhas |
+| `docs/ARCHITECTURE.md` | Mapa de pastas · Camadas · Anatomia de uma feature · Fluxo de dados (repositório, hooks) · Server × Client · Criar uma feature nova · Correspondência com o backend |
+| `docs/CONVENTIONS.md` | Idioma · Nomenclatura · Onde colocar cada código · Componentes React · Imports · Testes · Qualidade · Commits e branches |
+| `docs/REALTIME.md` | Fluxo · Contrato (ticket, stream) · Cliente · Como consumir numa feature · Criar um canal novo · Limitações |
+| `docs/SHADCN_UI.md` | Estado do shadcn · Tokens (cores, raios, tipografia, foco) · Componentes compartilhados · Adicionar um primitivo · Regras de uso |
+| `docs/stack.md` | Uso por tema (axios, Query, Zod, datas, Vitest, Next 16) · Variáveis de ambiente |
 
 Design de referência das telas: <https://claude.ai/artifact/BGjB6wgKdurEECsmVbVmPw#web> (consultar só a tela em implementação).
 
