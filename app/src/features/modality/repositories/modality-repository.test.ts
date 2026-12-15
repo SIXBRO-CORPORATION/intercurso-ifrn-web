@@ -1,7 +1,7 @@
 import { AxiosError, type InternalAxiosRequestConfig } from "axios"
 import { beforeEach, describe, expect, it } from "vitest"
 import { api } from "@/lib/axios"
-import { listModalities } from "./modality-repository"
+import { createModality, listAllModalities, listModalities, setModalityActive } from "./modality-repository"
 
 const modality = {
   modality_id: "m1",
@@ -54,5 +54,61 @@ describe("listModalities", () => {
   it("repassa erros de rede/HTTP", async () => {
     status = 500
     await expect(listModalities(undefined, signal)).rejects.toThrow()
+  })
+})
+
+describe("createModality", () => {
+  const input = { name: "Futsal", min_members: 5, max_members: 10, gender_mode: "MALE", num_periods: 2, period_durations_minutes: 20, score_type: "GOALS" } as const
+  const created = {
+    modality_id: "m1",
+    name: "Futsal",
+    min_members: 5,
+    max_members: 10,
+    gender_mode: "MALE",
+    min_male_members: null,
+    min_female_members: null,
+    active: true,
+    configuration: { num_periods: 2, period_durations_minutes: 20, score_type: "GOALS", metadata: null },
+    message: "Modalidade cadastrada com sucesso!",
+  }
+
+  it("envia POST com o corpo e devolve a modalidade criada", async () => {
+    reply = { data: created }
+    const result = await createModality(input)
+    expect(calls[0].method).toBe("post")
+    expect(calls[0].url).toBe("/api/modality/")
+    expect(JSON.parse(calls[0].data)).toEqual(input)
+    expect(result.modality_id).toBe("m1")
+  })
+
+  it("rejeita resposta fora do contrato e repassa erros HTTP", async () => {
+    reply = { data: { ...created, gender_mode: "OUTRO" } }
+    await expect(createModality(input)).rejects.toThrow()
+    status = 400
+    await expect(createModality(input)).rejects.toThrow()
+  })
+})
+
+describe("setModalityActive", () => {
+  it("envia PATCH com active e devolve o estado novo", async () => {
+    reply = { data: { modality_id: "m 1", name: "Futsal", active: false, message: "Modalidade desativada com sucesso!" } }
+    const result = await setModalityActive("m 1", false)
+    expect(calls[0].method).toBe("patch")
+    expect(calls[0].url).toBe("/api/modality/m%201/")
+    expect(JSON.parse(calls[0].data)).toEqual({ active: false })
+    expect(result.active).toBe(false)
+  })
+
+  it("repassa 404", async () => {
+    status = 404
+    await expect(setModalityActive("x", true)).rejects.toThrow()
+  })
+})
+
+describe("listAllModalities", () => {
+  it("lê /admin e aceita data nulo", async () => {
+    reply = { data: null }
+    expect(await listAllModalities(signal)).toEqual([])
+    expect(calls[0].url).toBe("/api/modality/admin")
   })
 })

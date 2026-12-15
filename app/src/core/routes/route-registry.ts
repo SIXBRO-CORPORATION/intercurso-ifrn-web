@@ -7,6 +7,7 @@ export const ROUTES = {
   matches: { path: "/partidas", access: "public" },
   match: { path: "/partidas/:id", access: "public" },
   modalities: { path: "/modalidades", access: "public" },
+  manageModalities: { path: "/modalidades/gerenciar", access: { minRole: "MONITOR" } },
   modalityTeams: { path: "/modalidades/:id/times", access: { minRole: "USER" } },
   myTeams: { path: "/equipes", access: { minRole: "USER" } },
   profile: { path: "/perfil", access: { minRole: "USER" } },
