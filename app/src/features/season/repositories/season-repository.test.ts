@@ -1,9 +1,12 @@
 import { AxiosError, type InternalAxiosRequestConfig } from "axios"
 import { beforeEach, describe, expect, it } from "vitest"
 import { api } from "@/lib/axios"
-import { createSeason, getSeason, listSeasons } from "./season-repository"
+import { countPendingMatches, createSeason, finishSeason, getSeason, listSeasons } from "./season-repository"
 
 const season = { season_id: "s1", name: "Intercurso 2026", year: 2026, status: "DRAFT", active: false }
+
+const withoutYear = { season_id: "s1", name: "Intercurso 2026", status: "DRAFT", active: false }
+const finishedPayload = { ...withoutYear, status: "FINISHED", active: false, finished_at: "2026-12-01T10:00:00", message: "ok" }
 
 let reply: unknown
 let status: number
@@ -83,5 +86,39 @@ describe("createSeason", () => {
     const body = calls[0].data as FormData
     expect(body.has("registration_start_date")).toBe(false)
     expect(body.has("rules_document")).toBe(false)
+  })
+})
+
+describe("finishSeason", () => {
+  it("envia o nome de confirmação e devolve a temporada finalizada", async () => {
+    reply = { data: finishedPayload }
+    const result = await finishSeason("s 1", "Intercurso 2026")
+    expect(calls[0].method).toBe("post")
+    expect(calls[0].url).toBe("/api/season/s%201/finish")
+    expect(JSON.parse(calls[0].data)).toEqual({ confirmation_name: "Intercurso 2026" })
+    expect(result.status).toBe("FINISHED")
+  })
+
+  it("repassa o erro HTTP e rejeita resposta inválida", async () => {
+    status = 400
+    await expect(finishSeason("s1", "x")).rejects.toThrow()
+    status = 200
+    reply = { data: { ...finishedPayload, status: "OUTRO" } }
+    await expect(finishSeason("s1", "x")).rejects.toThrow()
+  })
+})
+
+describe("countPendingMatches", () => {
+  it("soma agendadas e em andamento da temporada, uma consulta por status", async () => {
+    reply = { data: { items: [], total: 2, page: 1, size: 1 } }
+    expect(await countPendingMatches("s1", signal)).toBe(4)
+    expect(calls).toHaveLength(2)
+    expect(calls.map((c) => c.params.get("status")).sort()).toEqual(["IN_PROGRESS", "SCHEDULED"])
+    expect(calls.every((c) => c.url === "/api/match/" && c.params.get("season_id") === "s1" && c.params.get("size") === "1")).toBe(true)
+  })
+
+  it("repassa o erro HTTP", async () => {
+    status = 500
+    await expect(countPendingMatches("s1", signal)).rejects.toThrow()
   })
 })

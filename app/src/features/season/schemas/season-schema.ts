@@ -58,3 +58,9 @@ export const createSeasonFormSchema = z
 
 export type CreateSeasonFormInput = z.input<typeof createSeasonFormSchema>
 export type CreateSeasonForm = z.output<typeof createSeasonFormSchema>
+
+// A resposta de /finish é SeasonStatusResponse: não traz `year`.
+export const finishedSeasonResponseSchema = envelopeSchema(seasonSchema.omit({ year: true }).extend({ finished_at: z.string().nullish() }))
+
+// Só o total interessa para contar partidas pendentes; o resto da página é ignorado.
+export const matchTotalResponseSchema = envelopeSchema(z.object({ total: z.number().int() }))
