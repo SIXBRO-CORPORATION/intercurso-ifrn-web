@@ -17,7 +17,7 @@ Executados dentro de `app/` (o ambiente de desenvolvimento normal é o Docker de
 | --- | --- |
 | `npm run dev` | servidor de desenvolvimento |
 | `npm run lint` | ESLint |
-| `npm run typecheck` | `tsc --noEmit` |
+| `npm run typecheck` | `next typegen` + `tsc --noEmit` |
 | `npm test` | Vitest (`vitest run`), com os projetos `unit` e `components` |
 | `npm run build` | build de produção (`output: "standalone"`) |
 

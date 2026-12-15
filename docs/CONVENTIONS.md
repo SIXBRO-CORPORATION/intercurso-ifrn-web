@@ -129,7 +129,7 @@ Executados dentro de `app/`:
 | Comando | Função |
 | --- | --- |
 | `npm run lint` | ESLint (`eslint-config-next` core-web-vitals + TypeScript) |
-| `npm run typecheck` | `tsc --noEmit` |
+| `npm run typecheck` | `next typegen` + `tsc --noEmit` |
 | `npm test` | Vitest |
 | `npm run build` | build de produção (`output: "standalone"`) |
 
