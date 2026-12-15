@@ -1,0 +1,67 @@
+import { z } from "zod"
+import { envelopeSchema } from "@/shared/schemas/envelope-schema"
+
+export const BRACKET_STATUSES = ["DRAFT", "ACTIVE", "FINISHED"] as const
+export const BRACKET_FORMATS = ["KNOCKOUT", "GROUP_STAGE_KNOCKOUT", "ROUND_ROBIN", "TRIANGULAR"] as const
+
+export const bracketSummarySchema = z.object({
+  bracket_id: z.string(),
+  season_id: z.string(),
+  modality_id: z.string(),
+  modality_name: z.string().nullish(),
+  format: z.enum(BRACKET_FORMATS),
+  status: z.enum(BRACKET_STATUSES),
+  total_matches: z.number().int(),
+  started_matches: z.number().int(),
+  finished_matches: z.number().int(),
+  available_actions: z.array(z.string()),
+})
+
+export const bracketMatchSchema = z.object({
+  match_id: z.string(),
+  bracket_id: z.string(),
+  group_name: z.string().nullish(),
+  team1_id: z.string().nullish(),
+  team1_name: z.string().nullish(),
+  team2_id: z.string().nullish(),
+  team2_name: z.string().nullish(),
+  scheduled_date: z.string().nullish(),
+  match_type: z.string(),
+  match_category: z.string(),
+  status: z.enum(["SCHEDULED", "IN_PROGRESS", "FINISHED"]),
+  round_name: z.string().nullish(),
+  round_order: z.number().int().nullish(),
+})
+
+const groupTeamSchema = z.object({
+  team_id: z.string(),
+  team_name: z.string().nullish(),
+  points: z.number().int(),
+  wins: z.number().int(),
+  draws: z.number().int(),
+  losses: z.number().int(),
+  goals_for: z.number().int(),
+  goals_against: z.number().int(),
+  goals_difference: z.number().int(),
+})
+
+const groupSchema = z.object({
+  group_id: z.string(),
+  name: z.string(),
+  display_order: z.number().int().nullish(),
+  teams: z.array(groupTeamSchema),
+})
+
+export const bracketDetailSchema = bracketSummarySchema.extend({
+  classified_per_group: z.number().int().nullish(),
+  groups: z.array(groupSchema),
+  matches: z.array(bracketMatchSchema),
+})
+
+export const bracketListResponseSchema = envelopeSchema(z.array(bracketSummarySchema).nullable())
+export const bracketDetailResponseSchema = envelopeSchema(bracketDetailSchema)
+export const bracketMatchListResponseSchema = envelopeSchema(z.array(bracketMatchSchema))
+
+export type BracketSummary = z.infer<typeof bracketSummarySchema>
+export type BracketDetail = z.infer<typeof bracketDetailSchema>
+export type BracketMatch = z.infer<typeof bracketMatchSchema>
