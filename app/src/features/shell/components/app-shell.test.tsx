@@ -25,7 +25,7 @@ describe("AppShell", () => {
     state.pathname = "/partidas/abc"
     renderShell()
 
-    expect(names()).toEqual(["Jogos", "Modalidades"])
+    expect(names()).toEqual(["Jogos", "Chaveamento", "Modalidades"])
     expect(nav().getByRole("link", { name: "Jogos" }).getAttribute("aria-current")).toBe("page")
     expect(screen.getByText("Intercurso 2026")).toBeTruthy()
     expect(screen.getAllByRole("link", { name: /Entrar com SUAP/ }).length).toBeGreaterThan(0)
@@ -36,7 +36,7 @@ describe("AppShell", () => {
     state.auth = { status: "authenticated", user: { name: "Pedro", role: "USER" } }
     renderShell()
 
-    expect(names()).toEqual(["Jogos", "Modalidades", "Minhas equipes"])
+    expect(names()).toEqual(["Jogos", "Chaveamento", "Modalidades", "Minhas equipes"])
     expect(screen.queryByRole("link", { name: /Entrar/ })).toBeNull()
     expect(screen.getAllByRole("link", { name: "Perfil" })[0].getAttribute("href")).toBe("/perfil")
   })
