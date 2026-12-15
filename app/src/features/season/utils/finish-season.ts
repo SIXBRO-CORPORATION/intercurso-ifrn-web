@@ -22,6 +22,6 @@ export function parseFinishSeasonError(error: unknown) {
   if (status === 404) return "Temporada não encontrada."
   if (status === 422) return "Informe o nome da temporada para confirmar."
   // O backend devolve mensagens em português para as regras de negócio (status, nome de confirmação).
-  if ((status === 400 || status === 409) && typeof data?.error === "string" && data.error) return data.error
+  if ((status === 400 || status === 409) && typeof data === "object" && data !== null && typeof data.error === "string" && data.error) return data.error
   return GENERIC
 }
