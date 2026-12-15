@@ -99,6 +99,7 @@ Padrões de nome (dentro de `app/src/features/<f>/`):
 | `matches` | `/partidas` | público | `(public)/partidas` | `match/components/match-list-view.tsx` |
 | `match` | `/partidas/:id` | público | `(public)/partidas/[id]` | `match/components/match-detail-view.tsx` |
 | `modalities` | `/modalidades` | público | `(public)/modalidades` | `modality/components/modality-list-view.tsx` |
+| `manageModalities` | `/modalidades/gerenciar` | MONITOR | `(dashboard)/modalidades/gerenciar` | `modality/components/modality-admin-view.tsx` |
 | `modalityTeams` | `/modalidades/:id/times` | USER | `(public)/modalidades/[id]/times` | `team/components/team-list-view.tsx` |
 | `myTeams` | `/equipes` | USER | `(dashboard)/equipes` | `team/components/my-teams-view.tsx` |
 | `profile` | `/perfil` | USER | `(dashboard)/perfil` | `shell/components/profile-view.tsx` |
