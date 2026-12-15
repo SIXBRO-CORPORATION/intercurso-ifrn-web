@@ -1,3 +1,6 @@
 export { useAllModalities, useModalities } from "./hooks/use-modalities"
-export type { GenderMode, Modality } from "./schemas/modality-schema"
+export { useCreateModality, useSetModalityActive } from "./hooks/use-modality-mutations"
+export type { CreateModalityForm, GenderMode, Modality } from "./schemas/modality-schema"
+export { createModalityFormSchema } from "./schemas/modality-schema"
+export { parseModalityError } from "./utils/modality-error"
 export { getGenderModeLabel, getTeamSizeLabel, isGenderCompatible } from "./utils/modality-rules"

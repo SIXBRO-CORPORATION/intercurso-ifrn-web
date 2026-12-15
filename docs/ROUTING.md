@@ -63,6 +63,7 @@ desconhecido vindo do backend é tratado como `USER`. `"public"` não exige sess
 | `matches` | `/partidas` | público | `(public)` |
 | `match` | `/partidas/:id` | público | `(public)` |
 | `modalities` | `/modalidades` | público | `(public)` |
+| `manageModalities` | `/modalidades/gerenciar` | MONITOR | `(dashboard)` |
 | `modalityTeams` | `/modalidades/:id/times` | USER | `(public)` + `AuthGuard` na página |
 | `myTeams` | `/equipes` | USER | `(dashboard)` |
 | `profile` | `/perfil` | USER | `(dashboard)` |
