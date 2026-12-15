@@ -1,7 +1,15 @@
 import { isAxiosError } from "axios"
-import { ACTIVE_SEASON_API, SEASON_API } from "@/core/config/endpoints"
+import { ACTIVE_SEASON_API, MATCH_API, SEASON_API } from "@/core/config/endpoints"
 import { api } from "@/lib/axios"
-import { activeSeasonSchema, createdSeasonResponseSchema, type CreateSeasonForm, seasonDetailResponseSchema, seasonListSchema } from "../schemas/season-schema"
+import {
+  activeSeasonSchema,
+  createdSeasonResponseSchema,
+  type CreateSeasonForm,
+  finishedSeasonResponseSchema,
+  matchTotalResponseSchema,
+  seasonDetailResponseSchema,
+  seasonListSchema,
+} from "../schemas/season-schema"
 
 export async function getActiveSeason(signal: AbortSignal) {
   try {
@@ -37,4 +45,21 @@ export async function createSeason(form: CreateSeasonForm & { rules_document?: F
   if (form.rules_document) body.append("rules_document", form.rules_document)
   const { data } = await api.post(SEASON_API, body)
   return createdSeasonResponseSchema.parse(data).data
+}
+
+export async function finishSeason(id: string, confirmationName: string) {
+  const { data } = await api.post(`${SEASON_API}${encodeURIComponent(id)}/finish`, { confirmation_name: confirmationName })
+  return finishedSeasonResponseSchema.parse(data).data
+}
+
+// size=1: só o `total` importa. Uma consulta por status, em paralelo.
+export async function countPendingMatches(seasonId: string, signal: AbortSignal) {
+  const totals = await Promise.all(
+    (["SCHEDULED", "IN_PROGRESS"] as const).map(async (status) => {
+      const params = new URLSearchParams({ season_id: seasonId, status, size: "1" })
+      const { data } = await api.get(MATCH_API, { params, signal })
+      return matchTotalResponseSchema.parse(data).data.total
+    }),
+  )
+  return totals[0] + totals[1]
 }
