@@ -98,6 +98,7 @@ Padrões de nome (dentro de `app/src/features/<f>/`):
 | `authCallback` | `/auth/callback` | público | `(auth)/auth/callback` | `features/auth/services/auth-service.ts` |
 | `matches` | `/partidas` | público | `(public)/partidas` | `match/components/match-list-view.tsx` |
 | `match` | `/partidas/:id` | público | `(public)/partidas/[id]` | `match/components/match-detail-view.tsx` |
+| `bracket` | `/chaveamento` | público | `(public)/chaveamento` | `bracket/components/bracket-view.tsx` |
 | `modalities` | `/modalidades` | público | `(public)/modalidades` | `modality/components/modality-list-view.tsx` |
 | `manageModalities` | `/modalidades/gerenciar` | MONITOR | `(dashboard)/modalidades/gerenciar` | `modality/components/modality-admin-view.tsx` |
 | `modalityTeams` | `/modalidades/:id/times` | USER | `(public)/modalidades/[id]/times` | `team/components/team-list-view.tsx` |
@@ -117,6 +118,7 @@ Fonte da verdade é `route-registry.ts`; esta tabela é só atalho. Ao mexer em 
 | --- | --- | --- | --- |
 | `auth` | login SUAP, sessão, guards | via `contexts/` e `components/` | `contexts/auth-context.tsx`, `services/auth-service.ts`, `components/auth-guard.tsx`, `components/access-gate.tsx` |
 | `match` | partidas públicas, console do monitor, tempo real | sem `index.ts` ainda | `repositories/match-repository.ts`, `hooks/use-match-live.ts`, `hooks/use-matches-live.ts`, `components/management/` |
+| `bracket` | chaveamento da temporada (grupos e mata-mata) | `index.ts` | `repositories/bracket-repository.ts`, `hooks/use-brackets.ts`, `utils/bracket-rounds.ts` |
 | `modality` | modalidades e regras de gênero/tamanho | `index.ts` | `hooks/use-modalities.ts`, `utils/modality-rules.ts` |
 | `season` | temporadas, período de inscrição | `index.ts` | `hooks/use-active-season.ts`, `utils/registration-state.ts`, `utils/create-season.ts` |
 | `shell` | layout autenticado, navegação, perfil | — | `components/app-shell.tsx`, `constants/nav.ts` |
@@ -176,7 +178,7 @@ app/
 ├── proxy.ts             # barra caminhos fora do registro de rotas
 └── src/
     ├── core/            # contratos globais: routes, auth/session-store, realtime/types, config/endpoints
-    ├── features/        # auth, match, modality, season, shell, team
+    ├── features/        # auth, bracket, match, modality, season, shell, team
     ├── infrastructure/  # realtime/realtime-client (SSE), storage/return-to-storage
     ├── lib/             # axios (api, authHttp), query-provider, utils (cn), iso-date
     ├── shared/          # components (+ ui/ do shadcn), schemas/envelope-schema, utils
@@ -189,8 +191,8 @@ app/
 - Pastas com apenas `.gitkeep` são reservadas e sem código: `core/http`, `core/errors`, `config`,
   `constants`, `infrastructure/http`, `shared/hooks`, `shared/models`, `shared/types`, `styles`,
   `app/api`.
-- Os domínios `users` e `bracket` ainda não existem no frontend. Do protótipo, ainda não há telas de
-  cadastro de modalidade, chaveamento, detalhe/análise de equipe e convite; os itens de menu
+- O domínio `users` ainda não existem no frontend. Do protótipo, ainda não há telas de
+  cadastro de modalidade, edição de chaveamento, detalhe/análise de equipe e convite; os itens de menu
   correspondentes entram em `features/shell/constants/nav.ts` junto com as rotas.
 - A criação de equipe é um diálogo em `/equipes` (`create-team-dialog.tsx`), sem rota própria. O link
   de convite gerado (`TEAM_INVITE_PATH`, `/convite/:token`) aponta para uma tela ainda não registrada e
