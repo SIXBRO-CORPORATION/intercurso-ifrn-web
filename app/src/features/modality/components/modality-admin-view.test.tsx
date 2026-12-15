@@ -33,7 +33,7 @@ describe("ModalityAdminView", () => {
     expect(setModalityActive).toHaveBeenCalledWith("m1", false)
   })
 
-  it("mostra estado vazio e erro de carregamento", async () => {
+  it("mostra o estado vazio quando não há modalidades", async () => {
     listAllModalities.mockResolvedValueOnce([])
     renderView()
     expect(await screen.findByText("Nenhuma modalidade cadastrada.")).toBeTruthy()
