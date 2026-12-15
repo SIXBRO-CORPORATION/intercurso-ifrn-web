@@ -6,6 +6,7 @@ export const ROUTES = {
   authCallback: { path: "/auth/callback", access: "public" },
   matches: { path: "/partidas", access: "public" },
   match: { path: "/partidas/:id", access: "public" },
+  bracket: { path: "/chaveamento", access: "public" },
   modalities: { path: "/modalidades", access: "public" },
   manageModalities: { path: "/modalidades/gerenciar", access: { minRole: "MONITOR" } },
   modalityTeams: { path: "/modalidades/:id/times", access: { minRole: "USER" } },
