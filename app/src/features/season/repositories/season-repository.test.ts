@@ -103,7 +103,7 @@ describe("finishSeason", () => {
     status = 400
     await expect(finishSeason("s1", "x")).rejects.toThrow()
     status = 200
-    reply = { data: { ...season, status: "OUTRO" } }
+    reply = { data: { ...finishedPayload, status: "OUTRO" } }
     await expect(finishSeason("s1", "x")).rejects.toThrow()
   })
 })

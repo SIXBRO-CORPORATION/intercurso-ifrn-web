@@ -8,5 +8,6 @@ export function usePendingMatches(seasonId: string, enabled: boolean) {
     queryKey: ["season", "pending-matches", seasonId],
     queryFn: ({ signal }) => countPendingMatches(seasonId, signal),
     enabled,
+    refetchOnMount: "always",
   })
 }
