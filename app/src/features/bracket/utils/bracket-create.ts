@@ -1,15 +1,8 @@
 import { isAxiosError } from "axios"
-import type { BracketFormat } from "../schemas/bracket-schema"
 
 const GENERIC = "Não foi possível processar o chaveamento. Tente novamente."
 
-// Espelha a validação do backend para bloquear antes de enviar.
-export function getCreateBlock(format: BracketFormat, approvedTeams: number) {
-  if (approvedTeams < 2) return "É necessário ao menos 2 equipes aprovadas para criar um chaveamento."
-  if (format === "TRIANGULAR" && approvedTeams !== 3) return "O formato Triangular só pode ser usado com exatamente 3 equipes aprovadas."
-  return null
-}
-
+// Também é o motivo do bloqueio: sem equipes suficientes, o preview responde 400 com a explicação.
 export function parseBracketError(error: unknown) {
   if (!isAxiosError(error) || !error.response) return GENERIC
   const { status, data } = error.response
