@@ -1,7 +1,7 @@
 import { AxiosError, type InternalAxiosRequestConfig } from "axios"
 import { beforeEach, describe, expect, it } from "vitest"
 import { api } from "@/lib/axios"
-import { getBracket, listBracketMatches, listBrackets } from "./bracket-repository"
+import { createBracket, getBracket, listBracketMatches, listBrackets, previewBracket } from "./bracket-repository"
 
 const summary = {
   bracket_id: "b1",
@@ -83,5 +83,54 @@ describe("listBracketMatches", () => {
     const result = await listBracketMatches("b1", signal)
     expect(calls[0].url).toBe("/api/bracket/b1/matches")
     expect(result[0].match_id).toBe("x1")
+  })
+})
+
+describe("previewBracket", () => {
+  it("envia modalidade e formato na query e valida a sugestão", async () => {
+    reply = {
+      data: { modality_id: "m1", format: "Mata-Mata", team_count: 5, byes_estimated: 3, suggested_configuration: {} },
+    }
+    const result = await previewBracket({ modalityId: "m1", format: "KNOCKOUT" }, signal)
+    expect(calls[0].url).toBe("/api/bracket/preview")
+    expect(calls[0].params).toEqual({ modality_id: "m1", format: "KNOCKOUT" })
+    expect(result.byes_estimated).toBe(3)
+  })
+
+  it("repassa erro HTTP do backend", async () => {
+    status = 400
+    reply = { error: "x", code: "BUSINESS_ERROR" }
+    await expect(previewBracket({ modalityId: "m1", format: "KNOCKOUT" }, signal)).rejects.toMatchObject({ response: { status: 400 } })
+  })
+})
+
+describe("createBracket", () => {
+  const body = {
+    bracket_id: "b1",
+    season_id: "s1",
+    modality_id: "m1",
+    format: "Mata-Mata",
+    configuration: {},
+    status: "Ativo",
+    teams_count: 5,
+    groups_created: 0,
+    matches_created: 7,
+    byes_created: 3,
+    season_transitioned_to_in_progress: false,
+  }
+
+  it("posta o corpo do backend e devolve o bracket criado", async () => {
+    reply = { data: body, message: "Chaveamento criado com sucesso!" }
+    const result = await createBracket({ modalityId: "m1", format: "KNOCKOUT", configuration: { rounds: 2 } })
+    expect(calls[0].method).toBe("post")
+    expect(calls[0].url).toBe("/api/bracket/")
+    expect(JSON.parse(calls[0].data)).toEqual({ modality_id: "m1", format: "KNOCKOUT", configuration: { rounds: 2 } })
+    expect(result.bracket_id).toBe("b1")
+  })
+
+  it("omite a configuração quando não informada", async () => {
+    reply = { data: body }
+    await createBracket({ modalityId: "m1", format: "KNOCKOUT" })
+    expect(JSON.parse(calls[0].data)).toEqual({ modality_id: "m1", format: "KNOCKOUT" })
   })
 })
