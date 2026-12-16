@@ -74,7 +74,7 @@ function BracketDetail({ id }: { id: string }) {
   )
 }
 
-export function BracketView() {
+export function BracketView({ initialId }: { initialId?: string }) {
   const season = useActiveSeason()
   const brackets = useBrackets(season.data?.season_id)
   const [chosen, setChosen] = useState<string>()
@@ -86,7 +86,8 @@ export function BracketView() {
     return <EmptyState title="Nenhum chaveamento disponível." description="Os chaveamentos aparecem quando a temporada os define." />
   }
 
-  const selected = chosen ?? brackets.data[0].bracket_id
+  const wanted = chosen ?? initialId
+  const selected = brackets.data.some((bracket) => bracket.bracket_id === wanted) ? wanted! : brackets.data[0].bracket_id
 
   return (
     <div className="space-y-4">

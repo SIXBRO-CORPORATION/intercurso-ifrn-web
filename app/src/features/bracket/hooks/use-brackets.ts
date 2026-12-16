@@ -1,7 +1,10 @@
 "use client"
 
-import { useQuery } from "@tanstack/react-query"
-import { getBracket, listBracketMatches, listBrackets } from "../repositories/bracket-repository"
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import { useRouter } from "next/navigation"
+import { createBracket, getBracket, listBracketMatches, listBrackets, previewBracket } from "../repositories/bracket-repository"
+import type { BracketFormat } from "../schemas/bracket-schema"
+import { bracketHref } from "../utils/bracket-href"
 
 export function useBrackets(seasonId: string | undefined) {
   return useQuery({
@@ -24,5 +27,33 @@ export function useBracketMatches(id: string | undefined) {
     queryKey: ["brackets", id, "matches"],
     queryFn: ({ signal }) => listBracketMatches(id!, signal),
     enabled: !!id,
+  })
+}
+
+export function useBracketPreview(modalityId: string | undefined, format: BracketFormat | undefined) {
+  return useQuery({
+    queryKey: ["brackets", "preview", modalityId, format],
+    queryFn: ({ signal }) => previewBracket({ modalityId: modalityId!, format: format! }, signal),
+    enabled: !!modalityId && !!format,
+    retry: false, // erro de regra de negócio (400) não muda ao repetir
+  })
+}
+
+export function useCreateBracket() {
+  const queryClient = useQueryClient()
+  const router = useRouter()
+  return useMutation({
+    mutationFn: createBracket,
+    onSuccess: async (bracket) => {
+      // A primeira criação move a temporada para "em andamento" e gera partidas.
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["brackets"], predicate: (query) => query.queryKey[1] !== "preview" }),
+        // Só marca como velho: refazer agora voltaria 400 ("já existe um chaveamento").
+        queryClient.invalidateQueries({ queryKey: ["brackets", "preview"], refetchType: "none" }),
+        queryClient.invalidateQueries({ queryKey: ["season"] }),
+        queryClient.invalidateQueries({ queryKey: ["matches"] }),
+      ])
+      router.push(bracketHref(bracket.bracket_id))
+    },
   })
 }

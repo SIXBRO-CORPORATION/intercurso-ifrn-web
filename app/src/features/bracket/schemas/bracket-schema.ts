@@ -65,3 +65,34 @@ export const bracketMatchListResponseSchema = envelopeSchema(z.array(bracketMatc
 export type BracketSummary = z.infer<typeof bracketSummarySchema>
 export type BracketDetail = z.infer<typeof bracketDetailSchema>
 export type BracketMatch = z.infer<typeof bracketMatchSchema>
+
+export const bracketPreviewSchema = z.object({
+  modality_id: z.string(),
+  format: z.enum(BRACKET_FORMATS),
+  team_count: z.number().int(),
+  byes_estimated: z.number().int(),
+  suggested_configuration: z.record(z.string(), z.unknown()),
+  total_matches_estimated: z.number().int(),
+  matches_by_round: z.array(z.number().int()),
+})
+
+export const bracketCreatedSchema = z.object({
+  bracket_id: z.string(),
+  season_id: z.string(),
+  modality_id: z.string(),
+  format: z.enum(BRACKET_FORMATS),
+  configuration: z.record(z.string(), z.unknown()),
+  status: z.enum(BRACKET_STATUSES),
+  teams_count: z.number().int(),
+  groups_created: z.number().int(),
+  matches_created: z.number().int(),
+  byes_created: z.number().int(),
+  season_transitioned_to_in_progress: z.boolean(),
+})
+
+export const bracketPreviewResponseSchema = envelopeSchema(bracketPreviewSchema)
+export const bracketCreatedResponseSchema = envelopeSchema(bracketCreatedSchema)
+
+export type BracketFormat = (typeof BRACKET_FORMATS)[number]
+export type BracketPreview = z.infer<typeof bracketPreviewSchema>
+export type BracketCreated = z.infer<typeof bracketCreatedSchema>
