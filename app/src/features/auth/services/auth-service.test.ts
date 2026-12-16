@@ -80,6 +80,16 @@ describe("auth-service", () => {
     expect(store.getSnapshot().status).toBe("anonymous")
   })
 
+  it("/me fora do contrato não autentica: fica anônimo e sem token", async () => {
+    const { store, service } = await load()
+    replies.push(json({ data: { access_token: "T" } }), json({ data: { ...ME.data, matricula: undefined } }))
+
+    await expect(service.refreshSession()).resolves.toBe(false)
+
+    expect(store.getSnapshot()).toEqual({ status: "anonymous", user: null })
+    expect(store.getAccessToken()).toBeNull()
+  })
+
   it("logout limpa o estado local mesmo se a requisição falhar", async () => {
     const { store, service } = await load()
     replies.push(json({ data: { access_token: "T" } }), json(ME))
