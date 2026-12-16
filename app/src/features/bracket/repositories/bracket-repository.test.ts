@@ -1,7 +1,7 @@
 import { AxiosError, type InternalAxiosRequestConfig } from "axios"
 import { beforeEach, describe, expect, it } from "vitest"
 import { api } from "@/lib/axios"
-import { createBracket, getBracket, listBracketMatches, listBrackets, previewBracket } from "./bracket-repository"
+import { createBracket, deleteBracketMatch, drawKnockoutStage, getBracket, listBracketMatches, listBrackets, previewBracket, resortBracket, updateBracketMatch } from "./bracket-repository"
 
 const summary = {
   bracket_id: "b1",
@@ -132,5 +132,69 @@ describe("createBracket", () => {
     reply = { data: body }
     await createBracket({ modalityId: "m1", format: "KNOCKOUT" })
     expect(JSON.parse(calls[0].data)).toEqual({ modality_id: "m1", format: "KNOCKOUT" })
+  })
+})
+
+const drawn = {
+  bracket_id: "b1",
+  season_id: "s1",
+  modality_id: "m1",
+  format: "GROUP_STAGE_KNOCKOUT",
+  configuration: { classified_per_group: 2 },
+  status: "ACTIVE",
+  teams_count: 4,
+  groups_created: 0,
+  matches_created: 2,
+  byes_created: 0,
+  season_transitioned_to_in_progress: false,
+}
+
+describe("resortBracket e drawKnockoutStage", () => {
+  it.each([
+    ["resort", resortBracket],
+    ["knockout-draw", drawKnockoutStage],
+  ])("posta em %s e valida o resultado", async (path, call) => {
+    reply = { data: drawn }
+    expect((await call("b 1")).matches_created).toBe(2)
+    expect(calls[0].method).toBe("post")
+    expect(calls[0].url).toBe(`/api/bracket/b%201/${path}`)
+  })
+})
+
+// MatchResponse do backend: sem nomes das equipes e sem local.
+const updated = {
+  match_id: "x1",
+  bracket_id: "b1",
+  team1_id: "t1",
+  team2_id: null,
+  scheduled_date: "2026-12-20T14:00:00",
+  status: "SCHEDULED",
+  match_type: "FINAL",
+  match_category: "KNOCKOUT",
+}
+
+describe("updateBracketMatch", () => {
+  it("envia só os campos informados, com local vazio para apagar", async () => {
+    reply = { data: updated, message: "Partida atualizada com sucesso!" }
+    const result = await updateBracketMatch({ matchId: "x 1", team1Id: "t1", location: "" })
+    expect(calls[0].method).toBe("patch")
+    expect(calls[0].url).toBe("/api/bracket/match/x%201")
+    expect(JSON.parse(calls[0].data)).toEqual({ team1_id: "t1", location: "" })
+    expect(result.team1_id).toBe("t1")
+  })
+
+  it("mapeia data e segunda equipe para o corpo do backend", async () => {
+    reply = { data: updated }
+    await updateBracketMatch({ matchId: "x1", scheduledDate: "2026-12-20T14:00:00", team2Id: "t2" })
+    expect(JSON.parse(calls[0].data)).toEqual({ scheduled_date: "2026-12-20T14:00:00", team2_id: "t2" })
+  })
+})
+
+describe("deleteBracketMatch", () => {
+  it("apaga a partida pelo id", async () => {
+    reply = { success: true, data: { match_id: "x1" }, message: "Partida deletada com sucesso!" }
+    expect((await deleteBracketMatch("x1")).match_id).toBe("x1")
+    expect(calls[0].method).toBe("delete")
+    expect(calls[0].url).toBe("/api/bracket/match/x1")
   })
 })

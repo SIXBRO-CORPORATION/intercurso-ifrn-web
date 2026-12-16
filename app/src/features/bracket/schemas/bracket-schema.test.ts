@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { bracketCreatedResponseSchema, bracketDetailResponseSchema, bracketListResponseSchema, bracketMatchListResponseSchema, bracketPreviewResponseSchema } from "./bracket-schema"
+import { bracketMatchDeletedResponseSchema, bracketMatchUpdatedResponseSchema, bracketCreatedResponseSchema, bracketDetailResponseSchema, bracketListResponseSchema, bracketMatchListResponseSchema, bracketPreviewResponseSchema } from "./bracket-schema"
 
 const summary = {
   bracket_id: "b1",
@@ -121,5 +121,18 @@ describe("bracketCreatedResponseSchema", () => {
 
   it("rejeita resposta sem id do bracket", () => {
     expect(() => bracketCreatedResponseSchema.parse({ data: { ...created, bracket_id: undefined } })).toThrow()
+  })
+})
+
+describe("respostas de ajuste de confronto", () => {
+  const match = { match_id: "x1", bracket_id: "b1", team1_id: null, team2_id: null, scheduled_date: null, status: "SCHEDULED", match_type: "FINAL", match_category: "KNOCKOUT" }
+
+  it("aceita a partida sem equipes e sem data", () => {
+    expect(bracketMatchUpdatedResponseSchema.parse({ data: match }).data.match_id).toBe("x1")
+  })
+
+  it("rejeita status desconhecido e exclusão sem id", () => {
+    expect(bracketMatchUpdatedResponseSchema.safeParse({ data: { ...match, status: "CANCELLED" } }).success).toBe(false)
+    expect(bracketMatchDeletedResponseSchema.safeParse({ data: {} }).success).toBe(false)
   })
 })

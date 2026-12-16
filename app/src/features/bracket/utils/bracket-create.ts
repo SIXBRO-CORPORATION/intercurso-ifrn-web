@@ -8,7 +8,8 @@ export function parseBracketError(error: unknown) {
   const { status, data } = error.response
   if (status === 401) return "Sua sessão expirou. Entre novamente para continuar."
   if (status === 403) return "Você não tem permissão para gerenciar chaveamentos."
-  if (status === 422) return "Confira a modalidade e o formato escolhidos."
-  if (status === 400 && typeof data?.error === "string" && data.error) return data.error
+  if (status === 422) return "Confira os dados informados e tente novamente."
+  if (status === 400 && typeof data?.error === "string" && data.error)
+    return data.error.replace(" (SCHEDULED)", "").replace("com status APPROVED", "aprovado")
   return GENERIC
 }
