@@ -46,6 +46,12 @@ export function setSession(user: SessionUser) {
   emit({ status: "authenticated", user })
 }
 
+// O backend marca o criador de uma equipe como atleta; reflete sem buscar /auth/me de novo.
+export function markSessionAsAthlete() {
+  const { user } = snapshot
+  if (user && !user.atleta) setSession({ ...user, atleta: true })
+}
+
 export function clearSession() {
   accessToken = null
   emit({ status: "anonymous", user: null })
