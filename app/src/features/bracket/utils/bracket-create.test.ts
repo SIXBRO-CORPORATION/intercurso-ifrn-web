@@ -30,3 +30,13 @@ describe("parseBracketError", () => {
     expect(parseBracketError(respond(500, { error: "x" }))).toBe(generic)
   })
 })
+
+describe("parseBracketError com termos internos", () => {
+  it.each([
+    ["Somente partidas agendadas (SCHEDULED) podem ser editadas", "Somente partidas agendadas podem ser editadas"],
+    ["Somente partidas agendadas (SCHEDULED) podem ser deletadas", "Somente partidas agendadas podem ser deletadas"],
+    ["O time informado precisa estar com status APPROVED", "O time informado precisa estar aprovado"],
+  ])("traduz %s", (error, message) => {
+    expect(parseBracketError(respond(400, { error }))).toBe(message)
+  })
+})
