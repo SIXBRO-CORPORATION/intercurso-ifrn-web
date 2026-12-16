@@ -125,6 +125,7 @@ Fonte da verdade é `route-registry.ts`; esta tabela é só atalho. Ao mexer em 
 | `season` | temporadas, período de inscrição | `index.ts` | `hooks/use-active-season.ts`, `utils/registration-state.ts`, `utils/create-season.ts` |
 | `shell` | layout autenticado, navegação, perfil | — | `components/app-shell.tsx`, `constants/nav.ts` |
 | `team` | equipes, criação em 3 passos, convite | — | `components/create-team-dialog.tsx`, `hooks/use-create-team.ts`, `repositories/team-repository.ts` |
+| `users` | dados do próprio usuário, lidos da sessão | `index.ts` | `hooks/use-my-profile.ts`, `utils/profile-fields.ts` |
 
 Infra e utilidades transversais:
 
@@ -180,7 +181,7 @@ app/
 ├── proxy.ts             # barra caminhos fora do registro de rotas
 └── src/
     ├── core/            # contratos globais: routes, auth/session-store, realtime/types, config/endpoints
-    ├── features/        # auth, bracket, match, modality, season, shell, team
+    ├── features/        # auth, bracket, match, modality, season, shell, team, users
     ├── infrastructure/  # realtime/realtime-client (SSE), storage/return-to-storage
     ├── lib/             # axios (api, authHttp), query-provider, utils (cn), iso-date
     ├── shared/          # components (+ ui/ do shadcn), schemas/envelope-schema, utils
@@ -193,7 +194,7 @@ app/
 - Pastas com apenas `.gitkeep` são reservadas e sem código: `core/http`, `core/errors`, `config`,
   `constants`, `infrastructure/http`, `shared/hooks`, `shared/models`, `shared/types`, `styles`,
   `app/api`.
-- O domínio `users` ainda não existem no frontend. Do protótipo, ainda não há telas de
+- O domínio `users` só lê a sessão (sem requisição própria). Do protótipo, ainda não há telas de
   cadastro de modalidade, edição de chaveamento, detalhe/análise de equipe e convite; os itens de menu
   correspondentes entram em `features/shell/constants/nav.ts` junto com as rotas.
 - A criação de equipe é um diálogo em `/equipes` (`create-team-dialog.tsx`), sem rota própria. O link

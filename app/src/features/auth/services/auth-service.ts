@@ -7,18 +7,10 @@ import {
 } from "@/core/auth/session-store"
 import { AUTH_API } from "@/core/config/endpoints"
 import { authHttp, setRefreshHandler } from "@/lib/axios"
+import { meResponseSchema, type MeData } from "../schemas/me-schema"
 
 type Envelope<T> = { data: T | null }
 type RefreshData = { access_token: string }
-type MeData = {
-  user_id: string
-  name: string
-  email?: string | null
-  matricula: string
-  role: string
-  atleta: boolean
-  gender?: "M" | "F" | null
-}
 
 function toSessionUser(me: MeData): SessionUser {
   return {
@@ -58,15 +50,15 @@ async function doRefresh(): Promise<boolean> {
 
     // Só busca o usuário quando ainda não o temos (bootstrap), não a cada renovação.
     if (!getSnapshot().user) {
-      const me = await authHttp.get<Envelope<MeData>>(`${AUTH_API}/me`, {
+      const me = await authHttp.get(`${AUTH_API}/me`, {
         headers: { Authorization: `Bearer ${token}` },
       })
-      const user = isOk(me.status) ? me.data?.data : null
-      if (!user) {
+      const parsed = meResponseSchema.safeParse(me.data)
+      if (!isOk(me.status) || !parsed.success) {
         clearSession()
         return false
       }
-      setSession(toSessionUser(user))
+      setSession(toSessionUser(parsed.data.data))
     }
     return true
   } catch {
