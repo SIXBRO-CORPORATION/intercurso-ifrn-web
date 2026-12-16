@@ -96,3 +96,18 @@ export const bracketCreatedResponseSchema = envelopeSchema(bracketCreatedSchema)
 export type BracketFormat = (typeof BRACKET_FORMATS)[number]
 export type BracketPreview = z.infer<typeof bracketPreviewSchema>
 export type BracketCreated = z.infer<typeof bracketCreatedSchema>
+
+// MatchResponse do PATCH: sem nomes das equipes, grupo, rodada ou local.
+const updatedMatchSchema = bracketMatchSchema.pick({
+  match_id: true,
+  bracket_id: true,
+  team1_id: true,
+  team2_id: true,
+  scheduled_date: true,
+  status: true,
+  match_type: true,
+  match_category: true,
+})
+
+export const bracketMatchUpdatedResponseSchema = envelopeSchema(updatedMatchSchema)
+export const bracketMatchDeletedResponseSchema = envelopeSchema(z.object({ match_id: z.string() }))

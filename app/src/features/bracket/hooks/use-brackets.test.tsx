@@ -1,17 +1,21 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
+import { QueryClient, QueryClientProvider, type UseMutationResult } from "@tanstack/react-query"
 import { renderHook, waitFor } from "@testing-library/react"
 import type { ReactNode } from "react"
 import { beforeEach, describe, expect, it, vi } from "vitest"
-import { useBracket, useBracketMatches, useBracketPreview, useBrackets, useCreateBracket } from "./use-brackets"
+import { useBracket, useBracketMatches, useBracketPreview, useBrackets, useCreateBracket, useDeleteBracketMatch, useDrawKnockoutStage, useResortBracket, useUpdateBracketMatch } from "./use-brackets"
 
 const listBrackets = vi.hoisted(() => vi.fn())
 const getBracket = vi.hoisted(() => vi.fn())
 const listBracketMatches = vi.hoisted(() => vi.fn())
 const previewBracket = vi.hoisted(() => vi.fn())
 const createBracket = vi.hoisted(() => vi.fn())
+const resortBracket = vi.hoisted(() => vi.fn())
+const drawKnockoutStage = vi.hoisted(() => vi.fn())
+const updateBracketMatch = vi.hoisted(() => vi.fn())
+const deleteBracketMatch = vi.hoisted(() => vi.fn())
 const push = vi.hoisted(() => vi.fn())
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }))
-vi.mock("../repositories/bracket-repository", () => ({ listBrackets, getBracket, listBracketMatches, previewBracket, createBracket }))
+vi.mock("../repositories/bracket-repository", () => ({ listBrackets, getBracket, listBracketMatches, previewBracket, createBracket, resortBracket, drawKnockoutStage, updateBracketMatch, deleteBracketMatch }))
 
 const setup = <T,>(hook: () => T) => {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
@@ -26,6 +30,10 @@ beforeEach(() => {
   previewBracket.mockReset()
   createBracket.mockReset()
   push.mockReset()
+  resortBracket.mockReset()
+  drawKnockoutStage.mockReset()
+  updateBracketMatch.mockReset()
+  deleteBracketMatch.mockReset()
 })
 
 describe("useBrackets", () => {
@@ -126,5 +134,32 @@ describe("useCreateBracket com o preview na tela", () => {
     result.current.create.mutate({ modalityId: "m1", format: "KNOCKOUT" })
     await waitFor(() => expect(result.current.create.isSuccess).toBe(true))
     expect(previewBracket).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe("ajustes do chaveamento", () => {
+  const cases = [
+    ["re-sortear", useResortBracket, resortBracket, "b1"],
+    ["sortear o mata-mata", useDrawKnockoutStage, drawKnockoutStage, "b1"],
+    ["editar confronto", useUpdateBracketMatch, updateBracketMatch, { matchId: "x1", location: "Ginásio" }],
+    ["excluir confronto", useDeleteBracketMatch, deleteBracketMatch, "x1"],
+  ] as const
+
+  it.each(cases)("%s invalida chaveamentos e partidas, com sucesso ou erro", async (_, useHook, repository, input) => {
+    for (const fails of [false, true]) {
+      if (fails) repository.mockRejectedValue(new Error("já iniciada"))
+      else repository.mockResolvedValue({})
+      const client = new QueryClient()
+      const keys = [["brackets", "b1"], ["brackets", "b1", "matches"], ["matches"], ["match", "x1"], ["brackets", "preview", "m1", "KNOCKOUT"]]
+      keys.forEach((key) => client.setQueryData(key, {}))
+      const wrapper = ({ children }: { children: ReactNode }) => <QueryClientProvider client={client}>{children}</QueryClientProvider>
+      const { result } = renderHook(() => (useHook as () => UseMutationResult<unknown, Error, unknown>)(), { wrapper })
+
+      result.current.mutate(input)
+
+      await waitFor(() => expect(fails ? result.current.isError : result.current.isSuccess).toBe(true))
+      expect(repository.mock.lastCall?.[0]).toEqual(input)
+      expect(keys.map((key) => client.getQueryState(key)?.isInvalidated)).toEqual([true, true, true, true, false])
+    }
   })
 })
