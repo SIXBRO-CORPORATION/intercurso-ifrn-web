@@ -60,6 +60,8 @@ nos arquivos staged e `typecheck`.
     `cn` de `@/lib/utils`. Detalhes em `docs/SHADCN_UI.md`.
 11. **Documentação acompanha o código.** Alteração em rota, acesso, sessão, camada, token de UI ou
     canal realtime atualiza o documento correspondente na mesma mudança.
+12. **Sem coautoria de IA.** Commits e pull requests não levam `Co-Authored-By` de IA,
+    "Generated with" nem qualquer outra atribuição a assistentes.
 
 ## Como navegar (estratégia de indexação)
 
