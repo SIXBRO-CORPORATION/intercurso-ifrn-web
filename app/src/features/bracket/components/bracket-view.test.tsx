@@ -18,10 +18,10 @@ const detail = {
   ],
 }
 
-const renderView = () =>
+const renderView = (initialId?: string) =>
   render(
     <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
-      <BracketView />
+      <BracketView initialId={initialId} />
     </QueryClientProvider>,
   )
 
@@ -39,6 +39,19 @@ describe("BracketView", () => {
     renderView()
     expect(await screen.findByText("Grupo A")).toBeTruthy()
     expect(screen.getByRole("link", { name: /Info A x A definir/ }).getAttribute("href")).toBe("/partidas/x1")
+  })
+
+  it("abre o chaveamento pedido e cai no primeiro se o id não existir", async () => {
+    listBrackets.mockResolvedValue([summary("b1", "Futsal"), summary("b2", "Vôlei")])
+    getBracket.mockResolvedValue(detail)
+    const { unmount } = renderView("b2")
+    await screen.findByText("Grupo A")
+    expect(getBracket.mock.calls.map((call) => call[0])).toEqual(["b2"])
+    unmount()
+    getBracket.mockClear()
+    renderView("nao-existe")
+    await screen.findByText("Grupo A")
+    expect(getBracket.mock.calls.map((call) => call[0])).toEqual(["b1"])
   })
 
   it("troca de modalidade", async () => {

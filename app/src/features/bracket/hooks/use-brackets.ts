@@ -1,8 +1,10 @@
 "use client"
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import { useRouter } from "next/navigation"
 import { createBracket, getBracket, listBracketMatches, listBrackets, previewBracket } from "../repositories/bracket-repository"
 import type { BracketFormat } from "../schemas/bracket-schema"
+import { bracketHref } from "../utils/bracket-href"
 
 export function useBrackets(seasonId: string | undefined) {
   return useQuery({
@@ -39,10 +41,19 @@ export function useBracketPreview(modalityId: string | undefined, format: Bracke
 
 export function useCreateBracket() {
   const queryClient = useQueryClient()
+  const router = useRouter()
   return useMutation({
     mutationFn: createBracket,
-    // A primeira criação move a temporada para "em andamento" e gera partidas.
-    onSuccess: () =>
-      Promise.all(["brackets", "season", "matches"].map((key) => queryClient.invalidateQueries({ queryKey: [key] }))),
+    onSuccess: async (bracket) => {
+      // A primeira criação move a temporada para "em andamento" e gera partidas.
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["brackets"], predicate: (query) => query.queryKey[1] !== "preview" }),
+        // Só marca como velho: refazer agora voltaria 400 ("já existe um chaveamento").
+        queryClient.invalidateQueries({ queryKey: ["brackets", "preview"], refetchType: "none" }),
+        queryClient.invalidateQueries({ queryKey: ["season"] }),
+        queryClient.invalidateQueries({ queryKey: ["matches"] }),
+      ])
+      router.push(bracketHref(bracket.bracket_id))
+    },
   })
 }

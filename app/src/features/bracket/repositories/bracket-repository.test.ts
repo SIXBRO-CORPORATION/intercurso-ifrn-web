@@ -89,7 +89,7 @@ describe("listBracketMatches", () => {
 describe("previewBracket", () => {
   it("envia modalidade e formato na query e valida a sugestão", async () => {
     reply = {
-      data: { modality_id: "m1", format: "Mata-Mata", team_count: 5, byes_estimated: 3, suggested_configuration: {} },
+      data: { modality_id: "m1", format: "KNOCKOUT", team_count: 5, byes_estimated: 3, suggested_configuration: { has_third_place: true }, total_matches_estimated: 7, matches_by_round: [4, 2, 1] },
     }
     const result = await previewBracket({ modalityId: "m1", format: "KNOCKOUT" }, signal)
     expect(calls[0].url).toBe("/api/bracket/preview")
@@ -109,9 +109,9 @@ describe("createBracket", () => {
     bracket_id: "b1",
     season_id: "s1",
     modality_id: "m1",
-    format: "Mata-Mata",
+    format: "KNOCKOUT",
     configuration: {},
-    status: "Ativo",
+    status: "ACTIVE",
     teams_count: 5,
     groups_created: 0,
     matches_created: 7,

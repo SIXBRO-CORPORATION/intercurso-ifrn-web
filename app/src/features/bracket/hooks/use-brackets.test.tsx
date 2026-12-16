@@ -9,6 +9,8 @@ const getBracket = vi.hoisted(() => vi.fn())
 const listBracketMatches = vi.hoisted(() => vi.fn())
 const previewBracket = vi.hoisted(() => vi.fn())
 const createBracket = vi.hoisted(() => vi.fn())
+const push = vi.hoisted(() => vi.fn())
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }))
 vi.mock("../repositories/bracket-repository", () => ({ listBrackets, getBracket, listBracketMatches, previewBracket, createBracket }))
 
 const setup = <T,>(hook: () => T) => {
@@ -23,6 +25,7 @@ beforeEach(() => {
   listBracketMatches.mockReset()
   previewBracket.mockReset()
   createBracket.mockReset()
+  push.mockReset()
 })
 
 describe("useBrackets", () => {
@@ -85,7 +88,7 @@ describe("useBracketPreview", () => {
 })
 
 describe("useCreateBracket", () => {
-  it("cria o bracket e invalida chaveamentos, temporada e partidas", async () => {
+  it("cria o bracket, invalida os dados e vai para ele", async () => {
     createBracket.mockResolvedValue({ bracket_id: "b1" })
     const client = new QueryClient()
     const invalidate = vi.spyOn(client, "invalidateQueries")
@@ -98,6 +101,7 @@ describe("useCreateBracket", () => {
     expect(result.current.data).toEqual({ bracket_id: "b1" })
     const keys = invalidate.mock.calls.map(([filters]) => filters?.queryKey)
     expect(keys).toEqual(expect.arrayContaining([["brackets"], ["season"], ["matches"]]))
+    expect(push).toHaveBeenCalledWith("/chaveamento?bracket=b1")
   })
 
   it("expõe o erro sem invalidar nada", async () => {
@@ -109,5 +113,18 @@ describe("useCreateBracket", () => {
     result.current.mutate({ modalityId: "m1", format: "KNOCKOUT" })
     await waitFor(() => expect(result.current.isError).toBe(true))
     expect(invalidate).not.toHaveBeenCalled()
+    expect(push).not.toHaveBeenCalled()
+  })
+})
+
+describe("useCreateBracket com o preview na tela", () => {
+  it("não refaz o preview, que o backend passaria a recusar", async () => {
+    previewBracket.mockResolvedValue({ team_count: 5 })
+    createBracket.mockResolvedValue({ bracket_id: "b1" })
+    const { result } = setup(() => ({ preview: useBracketPreview("m1", "KNOCKOUT"), create: useCreateBracket() }))
+    await waitFor(() => expect(result.current.preview.isSuccess).toBe(true))
+    result.current.create.mutate({ modalityId: "m1", format: "KNOCKOUT" })
+    await waitFor(() => expect(result.current.create.isSuccess).toBe(true))
+    expect(previewBracket).toHaveBeenCalledTimes(1)
   })
 })
