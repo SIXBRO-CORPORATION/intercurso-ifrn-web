@@ -22,7 +22,7 @@ mecanismo de sessão.
 
 | Arquivo | Papel |
 | --- | --- |
-| `src/core/auth/session-store.ts` | store externo: token, `SessionSnapshot`, `subscribe`, `setSession`, `clearSession` |
+| `src/core/auth/session-store.ts` | store externo: token, `SessionSnapshot`, `subscribe`, `setSession`, `markSessionAsAthlete`, `clearSession` |
 | `src/features/auth/services/auth-service.ts` | `bootstrapSession`, `refreshSession`, `logout` |
 | `src/features/auth/contexts/auth-context.tsx` | `AuthProvider` e `useAuth` |
 | `src/features/auth/components/auth-guard.tsx` | exige sessão; redireciona anônimo ao login |
@@ -50,6 +50,8 @@ type SessionUser = { userId; name; email: string | null; matricula; role: string
   lança erro fora do provider.
 - `core/auth` não importa axios nem storage (camada `core`). O token é lido em `lib/axios.ts` por
   `getAccessToken()`.
+- Criar uma equipe torna o criador atleta no backend; `useCreateTeam` reflete isso com
+  `markSessionAsAthlete()`. Mudanças feitas por outras pessoas só aparecem ao recarregar.
 
 ## Fluxos
 

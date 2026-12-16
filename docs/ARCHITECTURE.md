@@ -33,7 +33,7 @@ app/
     │   ├── realtime/          # tipos do cliente SSE
     │   └── config/endpoints/  # constantes dos endpoints (/api/...)
     ├── features/              # fatias de domínio
-    │   ├── auth/  match/  modality/  season/  shell/  team/
+    │   ├── auth/  bracket/  match/  modality/  season/  shell/  team/  users/
     ├── infrastructure/        # integrações técnicas
     │   ├── realtime/          # cliente SSE (ticket, reconexão, validação)
     │   └── storage/           # sessionStorage (caminho de retorno)
@@ -222,7 +222,7 @@ Divisão de responsabilidades (detalhes e contrato em `REALTIME.md`):
 9. Se outra feature precisar de algo, expor no `index.ts`.
 10. Validar com `lint`, `typecheck`, `test` e `build`.
 
-Domínios ainda inexistentes no front: `users`, `bracket`.
+O domínio `users` é a exceção ao singular: usa o nome pedido nas issues #65/#87.
 
 ## Correspondência com o backend
 
