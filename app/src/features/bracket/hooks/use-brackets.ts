@@ -2,7 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useRouter } from "next/navigation"
-import { createBracket, getBracket, listBracketMatches, listBrackets, previewBracket } from "../repositories/bracket-repository"
+import { createBracket, getBracket, listBracketMatches, listBrackets, previewBracket, deleteBracketMatch, drawKnockoutStage, resortBracket, updateBracketMatch } from "../repositories/bracket-repository"
 import type { BracketFormat } from "../schemas/bracket-schema"
 import { bracketHref } from "../utils/bracket-href"
 
@@ -57,3 +57,22 @@ export function useCreateBracket() {
     },
   })
 }
+
+// Invalida também no erro: a recusa costuma significar que os dados na tela estão velhos.
+function useBracketChange<TInput, TResult>(mutationFn: (input: TInput) => Promise<TResult>) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn,
+    onSettled: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["brackets"], predicate: (query) => query.queryKey[1] !== "preview" }),
+        queryClient.invalidateQueries({ queryKey: ["matches"] }),
+        queryClient.invalidateQueries({ queryKey: ["match"] }),
+      ]),
+  })
+}
+
+export const useResortBracket = () => useBracketChange(resortBracket)
+export const useDrawKnockoutStage = () => useBracketChange(drawKnockoutStage)
+export const useUpdateBracketMatch = () => useBracketChange(updateBracketMatch)
+export const useDeleteBracketMatch = () => useBracketChange(deleteBracketMatch)

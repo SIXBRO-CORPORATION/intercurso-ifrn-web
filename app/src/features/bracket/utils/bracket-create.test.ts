@@ -20,7 +20,7 @@ describe("parseBracketError", () => {
   it("trata sessão expirada, permissão e validação", () => {
     expect(parseBracketError(respond(401, {}))).toBe("Sua sessão expirou. Entre novamente para continuar.")
     expect(parseBracketError(respond(403, {}))).toBe("Você não tem permissão para gerenciar chaveamentos.")
-    expect(parseBracketError(respond(422, { error: "x" }))).toBe("Confira a modalidade e o formato escolhidos.")
+    expect(parseBracketError(respond(422, { error: "x" }))).toBe("Confira os dados informados e tente novamente.")
   })
 
   it("cai na mensagem genérica sem resposta, sem texto ou com 500", () => {
