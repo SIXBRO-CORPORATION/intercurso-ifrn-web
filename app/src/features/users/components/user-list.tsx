@@ -1,12 +1,14 @@
 "use client"
 
 import { useState, type FormEvent } from "react"
+import { useIsMutating } from "@tanstack/react-query"
 import { cn } from "@/lib/utils"
 import { formFieldClass, formLabelClass } from "@/shared/components/form-field"
 import { EmptyState, ErrorState, ListSkeleton } from "@/shared/components/request-states"
 import { Badge } from "@/shared/components/ui/badge"
 import { Button } from "@/shared/components/ui/button"
 import { ROLE_LABELS, USERS_PAGE_SIZE } from "../constants"
+import { UPDATE_USER_KEY } from "../hooks/use-user-mutations"
 import { useUsers } from "../hooks/use-users"
 import { USER_ROLES, type User, type UserFilters } from "../schemas/user-schema"
 import { parseUserError } from "../utils/user-error"
@@ -30,6 +32,8 @@ function Filter({ name, label, children }: { name: string; label: string; childr
 export function UserList({ onEdit }: { onEdit: (user: User) => void }) {
   const [filters, setFilters] = useState(NO_FILTERS)
   const users = useUsers(filters)
+  // Trocar de usuário no meio de uma gravação descartaria o resultado dela.
+  const saving = useIsMutating({ mutationKey: UPDATE_USER_KEY }) > 0
 
   function search(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -110,7 +114,7 @@ export function UserList({ onEdit }: { onEdit: (user: User) => void }) {
                         </span>
                       </td>
                       <td className={cn(cellClass, "text-right")}>
-                        <Button type="button" variant="secondary" className="h-9 px-3.5 text-sm" aria-label={`Editar ${user.name}`} onClick={() => onEdit(user)}>
+                        <Button type="button" variant="secondary" className="h-9 px-3.5 text-sm" aria-label={`Editar ${user.name}`} disabled={saving} onClick={() => onEdit(user)}>
                           Editar
                         </Button>
                       </td>

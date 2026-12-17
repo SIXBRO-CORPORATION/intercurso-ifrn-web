@@ -169,3 +169,48 @@ describe("UserAdminView: listagem", () => {
     expect(document.activeElement).toBe(editForm().getByLabelText("Nome"))
   })
 })
+
+describe("UserAdminView: da lista para o formulário", () => {
+  const editButton = () => screen.findByRole("button", { name: "Editar Maria Souza" })
+  beforeEach(() => listUsers.mockResolvedValue(pageOf(1)))
+
+  it("Editar de novo no mesmo usuário leva o foco ao formulário outra vez", async () => {
+    renderView()
+    await userEvent.click(await editButton())
+    await userEvent.click(await editButton())
+    expect(document.activeElement).toBe(editForm().getByLabelText("Nome"))
+  })
+
+  it("só nomeia quem está no campo do id", async () => {
+    renderView()
+    await userEvent.click(await editButton())
+    await userEvent.type(editForm().getByLabelText("Id do usuário"), "x")
+    expect(editForm().queryByText(/Editando/)).toBeNull()
+  })
+
+  it("usa o nome novo depois de salvar", async () => {
+    updateUser.mockResolvedValue({ ...listed, name: "Maria Lima" })
+    renderView()
+    await userEvent.click(await editButton())
+    await userEvent.type(editForm().getByLabelText("Nome"), "Maria Lima")
+    await userEvent.click(editForm().getByRole("button", { name: "Salvar alterações" }))
+    expect(await editForm().findByText("Editando Maria Lima. Preencha só o que for mudar.")).toBeTruthy()
+  })
+
+  it("a confirmação de papel diz o nome", async () => {
+    renderView()
+    await userEvent.click(await editButton())
+    await userEvent.selectOptions(editForm().getByLabelText("Papel"), "ADMIN")
+    await userEvent.click(editForm().getByRole("button", { name: "Salvar alterações" }))
+    expect(within(await screen.findByRole("dialog")).getByText(/Maria Souza/)).toBeTruthy()
+  })
+
+  it("não troca de usuário enquanto grava, para o erro não se perder", async () => {
+    updateUser.mockReturnValue(new Promise(() => {}))
+    renderView()
+    await userEvent.click(await editButton())
+    await userEvent.selectOptions(editForm().getByLabelText("Atleta"), "true")
+    await userEvent.click(editForm().getByRole("button", { name: "Salvar alterações" }))
+    await waitFor(async () => expect((await editButton()).matches(":disabled")).toBe(true))
+  })
+})

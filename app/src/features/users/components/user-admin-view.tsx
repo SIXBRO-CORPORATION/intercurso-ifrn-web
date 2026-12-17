@@ -2,7 +2,7 @@
 
 import { useState, type ComponentProps } from "react"
 import { zodResolver } from "@hookform/resolvers/zod"
-import { useForm } from "react-hook-form"
+import { useForm, useWatch } from "react-hook-form"
 import { FormField, formFieldClass } from "@/shared/components/form-field"
 import { InlineError } from "@/shared/components/request-states"
 import { Alert, AlertTitle } from "@/shared/components/ui/alert"
@@ -110,6 +110,9 @@ function EditUserForm({ editing }: { editing: User | null }) {
   })
   const server = update.isError ? parseUserError(update.error).fields : {}
   const err = (name: keyof UpdateUserFormInput) => form.formState.errors[name]?.message ?? server[name]
+  // O nome só aparece enquanto o campo do id é dessa pessoa; depois de salvar, vale o nome novo.
+  const id = useWatch({ control: form.control, name: "user_id" })
+  const target = [update.data, editing].find((user) => user?.user_id === id)
   // Mantém o id para uma próxima alteração no mesmo usuário.
   const send = (values: UpdateUserInput) =>
     update.mutate(values, { onSuccess: () => form.reset({ user_id: values.user_id, name: "", email: "", role: "", atleta: "", active: "" }) })
@@ -135,7 +138,7 @@ function EditUserForm({ editing }: { editing: User | null }) {
         <h2 id="edit-user-title" className="type-h3">
           Editar usuário
         </h2>
-        <p className="type-small text-muted-foreground">{editing ? `Editando ${editing.name}. Preencha só o que for mudar.` : "Preencha só o que for mudar."}</p>
+        <p className="type-small text-muted-foreground">{target ? `Editando ${target.name}. Preencha só o que for mudar.` : "Preencha só o que for mudar."}</p>
         <fieldset disabled={update.isPending} className="space-y-4">
           <TextField id="edit-id" label="Id do usuário" error={err("user_id")} {...form.register("user_id")} />
           <TextField id="edit-name" label="Nome" autoFocus={!!editing} error={err("name")} {...form.register("name")} />
@@ -164,7 +167,7 @@ function EditUserForm({ editing }: { editing: User | null }) {
         <Dialog open onOpenChange={(open) => !open && setConfirming(null)}>
           <DialogContent>
             <DialogTitle>Mudar o papel para {ROLE_LABELS[confirming.role]}?</DialogTitle>
-            <DialogDescription>O papel define o que a pessoa pode fazer no sistema. Usuário: {confirming.user_id}</DialogDescription>
+            <DialogDescription>O papel define o que a pessoa pode fazer no sistema. Usuário: {target?.name ?? confirming.user_id}</DialogDescription>
             <DialogFooter>
               <Button variant="secondary" onClick={() => setConfirming(null)}>
                 Cancelar
@@ -186,15 +189,16 @@ function EditUserForm({ editing }: { editing: User | null }) {
 }
 
 export function UserAdminView() {
-  const [editing, setEditing] = useState<User | null>(null)
+  // `click` distingue um novo "Editar" no mesmo usuário, para o formulário voltar a receber o foco.
+  const [editing, setEditing] = useState<{ user: User; click: number } | null>(null)
 
   return (
     <div className="flex flex-col gap-8">
-      <UserList onEdit={setEditing} />
+      <UserList onEdit={(user) => setEditing((current) => ({ user, click: (current?.click ?? 0) + 1 }))} />
       <div className="grid items-start gap-4 lg:grid-cols-2">
         <CreateUserForm />
         {/* Outro usuário remonta o formulário: campos limpos e o id novo. */}
-        <EditUserForm key={editing?.user_id} editing={editing} />
+        <EditUserForm key={editing?.click} editing={editing?.user ?? null} />
       </div>
     </div>
   )

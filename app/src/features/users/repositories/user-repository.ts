@@ -13,7 +13,6 @@ export async function updateUser({ user_id, ...changes }: UpdateUserInput) {
   return userResponseSchema.parse(data).data
 }
 
-
 export async function listUsers(filters: UserFilters, signal: AbortSignal) {
   const params = Object.fromEntries(
     Object.entries({ ...filters, q: filters.q.trim(), size: USERS_PAGE_SIZE }).filter(([, value]) => value !== ""),
