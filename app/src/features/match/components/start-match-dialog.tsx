@@ -1,8 +1,10 @@
 "use client"
 
 import Link from "next/link"
+import { Play } from "lucide-react"
+import { InlineError } from "@/shared/components/request-states"
 import { Button } from "@/shared/components/ui/button"
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogTitle } from "@/shared/components/ui/dialog"
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogIcon, DialogTitle } from "@/shared/components/ui/dialog"
 import { href } from "@/core/routes/route-registry"
 import { useStartMatch } from "../hooks/use-start-match"
 import type { Match } from "../types/match"
@@ -24,12 +26,13 @@ export function StartMatchDialog({ match, liveMatches, onClose }: Props) {
       }}
     >
       <DialogContent>
+        <DialogIcon><Play /></DialogIcon>
         <DialogTitle>Começar partida?</DialogTitle>
         <DialogDescription>
-          {teamsLabel(match)} · {match.modality_name}. A partida passa para em andamento e o cronômetro começa agora.
+          {teamsLabel(match)}, {match.modality_name}. A partida passa para em andamento e o cronômetro começa agora.
         </DialogDescription>
         {failure && (
-          <div role="alert" className="rounded-md bg-danger-soft px-4 py-3 text-danger-text">
+          <InlineError>
             <p>{failure.message}</p>
             {failure.ongoingMatchId && (
               <Link
@@ -39,7 +42,7 @@ export function StartMatchDialog({ match, liveMatches, onClose }: Props) {
                 {ongoing ? `Ir para ${teamsLabel(ongoing)}` : "Ir para a partida em andamento"}
               </Link>
             )}
-          </div>
+          </InlineError>
         )}
         <DialogFooter>
           <Button variant="secondary" disabled={start.isPending} onClick={onClose}>

@@ -16,8 +16,9 @@ export function periodLabel(period: number | null) {
   return period ? `${period}º período` : null
 }
 
-export function phaseLabel(match: Pick<Match, "group_name" | "match_type">) {
-  return match.group_name ?? match.match_type
+/** "Futsal, Grupo A": modalidade e fase, sem os códigos da API. */
+export function matchTitle(match: Pick<Match, "modality_name" | "group_name" | "match_category" | "match_type">) {
+  return [match.modality_name, match.group_name ?? roundLabel(match) ?? stageLabel(match)].filter(Boolean).join(", ")
 }
 
 const ROUND_LABELS: Record<string, string> = {
@@ -50,7 +51,7 @@ export function formatScheduledSlot(iso: string | null) {
 }
 
 export function teamsLabel(match: Pick<Match, "team1" | "team2">) {
-  return `${match.team1?.name ?? "A definir"} × ${match.team2?.name ?? "A definir"}`
+  return `${match.team1?.name ?? "A definir"} x ${match.team2?.name ?? "A definir"}`
 }
 
 export function isVolleyMatch(match: Pick<Match, "team1">) {

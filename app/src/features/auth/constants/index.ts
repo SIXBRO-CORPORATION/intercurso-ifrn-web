@@ -4,9 +4,9 @@ export const LOGIN_URL = `${AUTH_API}/login/suap`
 
 export const LOGIN_ERROR_MESSAGES: Record<string, string> = {
   state_invalido:
-    "Sua tentativa de login expirou ou é inválida. Tente entrar novamente.",
-  login_falhou: "Não foi possível entrar com o SUAP. Tente novamente.",
+    "O pedido de entrada expirou. Comece de novo pelo SUAP.",
+  login_falhou: "O SUAP não confirmou sua conta. Se você tem vínculo ativo com o IFRN, tente de novo em instantes.",
   sessao_nao_recuperada:
-    "Não foi possível concluir o login. Tente entrar novamente.",
+    "Sua conta foi confirmada, mas a entrada não terminou. Tente de novo em instantes.",
 }
 export const GENERIC_LOGIN_ERROR = LOGIN_ERROR_MESSAGES.login_falhou

@@ -21,7 +21,7 @@ function parse(value: string | null | undefined) {
 function describe(verb: string, target: Date, now: Date) {
   const days = differenceInCalendarDays(target, now)
   const remaining = days < 1 ? "falta menos de 1 dia" : days === 1 ? "falta 1 dia" : `faltam ${days} dias`
-  return `${verb} em ${formatBrDate(target)} às ${format(target, "HH:mm", { locale: ptBR })} · ${remaining}.`
+  return `${verb} em ${formatBrDate(target)} às ${format(target, "HH:mm", { locale: ptBR })}, ${remaining}.`
 }
 
 export function getRegistrationState(season: Season | null | undefined, now: Date): RegistrationState {

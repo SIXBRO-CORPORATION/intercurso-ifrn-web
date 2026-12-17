@@ -27,7 +27,7 @@ describe("SeasonList", () => {
 
     state.value = { isPending: false, isError: true, refetch: vi.fn() }
     rerender(<SeasonList />)
-    expect(screen.getByRole("button", { name: "Tentar novamente" })).toBeTruthy()
+    expect(screen.getByRole("button", { name: "Tentar de novo" })).toBeTruthy()
 
     state.value = { isPending: false, isError: false, data: [] }
     rerender(<SeasonList />)

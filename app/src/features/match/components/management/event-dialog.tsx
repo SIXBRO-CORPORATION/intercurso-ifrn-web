@@ -2,6 +2,7 @@
 
 import { useState } from "react"
 import { CircleDot, Plus } from "lucide-react"
+import { InlineError } from "@/shared/components/request-states"
 import { Alert, AlertDescription, AlertTitle } from "@/shared/components/ui/alert"
 import { Button } from "@/shared/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogTitle } from "@/shared/components/ui/dialog"
@@ -54,16 +55,16 @@ export function EventDialog({ match, team, player, yellows, onClose }: Props) {
           {team.name}
           {!isVolleyMatch(match) && (
             <>
-              {" · registrando aos "}
+              {", registrando aos "}
               <LiveClock seconds={match.clock_seconds} running={match.clock_running} limit={matchClockLimit(match)} />
             </>
           )}
         </DialogDescription>
 
         {register.isError && (
-          <div role="alert" className="rounded-md bg-danger-soft px-4 py-3 text-danger-text">
+          <InlineError>
             {parseRegisterEventError(register.error)}
-          </div>
+          </InlineError>
         )}
 
         {confirming ? (
@@ -82,7 +83,7 @@ export function EventDialog({ match, team, player, yellows, onClose }: Props) {
             </DialogFooter>
           </>
         ) : (
-          <div className="grid gap-2">
+          <div className="mt-2 grid gap-2">
             <Button size="lg" disabled={register.isPending} onClick={() => submit("GOAL")}>
               <ScoreIcon aria-hidden /> {scoreLabel}
             </Button>

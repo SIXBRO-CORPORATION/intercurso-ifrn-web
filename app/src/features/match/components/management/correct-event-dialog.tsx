@@ -1,8 +1,10 @@
 "use client"
 
+import { InlineError } from "@/shared/components/request-states"
+import { Check, Undo2 } from "lucide-react"
 import { Alert, AlertDescription, AlertTitle } from "@/shared/components/ui/alert"
 import { Button } from "@/shared/components/ui/button"
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogTitle } from "@/shared/components/ui/dialog"
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogIcon, DialogTitle } from "@/shared/components/ui/dialog"
 import { useCorrectEvent } from "../../hooks/use-correct-event"
 import type { MatchDetail } from "../../types/match"
 import { parseMatchActionError } from "../../utils/match-action-error"
@@ -35,6 +37,7 @@ export function CorrectEventDialog({ match, eventId, onClose }: Props) {
       }}
     >
       <DialogContent>
+        <DialogIcon>{done ? <Check /> : <Undo2 />}</DialogIcon>
         <DialogTitle>{done ? "Correção aplicada" : undo ? "Desfazer último evento?" : "Excluir evento?"}</DialogTitle>
         {!done && (
           <DialogDescription>
@@ -44,9 +47,9 @@ export function CorrectEventDialog({ match, eventId, onClose }: Props) {
         )}
 
         {correct.isError && (
-          <div role="alert" className="rounded-md bg-danger-soft px-4 py-3 text-danger-text">
+          <InlineError>
             {parseMatchActionError(correct.error)}
-          </div>
+          </InlineError>
         )}
 
         {reactivated && (
@@ -62,7 +65,7 @@ export function CorrectEventDialog({ match, eventId, onClose }: Props) {
             <AlertDescription>
               <p>
                 {alert.previous_score} → {alert.corrected_score}
-                {alert.current_status && ` · ${alert.current_status}`}
+                {alert.current_status && `, ${alert.current_status}`}
               </p>
               {alert.required_actions?.length ? (
                 <ul className="list-disc pl-4">

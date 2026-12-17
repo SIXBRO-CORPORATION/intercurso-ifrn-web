@@ -33,7 +33,7 @@ describe("SetPrompt: fim de set", () => {
     render(<SetPrompt match={makeMatch({ score: [25, 23] })} />)
 
     expect(screen.getByRole("dialog", { name: "Encerrar set 1?" })).toBeTruthy()
-    expect(screen.getByText("25 × 23")).toBeTruthy()
+    expect(screen.getByText("25 x 23")).toBeTruthy()
     expect(screen.getByText("Vencedor do set: Falcões")).toBeTruthy()
   })
 
@@ -109,7 +109,7 @@ describe("SetPrompt: fim da partida", () => {
     render(<SetPrompt match={won()} />)
 
     expect(screen.getByRole("dialog", { name: "Finalizar partida?" })).toBeTruthy()
-    expect(screen.getByText("3 × 1")).toBeTruthy()
+    expect(screen.getByText("3 x 1")).toBeTruthy()
     expect(screen.getByText("Vencedor: Falcões")).toBeTruthy()
   })
 

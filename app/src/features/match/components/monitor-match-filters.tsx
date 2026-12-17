@@ -12,7 +12,7 @@ type Props = {
   onChange: (patch: Partial<MatchFilters>) => void
 }
 
-const label = "type-small flex flex-col gap-1.5 font-semibold text-text-secondary"
+const label = "flex flex-col gap-2 text-sm font-bold max-sm:w-full"
 
 export function MonitorMatchFilters({ filters, modalities, onChange }: Props) {
   const active = !!(filters.modality_id || filters.date_from || filters.date_to)

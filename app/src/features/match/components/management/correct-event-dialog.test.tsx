@@ -39,7 +39,7 @@ describe("CorrectEventDialog", () => {
     render(<CorrectEventDialog match={match} eventId={null} onClose={vi.fn()} />)
 
     expect(screen.getByRole("dialog", { name: "Desfazer último evento?" })).toBeTruthy()
-    expect(screen.getByText(/Cartão amarelo · Davi · 05:00 \(Tigres\)/)).toBeTruthy()
+    expect(screen.getByText(/Cartão amarelo, Davi, 05:00 \(Tigres\)/)).toBeTruthy()
 
     await userEvent.click(screen.getByRole("button", { name: "Desfazer" }))
     expect(correct.mutate).toHaveBeenCalledWith(null, expect.any(Object))
@@ -49,7 +49,7 @@ describe("CorrectEventDialog", () => {
     const onClose = vi.fn()
     render(<CorrectEventDialog match={match} eventId="e1" onClose={onClose} />)
 
-    expect(screen.getByText(/Gol · Lucas · 02:05 \(Falcões\)/)).toBeTruthy()
+    expect(screen.getByText(/Gol, Lucas, 02:05 \(Falcões\)/)).toBeTruthy()
 
     await userEvent.click(screen.getByRole("button", { name: "Cancelar" }))
     expect(onClose).toHaveBeenCalled()
@@ -81,7 +81,7 @@ describe("CorrectEventDialog", () => {
 
     expect(screen.getByText("Lucas voltou ao jogo e já pode ser selecionado.")).toBeTruthy()
     expect(screen.getByText("Placar alterado em partida finalizada")).toBeTruthy()
-    expect(screen.getByText(/2x1 → 1x1 · EMPATE/)).toBeTruthy()
+    expect(screen.getByText(/2x1 → 1x1, EMPATE/)).toBeTruthy()
     expect(screen.getByText("Verificar o chaveamento")).toBeTruthy()
     expect(screen.getByRole("button", { name: "Fechar" })).toBeTruthy()
   })

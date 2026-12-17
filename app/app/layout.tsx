@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
-import { Poppins } from "next/font/google";
+import { Figtree } from "next/font/google";
 import "./globals.css";
 import { AuthProvider } from "@/features/auth/contexts/auth-context";
 import { QueryProvider } from "@/lib/query-provider";
 
-const poppins = Poppins({
-  variable: "--font-poppins",
-  weight: ["400", "500", "600", "700"],
+const figtree = Figtree({
+  variable: "--font-figtree",
+  weight: ["400", "600", "700", "800"],
   subsets: ["latin"],
   display: "swap",
 });
@@ -24,7 +24,7 @@ export default function RootLayout({
   return (
       <html
           lang="pt-BR"
-          className={`${poppins.variable} h-full antialiased`}
+          className={`${figtree.variable} h-full antialiased`}
       >
       <body className="min-h-full flex flex-col"><QueryProvider><AuthProvider>{children}</AuthProvider></QueryProvider></body>
       </html>

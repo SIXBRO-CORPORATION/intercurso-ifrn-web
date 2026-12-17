@@ -22,5 +22,5 @@ export default function AuthCallbackPage() {
     )
   }, [status, router])
 
-  return <AuthStatusScreen message="Concluindo login…" />
+  return <AuthStatusScreen title="Entrando" message="Confirmando sua conta no SUAP." />
 }

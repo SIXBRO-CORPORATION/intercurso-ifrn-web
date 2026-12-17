@@ -3,14 +3,14 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "cn"
 
 const alertVariants = cva(
-    "relative grid w-full grid-cols-[0_1fr] items-start gap-y-1 rounded-md border px-4 py-3 text-sm has-[>svg]:grid-cols-[1rem_1fr] has-[>svg]:gap-x-3 [&>svg]:size-4 [&>svg]:translate-y-0.5 [&>svg]:text-current",
+    "relative grid w-full grid-cols-[0_1fr] items-start gap-y-1 rounded-lg px-5 py-4 has-[>svg]:grid-cols-[1.375rem_1fr] has-[>svg]:gap-x-3.5 [&>svg]:size-5.5 [&>svg]:text-current",
     {
         variants: {
             variant: {
-                default: "border-border bg-card text-card-foreground",
-                destructive: "border-transparent bg-danger-soft text-danger-text *:data-[slot=alert-description]:text-danger-text",
-                success: "border-transparent bg-primary-soft text-primary-text *:data-[slot=alert-description]:text-primary-text",
-                warning: "border-transparent bg-warning-soft text-warning-text *:data-[slot=alert-description]:text-warning-text",
+                default: "bg-muted text-foreground",
+                destructive: "bg-danger-soft text-danger-text *:data-[slot=alert-description]:text-danger-text",
+                success: "bg-live-soft text-live *:data-[slot=alert-description]:text-text-secondary",
+                warning: "bg-warning-soft text-warning *:data-[slot=alert-description]:text-text-secondary",
             },
         },
         defaultVariants: {
@@ -24,7 +24,7 @@ function Alert({ className, variant, ...props }: React.ComponentProps<"div"> & V
 }
 
 function AlertTitle({ className, ...props }: React.ComponentProps<"div">) {
-    return <div data-slot="alert-title" className={cn("type-h3 col-start-2 min-h-4", className)} {...props} />
+    return <div data-slot="alert-title" className={cn("col-start-2 min-h-5 font-bold", className)} {...props} />
 }
 
 function AlertDescription({ className, ...props }: React.ComponentProps<"div">) {

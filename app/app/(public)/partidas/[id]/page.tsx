@@ -5,9 +5,5 @@ export const metadata: Metadata = { title: "Partida | Intercurso IFRN" }
 
 export default async function PartidaPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
-  return (
-    <div className="mx-auto max-w-xl">
-      <MatchDetailView id={id} />
-    </div>
-  )
+  return <MatchDetailView id={id} />
 }

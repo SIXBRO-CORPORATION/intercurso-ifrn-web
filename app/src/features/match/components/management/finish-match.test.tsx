@@ -33,7 +33,7 @@ describe("FinishMatch: com vencedor", () => {
     await user.click(header())
 
     const dialog = screen.getByRole("dialog", { name: "Finalizar partida?" })
-    expect(within(dialog).getByText("2 × 1")).toBeTruthy()
+    expect(within(dialog).getByText("2 x 1")).toBeTruthy()
     expect(within(dialog).getByText("Vencedor: Falcões")).toBeTruthy()
     expect(action.mutate).not.toHaveBeenCalled()
   })
@@ -117,7 +117,7 @@ describe("FinishMatch: empate", () => {
     await user.click(header())
 
     const dialog = screen.getByRole("dialog", { name: "Finalizar partida?" })
-    expect(within(dialog).getByText("1 × 1")).toBeTruthy()
+    expect(within(dialog).getByText("1 x 1")).toBeTruthy()
     expect(within(dialog).getByText("Empate")).toBeTruthy()
     expect(within(dialog).queryByText(/Vencedor/)).toBeNull()
     expect(action.mutate).not.toHaveBeenCalled()
@@ -154,7 +154,7 @@ describe("FinishMatch: vôlei", () => {
     await user.click(header())
 
     const dialog = screen.getByRole("dialog", { name: "Finalizar partida?" })
-    expect(within(dialog).getByText("3 × 1")).toBeTruthy()
+    expect(within(dialog).getByText("3 x 1")).toBeTruthy()
     expect(within(dialog).getByText("Vencedor: Falcões")).toBeTruthy()
   })
 

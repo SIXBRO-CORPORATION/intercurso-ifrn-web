@@ -2,6 +2,7 @@
 
 import { useState } from "react"
 import { Check } from "lucide-react"
+import { InlineError } from "@/shared/components/request-states"
 import { Button } from "@/shared/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogTitle } from "@/shared/components/ui/dialog"
 import { useMatchAction } from "../../hooks/use-match-action"
@@ -39,9 +40,9 @@ export function SetPrompt({ match }: { match: MatchDetail }) {
             label="Vencedor"
           />
           {end.isError && (
-            <div role="alert" className="rounded-md bg-danger-soft px-4 py-3 text-danger-text">
+            <InlineError>
               {parseMatchActionError(end.error)}
-            </div>
+            </InlineError>
           )}
           <DialogFooter>
             <Button variant="secondary" disabled={end.isPending} onClick={() => setDismissedMatch(result.winner.team_id)}>
@@ -80,9 +81,9 @@ export function SetPrompt({ match }: { match: MatchDetail }) {
           label="Vencedor do set"
         />
         {end.isError && (
-          <div role="alert" className="rounded-md bg-danger-soft px-4 py-3 text-danger-text">
+          <InlineError>
             {parseMatchActionError(end.error)}
-          </div>
+          </InlineError>
         )}
         <DialogFooter>
           <Button variant="secondary" disabled={end.isPending} onClick={() => setDismissedSet(key)}>

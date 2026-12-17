@@ -1,13 +1,27 @@
 "use client"
 
+import { useSearchParams } from "next/navigation"
 import { useActiveSeason } from "@/features/season"
-import { EmptyState, ErrorState, ListSkeleton } from "@/shared/components/request-states"
+import { pageClass } from "@/shared/components/page"
+import { EmptyState, ErrorState } from "@/shared/components/request-states"
 import { MatchList } from "./match-list"
+import { MatchListSkeleton } from "./match-list-skeleton"
 
 export function MatchListView() {
+  // Ler a URL aqui tira a tela do HTML estático: o menu pode carregar a temporada antes desta parte hidratar.
+  useSearchParams()
   const season = useActiveSeason()
-  if (season.isPending) return <ListSkeleton label="Carregando partidas…" />
-  if (season.isError) return <ErrorState title="Não foi possível carregar a temporada." onRetry={() => season.refetch()} />
-  if (!season.data) return <EmptyState title="Nenhuma temporada ativa." description="Volte quando o Intercurso começar." />
-  return <MatchList season={season.data} />
+  if (season.isPending) return <MatchListSkeleton />
+  if (season.data) return <MatchList season={season.data} />
+
+  return (
+    <div className={pageClass}>
+      <h1 className="type-h1">Jogos</h1>
+      {season.isError ? (
+        <ErrorState title="Não foi possível carregar a temporada." onRetry={() => season.refetch()} />
+      ) : (
+        <EmptyState title="Nenhuma temporada ativa." description="Os jogos aparecem aqui quando o Intercurso começar." />
+      )}
+    </div>
+  )
 }

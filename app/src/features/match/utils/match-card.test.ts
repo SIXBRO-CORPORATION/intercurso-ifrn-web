@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { clockLimit, formatClock, formatClockWithExtra, formatScheduledDate, formatScheduledSlot, periodLabel, phaseLabel, roundLabel, scoreActionLabel, stageLabel } from "./match-card"
+import { clockLimit, formatClock, formatClockWithExtra, formatScheduledDate, formatScheduledSlot, matchTitle, periodLabel, roundLabel, scoreActionLabel, stageLabel } from "./match-card"
 
 describe("formatScheduledDate", () => {
   it("devolve null sem data ou com data inválida", () => {
@@ -16,11 +16,13 @@ describe("formatScheduledDate", () => {
   })
 })
 
-describe("phaseLabel", () => {
-  it("prefere o grupo e cai para o tipo da partida", () => {
-    expect(phaseLabel({ group_name: "A", match_type: "GROUP" })).toBe("A")
-    expect(phaseLabel({ group_name: null, match_type: "FINAL" })).toBe("FINAL")
-    expect(phaseLabel({ group_name: null, match_type: null })).toBeNull()
+describe("matchTitle", () => {
+  it("junta a modalidade com o grupo, a rodada ou a fase", () => {
+    const match = { modality_name: "Futsal", group_name: null, match_category: null, match_type: null }
+    expect(matchTitle({ ...match, group_name: "Grupo A", match_type: "REGULAR" })).toBe("Futsal, Grupo A")
+    expect(matchTitle({ ...match, match_category: "KNOCKOUT", match_type: "FINAL" })).toBe("Futsal, Final")
+    expect(matchTitle({ ...match, match_category: "KNOCKOUT", match_type: "REGULAR" })).toBe("Futsal, Mata-mata")
+    expect(matchTitle({ ...match, match_type: "REGULAR" })).toBe("Futsal")
   })
 })
 

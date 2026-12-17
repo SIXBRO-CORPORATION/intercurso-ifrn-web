@@ -9,7 +9,7 @@ import { buttonVariants } from "./button"
 
 function Calendar({ className, classNames, showOutsideDays = true, ...props }: React.ComponentProps<typeof DayPicker>) {
   const d = getDefaultClassNames()
-  const nav = cn(buttonVariants({ variant: "ghost", size: "icon-sm" }), "size-9 p-0 select-none aria-disabled:opacity-40")
+  const nav = cn(buttonVariants({ variant: "ghost", size: "icon-sm" }), "p-0 select-none aria-disabled:opacity-40")
 
   return (
     <DayPicker
@@ -23,11 +23,11 @@ function Calendar({ className, classNames, showOutsideDays = true, ...props }: R
         nav: cn("absolute inset-x-0 top-0 flex w-full items-center justify-between", d.nav),
         button_previous: cn(nav, d.button_previous),
         button_next: cn(nav, d.button_next),
-        month_caption: cn("flex h-9 items-center justify-center", d.month_caption),
-        caption_label: cn("text-sm font-bold capitalize", d.caption_label),
+        month_caption: cn("flex h-10 items-center justify-center", d.month_caption),
+        caption_label: cn("text-[0.9375rem] font-extrabold capitalize", d.caption_label),
         month_grid: "w-full border-collapse",
         weekdays: cn("flex", d.weekdays),
-        weekday: cn("w-10 text-center text-xs font-medium text-muted-foreground capitalize", d.weekday),
+        weekday: cn("w-10 text-center text-xs font-bold text-faint capitalize", d.weekday),
         week: cn("mt-1 flex w-full", d.week),
         day: cn("size-10 p-0 text-center text-sm", d.day),
         day_button: cn(
@@ -35,7 +35,7 @@ function Calendar({ className, classNames, showOutsideDays = true, ...props }: R
           "size-10 p-0 text-sm font-medium active:scale-100",
           d.day_button,
         ),
-        today: cn("[&>button]:border-primary", d.today),
+        today: cn("[&>button]:ring-1 [&>button]:ring-border-strong", d.today),
         selected: cn(
           "[&>button]:bg-primary [&>button]:text-primary-foreground [&>button]:hover:bg-primary-hover",
           d.selected,

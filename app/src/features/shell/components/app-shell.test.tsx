@@ -9,6 +9,7 @@ const state = vi.hoisted(() => ({
 
 vi.mock("next/navigation", () => ({ usePathname: () => state.pathname }))
 vi.mock("@/features/auth/contexts/auth-context", () => ({ useAuth: () => state.auth }))
+vi.mock("@/features/team", () => ({ useTeams: () => ({ data: [{ team_id: "t1", name: "Info A", photo: null, modality_name: "Futsal" }] }) }))
 vi.mock("@/features/season", () => ({ useActiveSeason: () => ({ data: { name: "Intercurso 2026" } }) }))
 
 beforeEach(() => {
@@ -25,20 +26,22 @@ describe("AppShell", () => {
     state.pathname = "/partidas/abc"
     renderShell()
 
-    expect(names()).toEqual(["Jogos", "Chaveamento", "Modalidades"])
+    expect(names()).toEqual(["Jogos", "Tabela", "Modalidades", "Você"])
     expect(nav().getByRole("link", { name: "Jogos" }).getAttribute("aria-current")).toBe("page")
     expect(screen.getByText("Intercurso 2026")).toBeTruthy()
     expect(screen.getAllByRole("link", { name: /Entrar com SUAP/ }).length).toBeGreaterThan(0)
-    expect(screen.getByRole("link", { name: "Voltar" }).getAttribute("href")).toBe("/partidas")
+    expect(nav().getByRole("link", { name: "Você" }).getAttribute("href")).toBe("/login")
+    expect(screen.queryByText("Info A")).toBeNull()
   })
 
   it("aluno ganha Minhas equipes e o link para o perfil", () => {
     state.auth = { status: "authenticated", user: { name: "Pedro", role: "USER" } }
     renderShell()
 
-    expect(names()).toEqual(["Jogos", "Chaveamento", "Modalidades", "Minhas equipes"])
+    expect(names()).toEqual(["Jogos", "Tabela", "Modalidades", "Minhas equipes", "Você"])
     expect(screen.queryByRole("link", { name: /Entrar/ })).toBeNull()
     expect(screen.getAllByRole("link", { name: "Perfil" })[0].getAttribute("href")).toBe("/perfil")
+    expect(screen.getByText("Info A")).toBeTruthy()
   })
 
   it("monitor vê a gestão e o caminho mais específico fica ativo", () => {
@@ -48,6 +51,6 @@ describe("AppShell", () => {
 
     expect(nav().getByRole("link", { name: "Partidas" }).getAttribute("aria-current")).toBe("page")
     expect(nav().getByRole("link", { name: "Jogos" }).getAttribute("aria-current")).toBeNull()
-    expect(screen.getByRole("button", { name: "Sair" })).toBeTruthy()
+    expect(screen.getByText("Gestão")).toBeTruthy()
   })
 })

@@ -134,7 +134,7 @@ describe("timelineRows: correctable", () => {
 
 describe("rowSummary", () => {
   it("junta tipo, jogador e tempo", () => {
-    expect(rowSummary({ label: "Gol", player: "Lucas", clock: "02:05" })).toBe("Gol · Lucas · 02:05")
+    expect(rowSummary({ label: "Gol", player: "Lucas", clock: "02:05" })).toBe("Gol, Lucas, 02:05")
     expect(rowSummary({ label: "Fim do set 1", player: null, clock: null })).toBe("Fim do set 1")
   })
 })

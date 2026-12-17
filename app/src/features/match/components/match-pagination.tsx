@@ -10,7 +10,7 @@ export function MatchPagination({ page, size, total, onPage }: Props) {
       <Button variant="secondary" size="sm" disabled={page <= 1} onClick={() => onPage(page - 1)}>
         <ChevronLeft aria-hidden /> Anterior
       </Button>
-      <p className="type-small text-muted-foreground" aria-live="polite">
+      <p className="type-small font-semibold text-muted-foreground" aria-live="polite">
         Página {page} de {pages}
       </p>
       <Button variant="secondary" size="sm" disabled={page >= pages} onClick={() => onPage(page + 1)}>

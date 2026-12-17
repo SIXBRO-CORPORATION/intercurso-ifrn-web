@@ -1,12 +1,17 @@
 "use client"
 
 import type { ComponentProps, ReactNode } from "react"
+import { LogIn } from "lucide-react"
 import { Button } from "@/shared/components/ui/button"
 import { saveReturnPath } from "@/infrastructure/storage/return-to-storage"
 import { LOGIN_URL } from "../constants"
 
 export function LoginButton({
-    children = "Entrar com SUAP",
+    children = (
+        <>
+            <LogIn aria-hidden /> Entrar com SUAP
+        </>
+    ),
     className,
     size = "lg",
 }: {

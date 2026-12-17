@@ -28,10 +28,10 @@ import { SetHistory } from "./set-history"
 
 function configLabel({ modality_configuration: c }: MatchDetail) {
   if (!c) return null
-  const periods = c.num_periods && c.period_duration_minutes ? `${c.num_periods} × ${c.period_duration_minutes} min` : null
+  const periods = c.num_periods && c.period_duration_minutes ? `${c.num_periods} x ${c.period_duration_minutes} min` : null
   const score = c.score_type ? (SCORE_TYPE_LABELS[c.score_type] ?? c.score_type) : null
   const sets = c.sets_to_win ? `${c.sets_to_win} sets para vencer` : null
-  return [periods, score && `Pontuação por ${score.toLowerCase()}`, sets].filter(Boolean).join(" · ")
+  return [periods, score && `Pontuação por ${score.toLowerCase()}`, sets].filter(Boolean).join(", ")
 }
 
 type Panel = "team1" | "events" | "team2"
@@ -52,16 +52,29 @@ export function MatchConsoleView({ id }: { id: string }) {
     return (
       <div role="status" aria-busy="true">
         <span className="sr-only">Carregando partida…</span>
-        <Skeleton className="h-96 rounded-lg" />
+        <div aria-hidden className="space-y-6">
+          <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-6 rounded-xl bg-card px-6 py-14">
+            <Skeleton className="mx-auto size-16 rounded-full md:size-24" />
+            <Skeleton className="h-20 w-32 md:w-56" />
+            <Skeleton className="mx-auto size-16 rounded-full md:size-24" />
+          </div>
+          <div className="grid gap-5 lg:grid-cols-3">
+            {[0, 1, 2].map((panel) => (
+              <div key={panel} className="space-y-5 rounded-xl bg-card p-6">
+                {[0, 1, 2, 3].map((row) => <Skeleton key={row} className="h-4 w-3/4" />)}
+              </div>
+            ))}
+          </div>
+        </div>
       </div>
     )
   }
-  if (result.isError) return <ErrorState title="Não foi possível carregar a partida." onRetry={() => result.refetch()} />
+  if (result.isError && !result.data) return <ErrorState title="Não foi possível carregar a partida." onRetry={() => result.refetch()} />
   const match = result.data
   if (!match) return <EmptyState title="Partida não encontrada." />
 
   const cards = playerCards(match.timeline)
-  const head = [match.modality_name, stageLabel(match), roundLabel(match)].filter(Boolean).join(" · ")
+  const head = [match.modality_name, stageLabel(match), roundLabel(match)].filter(Boolean).join(", ")
   const config = configLabel(match)
   const selectFrom = (team: MatchTeam | null) =>
     live && !shootout && team ? (player: MatchPlayer) => setSelected({ team, player }) : undefined
@@ -73,17 +86,17 @@ export function MatchConsoleView({ id }: { id: string }) {
   ]
 
   return (
-    <div className="space-y-4">
-      <Card className="pt-3">
-        <div className="flex flex-wrap items-center justify-between gap-2 px-4">
+    <div className="space-y-6">
+      <Card className="pt-6">
+        <div className="flex flex-wrap items-center justify-between gap-3 px-5 md:px-10">
           <div>
-            <p className="type-overline text-primary-text">{head}</p>
+            <p className="font-semibold">{head}</p>
             {config && <p className="type-small text-muted-foreground">{config}</p>}
           </div>
           <ConnectionBadge status={connection} />
         </div>
         {shootout ? (
-          <div className="space-y-4 p-4">
+          <div className="space-y-6 p-5 md:p-10">
             <PenaltyShootout match={match} />
             <div className="flex justify-center">
               <EndShootout match={match} />
@@ -101,7 +114,7 @@ export function MatchConsoleView({ id }: { id: string }) {
         )}
       </Card>
 
-      <div role="group" aria-label="Painel" className="flex gap-1.5 overflow-x-auto p-1 lg:hidden">
+      <div role="group" aria-label="Painel" className="flex gap-1.5 overflow-x-auto [scrollbar-width:none] p-1 lg:hidden">
         {panels.map(({ key, label }) => (
           <Chip key={key} selected={panel === key} onClick={() => setPanel(key)}>
             {label}
@@ -109,7 +122,7 @@ export function MatchConsoleView({ id }: { id: string }) {
         ))}
       </div>
 
-      <div className="grid items-start gap-4 lg:grid-cols-3">
+      <div className="grid items-start gap-5 lg:grid-cols-3">
         <div className={panelClass("team1")}>
           <ConsoleRoster team={match.team1} players={match.team1_players} cards={cards} onSelect={selectFrom(match.team1)} />
         </div>

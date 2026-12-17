@@ -1,17 +1,18 @@
 import type { Metadata } from "next"
-import Image from "next/image"
-import Link from "next/link"
-import { CircleAlert, Lock } from "lucide-react"
-import logo from "@/assets/logo-intercurso_branca.png"
-import { href } from "@/core/routes/route-registry"
+import { Medal, ShieldCheck, Users } from "lucide-react"
 import { LoginButton } from "@/features/auth/components/login-button"
+import { LoginErrorDialog } from "@/features/auth/components/login-error-dialog"
 import { GENERIC_LOGIN_ERROR, LOGIN_ERROR_MESSAGES } from "@/features/auth/constants"
 import { AppShell } from "@/features/shell/components/app-shell"
-import { Alert, AlertTitle } from "@/shared/components/ui/alert"
-import { Button } from "@/shared/components/ui/button"
-import { Card } from "@/shared/components/ui/card"
+import { Page } from "@/shared/components/page"
 
-export const metadata: Metadata = { title: "Entrar · Intercurso IFRN" }
+export const metadata: Metadata = { title: "Entrar | Intercurso IFRN" }
+
+const BENEFITS = [
+    { icon: Users, title: "Montar sua equipe", text: "Você vira o responsável e chama o time." },
+    { icon: ShieldCheck, title: "Acompanhar suas equipes", text: "Integrantes e situação da inscrição." },
+    { icon: Medal, title: "Ver os times de cada modalidade", text: "Quem já foi aprovado para jogar." },
+]
 
 export default async function LoginPage({
     searchParams,
@@ -23,27 +24,30 @@ export default async function LoginPage({
 
     return (
         <AppShell>
-            <Card className="mx-auto flex w-full max-w-100 flex-col items-center gap-3.5 px-6 py-8 text-center md:mt-6">
-                <Image src={logo} alt="" width={34} height={56} className="h-14 w-auto" />
-                <h2 className="type-h1">Entre com sua conta SUAP</h2>
-                <p className="text-pretty text-text-secondary">
-                    Para acompanhar os jogos não precisa entrar. O login é pedido para criar equipe, aceitar convite ou gerir o Intercurso.
-                </p>
-                {message && (
-                    <Alert variant="destructive" className="text-left">
-                        <CircleAlert aria-hidden />
-                        <AlertTitle>{message}</AlertTitle>
-                    </Alert>
-                )}
-                <LoginButton className="w-full">
-                    <Lock aria-hidden />
-                    Entrar com SUAP
-                </LoginButton>
-                <Button asChild variant="ghost" className="w-full">
-                    <Link href={href("home")}>Continuar sem entrar</Link>
-                </Button>
-                <p className="type-small text-muted-foreground">Você será levado ao SUAP. Sua senha nunca passa por aqui.</p>
-            </Card>
+            <Page title="Você">
+                <section className="flex flex-col gap-7 rounded-2xl bg-card p-6 md:p-10">
+                    <div className="flex max-w-155 flex-col gap-2">
+                        <h2 className="text-[1.75rem] leading-8.5 font-extrabold">Você já vê todos os jogos sem conta.</h2>
+                        <p className="text-[1.0625rem] leading-6 text-muted-foreground">Entrando com o SUAP, você também pode:</p>
+                    </div>
+                    <ul className="grid gap-4 md:grid-cols-3">
+                        {BENEFITS.map(({ icon: Icon, title, text }) => (
+                            <li key={title} className="flex flex-col gap-3.5 rounded-xl bg-muted p-6">
+                                <span className="grid size-12 place-items-center rounded-[0.875rem] bg-live-soft text-live">
+                                    <Icon className="size-6" aria-hidden />
+                                </span>
+                                <span className="type-h3">{title}</span>
+                                <span className="type-small text-muted-foreground">{text}</span>
+                            </li>
+                        ))}
+                    </ul>
+                    <div className="flex flex-wrap items-center gap-4">
+                        <LoginButton />
+                        <p className="type-small text-faint">Matrícula e senha ficam no SUAP. O Intercurso nunca vê.</p>
+                    </div>
+                </section>
+                {message && <LoginErrorDialog message={message} />}
+            </Page>
         </AppShell>
     )
 }

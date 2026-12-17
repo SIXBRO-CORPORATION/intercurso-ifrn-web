@@ -2,7 +2,7 @@
 
 import { useState } from "react"
 import { zodResolver } from "@hookform/resolvers/zod"
-import { Check, ChevronRight, Clock } from "lucide-react"
+import { Check, Clock } from "lucide-react"
 import { useForm } from "react-hook-form"
 import { cn } from "@/lib/utils"
 import { useAuth } from "@/features/auth/contexts/auth-context"
@@ -22,11 +22,11 @@ type Step = "modality" | "details" | "invite"
 type Photo = { file: File; url: string }
 type Props = { season: Season; takenModalityIds: string[]; onClose: () => void }
 
-const STEPS = ["Modalidade", "Dados da equipe"]
+const STEPS = ["Modalidade", "Nome e foto"]
 const DESCRIPTIONS: Record<Step, string> = {
-    modality: "Escolha a modalidade da sua equipe.",
-    details: "Dê um nome e uma identidade para sua equipe.",
-    invite: "Tudo pronto para chamar a galera.",
+    modality: "Uma equipe por modalidade. Dá para estar em mais de uma.",
+    details: "Escolha o nome e a foto do time.",
+    invite: "A equipe está criada. Agora mande o convite.",
 }
 
 function Stepper({ current }: { current: number }) {
@@ -34,9 +34,9 @@ function Stepper({ current }: { current: number }) {
         <ol className="grid grid-cols-2 gap-3" aria-label="Etapas">
             {STEPS.map((label, index) => (
                 <li key={label} aria-current={index === current ? "step" : undefined} className="space-y-1.5">
-                    <span className={cn("block h-1 rounded-full", index <= current ? "bg-primary" : "bg-muted")} />
+                    <span className={cn("block h-1.5 rounded-full", index <= current ? "bg-foreground" : "bg-muted")} />
                     <span className={cn("type-small flex items-center gap-1.5 font-semibold", index <= current ? "text-foreground" : "text-muted-foreground")}>
-                        {index < current && <Check className="size-4 text-primary-text" aria-hidden />}
+                        {index < current && <Check className="size-4 text-foreground" aria-hidden />}
                         {label}
                     </span>
                 </li>
@@ -96,9 +96,9 @@ export function CreateTeamDialog({ season, takenModalityIds, onClose }: Props) {
                 if (!open && !create.isPending) close()
             }}
         >
-            <DialogContent className="max-h-[calc(100dvh-2rem)] max-w-2xl overflow-y-auto">
-                <div>
-                    <DialogTitle>Criar equipe</DialogTitle>
+            <DialogContent className="max-w-2xl gap-6">
+                <div className="space-y-1.5">
+                    <DialogTitle>{step === "invite" ? "Chamar o time" : "Nova equipe"}</DialogTitle>
                     <DialogDescription>{DESCRIPTIONS[step]}</DialogDescription>
                 </div>
                 {step !== "invite" && <Stepper current={step === "modality" ? 0 : 1} />}
@@ -120,27 +120,21 @@ export function CreateTeamDialog({ season, takenModalityIds, onClose }: Props) {
                     />
                 )}
                 {step === "details" && modality && (
-                    <>
-                        <CreateTeamDetailsStep
-                            form={form}
-                            modality={modality}
-                            seasonName={season.name}
-                            photoUrl={photo?.url ?? null}
-                            photoError={photoError}
-                            disabled={create.isPending}
-                            onPhotoSelect={selectPhoto}
-                            onPhotoRemove={() => {
-                                discardPhoto()
-                                setPhotoError(null)
-                            }}
-                            onSubmit={submit}
-                        />
-                        {create.isError && (
-                            <div role="alert" className="rounded-md bg-danger-soft px-4 py-3 text-danger-text">
-                                {parseCreateTeamError(create.error)}
-                            </div>
-                        )}
-                    </>
+                    <CreateTeamDetailsStep
+                        form={form}
+                        modality={modality}
+                        seasonName={season.name}
+                        photoUrl={photo?.url ?? null}
+                        photoError={photoError}
+                        submitError={create.isError ? parseCreateTeamError(create.error) : null}
+                        disabled={create.isPending}
+                        onPhotoSelect={selectPhoto}
+                        onPhotoRemove={() => {
+                            discardPhoto()
+                            setPhotoError(null)
+                        }}
+                        onSubmit={submit}
+                    />
                 )}
                 {step === "invite" && created && <CreateTeamInviteStep team={created} />}
 
@@ -151,7 +145,7 @@ export function CreateTeamDialog({ season, takenModalityIds, onClose }: Props) {
                                 Cancelar
                             </Button>
                             <Button type="button" disabled={!modality || !registrationOpen} onClick={() => setStep("details")}>
-                                Continuar <ChevronRight aria-hidden />
+                                Continuar
                             </Button>
                         </>
                     )}
@@ -161,7 +155,7 @@ export function CreateTeamDialog({ season, takenModalityIds, onClose }: Props) {
                                 Voltar
                             </Button>
                             <Button type="submit" form={CREATE_TEAM_FORM_ID} disabled={create.isPending || !registrationOpen}>
-                                <Check aria-hidden /> {create.isPending ? "Criando…" : "Criar equipe"}
+                                {create.isPending ? "Criando equipe" : "Criar equipe"}
                             </Button>
                         </>
                     )}

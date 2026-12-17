@@ -26,14 +26,14 @@ describe("EndShootout", () => {
     expect((screen.getByRole("button", { name: "Encerrar pênaltis" }) as HTMLButtonElement).disabled).toBe(true)
   })
 
-  it("mostra o resultado no formato X(p) × Y(p) e encerra ao confirmar", async () => {
+  it("mostra o resultado no formato X(p) x Y(p) e encerra ao confirmar", async () => {
     const user = userEvent.setup()
     render(<EndShootout match={shootout([5, 4])} />)
 
     await user.click(screen.getByRole("button", { name: "Encerrar pênaltis" }))
 
     const dialog = screen.getByRole("dialog", { name: "Encerrar pênaltis?" })
-    expect(within(dialog).getByText("2(5) × 2(4)")).toBeTruthy()
+    expect(within(dialog).getByText("2(5) x 2(4)")).toBeTruthy()
     expect(within(dialog).getByText("Vencedor nos pênaltis: Falcões")).toBeTruthy()
 
     await user.click(within(dialog).getByRole("button", { name: "Encerrar pênaltis" }))

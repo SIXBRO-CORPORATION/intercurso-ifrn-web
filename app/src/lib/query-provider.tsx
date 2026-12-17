@@ -8,7 +8,14 @@ export function QueryProvider({ children }: { children: ReactNode }) {
     () =>
       new QueryClient({
         defaultOptions: {
-          queries: { retry: false, staleTime: 30_000, refetchOnWindowFocus: false },
+          queries: {
+            retry: false,
+            staleTime: 30_000,
+            refetchOnWindowFocus: false,
+            // "always": sem internet a busca falha e a tela mostra "Sem conexão", em vez de carregar para sempre.
+            networkMode: "always",
+            refetchOnReconnect: true,
+          },
         },
       }),
   )

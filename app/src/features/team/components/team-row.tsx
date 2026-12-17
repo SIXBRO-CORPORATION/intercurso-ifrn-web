@@ -5,13 +5,13 @@ import type { TeamSummary } from "../schemas/team-schema"
 
 export function TeamRow({ team, detail, children }: { team: TeamSummary; detail: string; children?: ReactNode }) {
     return (
-        <li className="flex min-h-16 flex-wrap items-center gap-3 px-4 py-2">
-            <Avatar name={team.name} src={resolvePhotoSrc(team.photo)} />
+        <li className="flex min-h-18 flex-wrap items-center gap-x-4 gap-y-2 border-t border-border py-3 first:border-t-0">
+            <Avatar size="md" name={team.name} src={resolvePhotoSrc(team.photo)} />
             <div className="min-w-35 flex-1">
-                <h2 className="truncate font-semibold">{team.name}</h2>
-                <p className="type-small text-text-secondary">{detail}</p>
+                <h2 className="type-h3 truncate">{team.name}</h2>
+                <p className="type-small font-semibold text-muted-foreground">{detail}</p>
             </div>
-            {children}
+            {children && <div className="flex flex-wrap gap-2">{children}</div>}
         </li>
     )
 }

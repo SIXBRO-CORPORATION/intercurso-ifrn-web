@@ -1,21 +1,39 @@
 "use client"
 
-import { EmptyState, ErrorState, ListSkeleton } from "@/shared/components/request-states"
-import { Card } from "@/shared/components/ui/card"
+import { EmptyState, ErrorState } from "@/shared/components/request-states"
+import { Skeleton } from "@/shared/components/ui/skeleton"
 import { useModalities } from "../hooks/use-modalities"
 import { ModalityCard } from "./modality-card"
 
-export const MODALITIES_LOADING_LABEL = "Carregando modalidades…"
+const GRID = "grid gap-4 sm:grid-cols-2 xl:grid-cols-3"
+
+export function ModalitiesSkeleton() {
+    return (
+        <div role="status" aria-busy="true">
+            <span className="sr-only">Carregando modalidades…</span>
+            <div aria-hidden className={GRID}>
+                {Array.from({ length: 6 }, (_, index) => (
+                    <div key={index} className="flex flex-col gap-4 rounded-xl bg-card p-6">
+                        <Skeleton className="size-12 rounded-full" />
+                        <Skeleton className="h-5 w-1/2" />
+                        <Skeleton className="h-4 w-3/4" />
+                        <Skeleton className="mt-4 h-4 w-20" />
+                    </div>
+                ))}
+            </div>
+        </div>
+    )
+}
 
 export function ModalityList({ seasonId }: { seasonId?: string }) {
     const modalities = useModalities(seasonId)
 
-    if (modalities.isPending) return <ListSkeleton label={MODALITIES_LOADING_LABEL} />
-    if (modalities.isError) {
+    if (modalities.isPending) return <ModalitiesSkeleton />
+    if (!modalities.data) {
         return (
             <ErrorState
                 title="Não foi possível carregar as modalidades."
-                description="Verifique sua conexão e tente novamente."
+                description="Verifique sua conexão e tente de novo."
                 onRetry={() => modalities.refetch()}
             />
         )
@@ -25,14 +43,12 @@ export function ModalityList({ seasonId }: { seasonId?: string }) {
     }
 
     return (
-        <Card asChild>
-            <ul className="divide-y divide-border">
-                {modalities.data.map((modality) => (
-                    <li key={modality.modality_id}>
-                        <ModalityCard modality={modality} />
-                    </li>
-                ))}
-            </ul>
-        </Card>
+        <ul className={GRID}>
+            {modalities.data.map((modality) => (
+                <li key={modality.modality_id}>
+                    <ModalityCard modality={modality} />
+                </li>
+            ))}
+        </ul>
     )
 }

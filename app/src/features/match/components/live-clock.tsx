@@ -23,7 +23,7 @@ function Clock({ seconds, limit }: { seconds: number; limit: number | null }) {
     <>
       {main}
       {extra && (
-        <span className="text-warning-text">
+        <span className="text-warning">
           <span className="sr-only"> acréscimos </span>
           <span aria-hidden> +</span>
           {extra}

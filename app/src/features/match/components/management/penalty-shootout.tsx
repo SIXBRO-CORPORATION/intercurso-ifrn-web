@@ -2,6 +2,7 @@
 
 import { Check, X } from "lucide-react"
 import { cn } from "@/lib/utils"
+import { InlineError } from "@/shared/components/request-states"
 import { Button } from "@/shared/components/ui/button"
 import { usePenaltyKick } from "../../hooks/use-penalty-kick"
 import type { MatchDetail, MatchTeam, PenaltyKickResult } from "../../types/match"
@@ -20,7 +21,7 @@ function KickDots({ team, results }: { team: MatchTeam; results: boolean[] }) {
       {Array.from({ length: slots }, (_, i) => (
         <span
           key={i}
-          className={cn("size-3 rounded-full", results[i] === undefined ? "bg-muted" : results[i] ? "bg-primary" : "bg-destructive")}
+          className={cn("size-3 rounded-full", results[i] === undefined ? "bg-border-strong" : results[i] ? "bg-live" : "bg-destructive")}
         />
       ))}
     </div>
@@ -37,18 +38,18 @@ export function PenaltyShootout({ match }: { match: MatchDetail }) {
 
   return (
     <div className="space-y-4">
-      <section aria-label="Disputa de pênaltis" className="space-y-4 rounded-md bg-sunken p-4">
+      <section aria-label="Disputa de pênaltis" className="space-y-4 rounded-lg bg-muted p-5">
         <header className="space-y-1 text-center">
-          <p className="type-overline text-live">Disputa de pênaltis</p>
+          <p className="type-overline text-muted-foreground">Disputa de pênaltis</p>
           <p className="type-small text-text-secondary">
-            Placar oficial {team1.score} × {team2.score}
+            Placar oficial {team1.score} x {team2.score}
           </p>
         </header>
         <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 text-center">
           <p className="type-h3 wrap-break-word">{team1.name}</p>
-          <p className="type-score text-live">
+          <p className="type-score text-[3.5rem]">
             <span className="sr-only">Placar dos pênaltis </span>
-            {team1.penalty_score ?? 0} – {team2.penalty_score ?? 0}
+            {team1.penalty_score ?? 0} x {team2.penalty_score ?? 0}
           </p>
           <p className="type-h3 wrap-break-word">{team2.name}</p>
         </div>
@@ -76,9 +77,9 @@ export function PenaltyShootout({ match }: { match: MatchDetail }) {
         ))}
       </div>
       {kick.isError && (
-        <div role="alert" className="rounded-md bg-danger-soft px-4 py-3 text-danger-text">
+        <InlineError>
           {parseMatchActionError(kick.error)}
-        </div>
+        </InlineError>
       )}
     </div>
   )

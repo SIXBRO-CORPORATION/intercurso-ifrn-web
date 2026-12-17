@@ -2,18 +2,22 @@ import * as React from "react"
 import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "cn"
 import { Avatar as AvatarPrimitive } from "radix-ui"
+import { crestTone } from "@/shared/utils/crest-tone"
 
-const avatarVariants = cva("relative inline-grid shrink-0 place-items-center overflow-hidden rounded-full font-bold uppercase", {
+const avatarVariants = cva("relative inline-grid shrink-0 place-items-center overflow-hidden rounded-full font-extrabold tracking-[0.02em] uppercase", {
   variants: {
     tone: {
-      crest: "bg-crest text-text-secondary",
-      brand: "bg-primary-soft text-primary-text",
+      crest: "bg-crest text-foreground",
+      brand: "bg-muted text-foreground",
     },
     size: {
-      xs: "size-5 text-[0.5625rem]",
-      sm: "size-8 text-xs",
-      default: "size-9 text-sm",
-      lg: "size-14 text-xl",
+      xs: "size-7 text-[0.625rem]",
+      sm: "size-8 text-[0.6875rem]",
+      default: "size-10 text-xs",
+      md: "size-11 text-sm",
+      lg: "size-14 text-lg md:size-18 md:text-[1.375rem]",
+      xl: "size-16 text-xl md:size-24 md:text-3xl",
+      "2xl": "size-30 text-[2.0625rem]",
     },
   },
   defaultVariants: {
@@ -22,8 +26,10 @@ const avatarVariants = cva("relative inline-grid shrink-0 place-items-center ove
   },
 })
 
-const initials = (name: string | undefined) =>
-  name?.trim().split(/\s+/).slice(0, 2).map((word) => word[0]).join("") || "?"
+function initials(name: string | undefined) {
+  const words = name?.trim().split(/\s+/) ?? []
+  return (words.length > 1 ? `${words[0][0]}${words[1][0]}` : words[0]?.slice(0, 2)) || "?"
+}
 
 type AvatarProps = React.ComponentProps<typeof AvatarPrimitive.Root> &
     VariantProps<typeof avatarVariants> & {
@@ -34,7 +40,7 @@ type AvatarProps = React.ComponentProps<typeof AvatarPrimitive.Root> &
 
 function Avatar({ name, src, tone, size, className, children, ...props }: AvatarProps) {
   return (
-      <AvatarPrimitive.Root aria-hidden data-slot="avatar" className={cn(avatarVariants({ tone, size }), className)} {...props}>
+      <AvatarPrimitive.Root aria-hidden data-slot="avatar" className={cn(avatarVariants({ tone, size }), tone !== "brand" && crestTone(name), className)} {...props}>
         {children ?? (
             <>
               {src && <AvatarImage src={src} />}

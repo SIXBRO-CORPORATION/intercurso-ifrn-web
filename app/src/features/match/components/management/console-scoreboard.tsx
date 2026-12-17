@@ -2,6 +2,7 @@ import type { ReactNode } from "react"
 import { Pause, Play, Undo2 } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { LiveDot } from "@/shared/components/live-dot"
+import { InlineError } from "@/shared/components/request-states"
 import { Button } from "@/shared/components/ui/button"
 import { useMatchAction } from "../../hooks/use-match-action"
 import type { MatchDetail, MatchTeam } from "../../types/match"
@@ -11,7 +12,7 @@ import { matchWinnerTeam } from "../../utils/match-finish"
 import { hasShootout, withPenalties } from "../../utils/match-penalties"
 import { hasNextPeriod, isPeriodEnded, lastCorrectableEvent } from "../../utils/match-timeline"
 import { LiveClock } from "../live-clock"
-import { Scoreboard } from "../scoreboard"
+import { Scoreboard, ScoreText } from "../scoreboard"
 import { SetPrompt } from "./set-prompt"
 
 type Props = {
@@ -46,13 +47,10 @@ export function ConsoleScoreboard({ match, onPlay, onEndPeriod, onUndo, children
         : "Aguardando início"
 
   return (
-    <section aria-label="Placar" className="flex flex-col items-center gap-3 pb-4">
-      <Scoreboard team1={team1} team2={team2}>
-        <p className={cn("type-score", live && "text-live", status === "SCHEDULED" && "text-muted-foreground")}>
-          <span className="sr-only">Placar </span>
-          {value(team1)} – {value(team2)}
-        </p>
-        <p className={cn("type-small flex items-center gap-1.5", live ? "font-bold text-live" : "text-text-secondary")}>
+    <section aria-label="Placar" className="flex flex-col items-center gap-6 px-5 pt-4 pb-7 md:px-10">
+      <Scoreboard size="xl" team1={team1} team2={team2}>
+        <ScoreText score={[value(team1), value(team2)]} className={cn(volley && "max-md:text-[2.25rem]", shootout && "text-[clamp(2rem,6vw,4.5rem)]", status === "SCHEDULED" && "text-faint")} />
+        <p className={cn("flex items-center gap-x-2 max-md:max-w-24 max-md:flex-wrap max-md:justify-center", live ? match.clock_running ? "font-extrabold text-live" : "font-extrabold" : "font-semibold text-muted-foreground")}>
           {live && (match.clock_running ? <LiveDot /> : <Pause className="size-3.5" aria-hidden />)}
           <span>{state}</span>
           {period && <span>{period}</span>}
@@ -60,7 +58,7 @@ export function ConsoleScoreboard({ match, onPlay, onEndPeriod, onUndo, children
         {live && (
           <p className="type-h2 tabular-nums">
             {volley ? (
-              `Set ${match.sets.length + 1} · Sets ${team1?.sets_won ?? 0} – ${team2?.sets_won ?? 0}`
+              `${match.sets.length + 1}º set, sets ${team1?.sets_won ?? 0} x ${team2?.sets_won ?? 0}`
             ) : (
               <LiveClock seconds={match.clock_seconds} running={match.clock_running} limit={matchClockLimit(match)} />
             )}
@@ -75,7 +73,7 @@ export function ConsoleScoreboard({ match, onPlay, onEndPeriod, onUndo, children
         </Button>
       )}
       {live && (
-        <div className="flex flex-wrap items-center justify-center gap-2 px-4">
+        <div className="flex flex-wrap items-center justify-center gap-2">
           {ended && (
             <Button disabled={action.isPending || noNextPeriod} onClick={() => action.mutate("period/start")}>
               <Play aria-hidden /> {noNextPeriod ? "Todos os períodos disputados" : "Iniciar próximo período"}
@@ -107,9 +105,9 @@ export function ConsoleScoreboard({ match, onPlay, onEndPeriod, onUndo, children
         </div>
       )}
       {action.isError && (
-        <p role="alert" className="type-small mx-4 rounded-md bg-danger-soft px-3 py-2 text-center text-danger-text">
+        <InlineError>
           {parseMatchActionError(action.error)}
-        </p>
+        </InlineError>
       )}
     </section>
   )

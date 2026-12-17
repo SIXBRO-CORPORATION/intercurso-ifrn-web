@@ -30,16 +30,16 @@ export function CreateTeamModalityStep({ seasonId, selectedId, takenModalityIds,
             <div role="status" aria-busy="true" className="grid gap-3 sm:grid-cols-2">
                 <span className="sr-only">Carregando modalidades…</span>
                 {Array.from({ length: 4 }, (_, index) => (
-                    <Skeleton key={index} className="h-20 rounded-lg" aria-hidden />
+                    <Skeleton key={index} className="h-18 rounded-lg" aria-hidden />
                 ))}
             </div>
         )
     }
-    if (modalities.isError) {
+    if (!modalities.data) {
         return (
             <ErrorState
                 title="Não foi possível carregar as modalidades."
-                description="Verifique sua conexão e tente novamente."
+                description="Verifique sua conexão e tente de novo."
                 onRetry={() => modalities.refetch()}
             />
         )
@@ -62,20 +62,23 @@ export function CreateTeamModalityStep({ seasonId, selectedId, takenModalityIds,
                         disabled={reason !== null}
                         onClick={() => onSelect(modality)}
                         className={cn(
-                            "relative flex min-h-20 items-start gap-3 rounded-lg border-2 p-3 text-left outline-none transition focus-visible:ring-3 focus-visible:ring-ring",
-                            selected ? "border-primary bg-selected" : "border-border bg-card hover:border-border-strong",
-                            reason && "cursor-not-allowed opacity-50 hover:border-border",
+                            "flex min-h-18 items-center gap-3.5 rounded-lg border-2 px-4.5 py-4 text-left outline-none transition focus-visible:ring-3 focus-visible:ring-ring",
+                            selected ? "border-foreground bg-muted" : "border-transparent bg-muted enabled:hover:border-border-strong",
+                            reason && "bg-card text-faint",
                         )}
                     >
-                        <Avatar name={modality.name} src={resolvePhotoSrc(modality.photo)} />
+                        <Avatar name={modality.name} src={resolvePhotoSrc(modality.photo)} className={cn(reason && "opacity-50")} />
                         <span className="min-w-0 flex-1">
                             <span className="type-h3 block truncate">{modality.name}</span>
-                            <span className="type-small block text-text-secondary">
-                                {getGenderModeLabel(modality.gender_mode)} · {getTeamSizeLabel(modality)}
+                            <span className={cn("type-small block", !reason && "text-muted-foreground")}>
+                                {reason ?? `${getGenderModeLabel(modality.gender_mode)}, ${getTeamSizeLabel(modality)}`}
                             </span>
-                            {reason && <span className="type-small mt-1 block text-danger-text">{reason}</span>}
                         </span>
-                        {selected && <Check className="size-5 shrink-0 text-primary-text" aria-hidden />}
+                        {!reason && (
+                            <span className={cn("grid size-6.5 shrink-0 place-items-center rounded-full", selected ? "bg-primary text-primary-foreground" : "border-2 border-border-strong")}>
+                                {selected && <Check className="size-4" aria-hidden />}
+                            </span>
+                        )}
                     </button>
                 )
             })}

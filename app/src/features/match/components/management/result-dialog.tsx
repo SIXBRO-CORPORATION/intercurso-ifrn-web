@@ -1,6 +1,7 @@
 "use client"
 
 import { Check } from "lucide-react"
+import { InlineError } from "@/shared/components/request-states"
 import { Badge } from "@/shared/components/ui/badge"
 import { Button } from "@/shared/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogTitle } from "@/shared/components/ui/dialog"
@@ -19,14 +20,14 @@ type ResultProps = {
 export function ResultBox({ team1, team2, score1, score2, winner, label, penalties }: ResultProps) {
   const side = (score: number, index: 0 | 1) => (penalties ? `${score}(${penalties[index]})` : score)
   return (
-    <div className="space-y-2 rounded-md bg-sunken p-4 text-center">
+    <div className="space-y-2 rounded-lg bg-muted p-5 text-center">
       <div className="grid grid-cols-2 gap-2">
         <p className="type-h3 wrap-break-word">{team1.name}</p>
         <p className="type-h3 wrap-break-word">{team2.name}</p>
       </div>
-      <p className="text-4xl font-bold tabular-nums">
+      <p className="text-5xl font-extrabold tracking-[-0.02em] tabular-nums">
         <span className="sr-only">Placar </span>
-        {side(score1, 0)} × {side(score2, 1)}
+        {side(score1, 0)} x {side(score2, 1)}
       </p>
       <Badge variant={winner ? "success" : "neutral"}>{winner ? `${label}: ${winner.name}` : "Empate"}</Badge>
     </div>
@@ -70,9 +71,9 @@ export function ResultDialog({
         <DialogDescription>{description}</DialogDescription>
         <ResultBox {...result} />
         {error && (
-          <div role="alert" className="rounded-md bg-danger-soft px-4 py-3 text-danger-text">
+          <InlineError>
             {error}
-          </div>
+          </InlineError>
         )}
         <DialogFooter>
           <Button variant="secondary" disabled={pending} onClick={onCancel}>

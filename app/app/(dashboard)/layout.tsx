@@ -4,10 +4,10 @@ import { AppShell } from "@/features/shell/components/app-shell"
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
   return (
-    <AuthGuard>
-      <AppShell>
+    <AppShell>
+      <AuthGuard>
         <AccessGate>{children}</AccessGate>
-      </AppShell>
-    </AuthGuard>
+      </AuthGuard>
+    </AppShell>
   )
 }

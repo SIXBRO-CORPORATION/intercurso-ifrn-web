@@ -29,8 +29,8 @@ describe("PenaltyShootout", () => {
   it("mostra o placar oficial separado do placar dos pênaltis", () => {
     render(<PenaltyShootout match={match()} />)
 
-    expect(screen.getByText("Placar oficial 2 × 2")).toBeTruthy()
-    expect(screen.getByText("2 – 0")).toBeTruthy()
+    expect(screen.getByText("Placar oficial 2 x 2")).toBeTruthy()
+    expect(screen.getByText("2 x 0")).toBeTruthy()
   })
 
   it("registra gol e perdeu de cada time", async () => {

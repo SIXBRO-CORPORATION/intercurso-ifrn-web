@@ -4,7 +4,7 @@ import { useState } from "react"
 import { usePathname, useRouter, useSearchParams } from "next/navigation"
 import { useModalities } from "@/features/modality"
 import { ErrorState, EmptyState, ListSkeleton } from "@/shared/components/request-states"
-import { Card, CardHeader } from "@/shared/components/ui/card"
+import { Card } from "@/shared/components/ui/card"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/components/ui/tabs"
 import { MAX_PAGE_SIZE } from "../constants"
 import { useMatches } from "../hooks/use-matches"
@@ -47,8 +47,8 @@ export function MonitorMatchList({ seasonId }: { seasonId: string }) {
   const liveItems = live.data?.items ?? []
 
   return (
-    <Tabs value={tab.value} onValueChange={(value) => update({ status: value as MatchStatus })} className="space-y-4">
-      <TabsList variant="pill" aria-label="Status das partidas">
+    <Tabs value={tab.value} onValueChange={(value) => update({ status: value as MatchStatus })} className="space-y-6">
+      <TabsList aria-label="Status das partidas">
         {TABS.map((t) => {
           const count =
             t.value === "IN_PROGRESS" ? live.data?.total : t.value === tab.value ? list.data?.total : undefined
@@ -61,7 +61,7 @@ export function MonitorMatchList({ seasonId }: { seasonId: string }) {
         })}
       </TabsList>
 
-      <TabsContent value={tab.value} className="space-y-4">
+      <TabsContent value={tab.value} className="space-y-6">
         {!isLive && <MonitorMatchFilters filters={filters} modalities={modalities.data ?? []} onChange={update} />}
         {list.isPending && <ListSkeleton label="Carregando partidas…" />}
         {list.isError && <ErrorState title="Não foi possível carregar as partidas." onRetry={() => list.refetch()} />}
@@ -69,8 +69,7 @@ export function MonitorMatchList({ seasonId }: { seasonId: string }) {
           <>
             {list.data.items.length ? (
               <Card>
-                <CardHeader title={tab.label} />
-                <ul className="divide-y divide-border">
+                                <ul className="divide-y divide-border px-6 py-2">
                   {list.data.items.map((match) => (
                     <MonitorMatchRow
                       key={match.match_id}

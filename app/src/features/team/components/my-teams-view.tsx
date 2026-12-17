@@ -4,6 +4,7 @@ import { useState } from "react"
 import { Clock, Plus, Shield } from "lucide-react"
 import { useAuth } from "@/features/auth/contexts/auth-context"
 import { getRegistrationState, useActiveSeason, type RegistrationState, type Season } from "@/features/season"
+import { Page } from "@/shared/components/page"
 import { ErrorState, ListSkeleton } from "@/shared/components/request-states"
 import { Alert, AlertDescription, AlertTitle } from "@/shared/components/ui/alert"
 import { Badge } from "@/shared/components/ui/badge"
@@ -40,8 +41,10 @@ function MyTeams({ season, registration }: { season?: Season | null; registratio
     const [creating, setCreating] = useState(false)
 
     return (
-        <div className="space-y-4">
-            <div className="flex justify-end">
+        <Page
+            title="Minhas equipes"
+            subtitle={season?.name}
+            actions={
                 <Button
                     disabled={!registration.open}
                     aria-describedby={registration.open ? undefined : BANNER_ID}
@@ -49,33 +52,36 @@ function MyTeams({ season, registration }: { season?: Season | null; registratio
                 >
                     <Plus aria-hidden /> Criar equipe
                 </Button>
-            </div>
+            }
+        >
             <RegistrationBanner state={registration} />
             {teams.isPending && <ListSkeleton label={LOADING_LABEL} />}
-            {teams.isError && (
+            {teams.isError && !teams.data && (
                 <ErrorState
                     title="Não foi possível carregar suas equipes."
-                    description="Verifique sua conexão e tente novamente."
+                    description="Verifique sua conexão e tente de novo."
                     onRetry={() => teams.refetch()}
                 />
             )}
-            {teams.isSuccess && teams.data.length === 0 && (
+            {teams.data?.length === 0 && (
                 <Empty role="status">
-                    <Shield className="size-7 text-muted-foreground" aria-hidden />
-                    <EmptyTitle>Você ainda não participa de nenhuma equipe.</EmptyTitle>
+                    <span className="mb-2 grid size-16 place-items-center rounded-full bg-muted">
+                        <Shield className="size-7" aria-hidden />
+                    </span>
+                    <EmptyTitle>Você ainda não está em nenhuma equipe</EmptyTitle>
                     <EmptyDescription>Quando você criar ou entrar em uma equipe, ela aparece aqui.</EmptyDescription>
                 </Empty>
             )}
-            {teams.isSuccess && teams.data.length > 0 && (
+            {!!teams.data?.length && (
                 <Card asChild>
-                    <ul className="divide-y divide-border">
+                    <ul className="px-6 py-2">
                         {teams.data.map((team) => (
                             <TeamRow
                                 key={team.team_id}
                                 team={team}
-                                detail={[team.modality_name, getTeamCountLabel(team.members_count, team.max_members)].filter(Boolean).join(" · ")}
+                                detail={[team.modality_name, getTeamCountLabel(team.members_count, team.max_members)].filter(Boolean).join(", ")}
                             >
-                                <Badge className="h-6">{getTeamRoleLabel(team, user?.userId)}</Badge>
+                                <Badge>{getTeamRoleLabel(team, user?.userId)}</Badge>
                                 <Badge variant={TEAM_STATUS_VARIANTS[team.status]}>{TEAM_STATUS_LABELS[team.status]}</Badge>
                             </TeamRow>
                         ))}
@@ -89,15 +95,15 @@ function MyTeams({ season, registration }: { season?: Season | null; registratio
                     onClose={() => setCreating(false)}
                 />
             )}
-        </div>
+        </Page>
     )
 }
 
 export function MyTeamsView() {
     const season = useActiveSeason()
 
-    if (season.isPending) return <ListSkeleton label={LOADING_LABEL} />
-    if (season.isError) return <MyTeams registration={SEASON_ERROR} />
+    if (season.isPending) return <Page title="Minhas equipes"><ListSkeleton label={LOADING_LABEL} /></Page>
+    if (season.isError && !season.data) return <MyTeams registration={SEASON_ERROR} />
 
     return <MyTeams season={season.data} registration={getRegistrationState(season.data, new Date())} />
 }

@@ -21,8 +21,8 @@ describe("SetHistory", () => {
 
     const items = screen.getAllByRole("listitem")
     expect(items).toHaveLength(2)
-    expect(items[0].textContent).toBe("Set 1Falcões 25 – 23 Tigres")
-    expect(items[1].textContent).toBe("Set 2Falcões 21 – 25 Tigres")
+    expect(items[0].textContent).toBe("1º setFalcões 25 x 23 Tigres")
+    expect(items[1].textContent).toBe("2º setFalcões 21 x 25 Tigres")
     expect(screen.queryByText("Nenhum set encerrado ainda.")).toBeNull()
   })
 })

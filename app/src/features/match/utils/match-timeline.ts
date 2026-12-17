@@ -14,7 +14,7 @@ export function lastCorrectableEvent(timeline: MatchDetail["timeline"]) {
 }
 
 export const rowSummary = ({ label, player, clock }: { label: string; player: string | null; clock: string | null }) =>
-  [label, player, clock].filter(Boolean).join(" · ")
+  [label, player, clock].filter(Boolean).join(", ")
 
 export function timelineRows(match: MatchDetail) {
   const teams = new Map<string, string>()

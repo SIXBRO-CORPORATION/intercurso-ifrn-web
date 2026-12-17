@@ -16,7 +16,7 @@ import { useCreateSeason } from "../hooks/use-seasons"
 import { createSeasonFormSchema, type CreateSeasonForm, type CreateSeasonFormInput } from "../schemas/season-schema"
 import { parseCreateSeasonError, RULES_DOCUMENT_ACCEPT, validateRulesDocument } from "../utils/create-season"
 
-const labelClass = "type-small font-semibold text-text-secondary"
+const labelClass = "block font-bold"
 
 function FieldError({ id, message }: { id: string; message?: string }) {
   return message ? (
@@ -63,10 +63,10 @@ export function CreateSeasonForm() {
   }
 
   return (
-    <form onSubmit={form.handleSubmit(onSubmit)} noValidate className="space-y-4">
-      <Card className="space-y-4 p-4">
-        <div className="grid gap-4 sm:grid-cols-[1fr_8rem]">
-          <div className="space-y-1.5">
+    <form onSubmit={form.handleSubmit(onSubmit)} noValidate className="max-w-3xl space-y-6">
+      <Card className="space-y-6 p-6 md:p-7">
+        <div className="grid gap-4 sm:grid-cols-[1fr_9rem]">
+          <div className="space-y-2">
             <label htmlFor="season-name" className={labelClass}>
               Nome <span className="text-danger-text">*</span>
             </label>
@@ -81,7 +81,7 @@ export function CreateSeasonForm() {
             />
             <FieldError id="season-name-error" message={errors.name?.message} />
           </div>
-          <div className="space-y-1.5">
+          <div className="space-y-2">
             <label htmlFor="season-year" className={labelClass}>
               Ano <span className="text-danger-text">*</span>
             </label>
@@ -110,9 +110,9 @@ export function CreateSeasonForm() {
               {active.map((modality) => (
                 <label
                   key={modality.modality_id}
-                  className="flex items-center gap-2 rounded-md bg-sunken px-3 py-2 text-sm"
+                  className="flex min-h-13 items-center gap-3 rounded-lg border-2 border-transparent bg-muted px-4.5 font-semibold has-checked:border-foreground"
                 >
-                  <input type="checkbox" value={modality.modality_id} disabled={pending} {...form.register("modality_ids")} />
+                  <input type="checkbox" className="size-5 shrink-0 accent-foreground" value={modality.modality_id} disabled={pending} {...form.register("modality_ids")} />
                   {modality.name}
                 </label>
               ))}
@@ -122,13 +122,13 @@ export function CreateSeasonForm() {
         </fieldset>
       </Card>
 
-      <Card className="space-y-4 p-4">
-        <label className="flex items-center gap-2 text-sm font-medium">
-          <input type="checkbox" disabled={pending} {...form.register("open_immediately")} />
+      <Card className="space-y-6 p-6 md:p-7">
+        <label className="flex items-center gap-3 font-bold">
+          <input type="checkbox" className="size-5 shrink-0 accent-foreground" disabled={pending} {...form.register("open_immediately")} />
           Abrir inscrições imediatamente
         </label>
         <div className="grid gap-4 sm:grid-cols-2">
-          <div className={cn("space-y-1.5", openImmediately && "opacity-50")}>
+          <div className={cn("space-y-2", openImmediately && "opacity-50")}>
             <label htmlFor="season-start" className={labelClass}>
               Abertura das inscrições {!openImmediately && <span className="text-danger-text">*</span>}
             </label>
@@ -143,7 +143,7 @@ export function CreateSeasonForm() {
             />
             <FieldError id="season-start-error" message={errors.registration_start_date?.message} />
           </div>
-          <div className="space-y-1.5">
+          <div className="space-y-2">
             <label htmlFor="season-end" className={labelClass}>
               Encerramento das inscrições <span className="text-danger-text">*</span>
             </label>
@@ -160,9 +160,9 @@ export function CreateSeasonForm() {
           </div>
         </div>
 
-        <div className="space-y-1.5">
+        <div className="space-y-2">
           <label htmlFor="season-rules" className={labelClass}>
-            Regulamento <span className="font-normal text-muted-foreground">(opcional · PDF ou DOCX até 10 MB)</span>
+            Regulamento <span className="font-normal text-muted-foreground">(opcional, PDF ou DOCX até 10 MB)</span>
           </label>
           <input
             id="season-rules"
@@ -171,7 +171,7 @@ export function CreateSeasonForm() {
             disabled={pending}
             aria-invalid={documentError ? true : undefined}
             aria-describedby="season-rules-error"
-            className="block w-full text-sm"
+            className="block w-full text-sm text-muted-foreground file:mr-4 file:h-11 file:cursor-pointer file:rounded-full file:bg-muted file:px-5 file:font-bold file:text-foreground"
             onChange={(event) => {
               const file = event.target.files?.[0] ?? null
               setDocument(file)
@@ -189,7 +189,7 @@ export function CreateSeasonForm() {
       )}
 
       <div className="flex justify-end">
-        <Button type="submit" disabled={pending}>
+        <Button type="submit" size="lg" disabled={pending}>
           {pending ? "Criando…" : "Criar temporada"}
         </Button>
       </div>

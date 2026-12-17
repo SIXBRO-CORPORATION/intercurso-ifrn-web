@@ -1,17 +1,15 @@
 import Image from "next/image"
-import greenLogo from "@/assets/logo-intercurso_verde.png"
-import whiteLogo from "@/assets/logo-intercurso_branca.png"
+import logo from "@/assets/logo-intercurso_branca.png"
 
-export function BrandMark({ white = false, compact = false }: { white?: boolean; compact?: boolean }) {
-    return (
-        <span className="flex items-center gap-2.5 whitespace-nowrap">
-            <Image src={white ? whiteLogo : greenLogo} alt="" width={24} height={40} className={compact ? "h-7 w-auto" : "h-10 w-auto"} />
-            {!compact && (
-                <span className="flex flex-col gap-0.5">
-                    <span className="text-[1.0625rem] leading-tight font-bold">Intercurso</span>
-                    <span className="text-[0.6875rem] leading-tight text-muted-foreground">IFRN · Pau dos Ferros</span>
-                </span>
-            )}
-        </span>
-    )
+/** Marca do menu lateral; no menu só com ícones fica apenas o símbolo. */
+export function BrandMark({ title = "Intercurso" }: { title?: string }) {
+  return (
+    <span className="flex items-center gap-3">
+      <Image src={logo} alt="" width={32} height={56} className="h-14 w-auto" />
+      <span className="hidden min-w-0 flex-col side:flex">
+        <span className="text-[1.0625rem] leading-5.5 font-extrabold">{title}</span>
+        <span className="type-small font-semibold text-muted-foreground">Pau dos Ferros</span>
+      </span>
+    </span>
+  )
 }

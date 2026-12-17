@@ -16,11 +16,11 @@ export function ModalityAdminView() {
   const toggle = useSetModalityActive()
 
   if (modalities.isPending) return <ListSkeleton label="Carregando modalidades…" />
-  if (modalities.isError) {
+  if (!modalities.data) {
     return (
       <ErrorState
         title="Não foi possível carregar as modalidades."
-        description="Verifique sua conexão e tente novamente."
+        description="Verifique sua conexão e tente de novo."
         onRetry={() => modalities.refetch()}
       />
     )
@@ -30,22 +30,22 @@ export function ModalityAdminView() {
   }
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-6">
       {toggle.isError && (
         <Alert variant="destructive" role="alert">
           <AlertDescription>
-            {parseModalityError(toggle.error, "Não foi possível alterar a modalidade. Tente novamente.").message}
+            {parseModalityError(toggle.error, "Não foi possível alterar a modalidade. Tente de novo.").message}
           </AlertDescription>
         </Alert>
       )}
       <Card asChild>
-        <ul className="divide-y divide-border">
+        <ul className="divide-y divide-border px-6 py-2">
           {modalities.data.map((modality) => (
-            <li key={modality.modality_id} className="flex min-h-15 items-center gap-3 px-4 py-2">
+            <li key={modality.modality_id} className="flex min-h-18 flex-wrap items-center gap-x-4 gap-y-2 py-3">
               <div className="min-w-0 flex-1">
-                <p className="truncate font-semibold">{modality.name}</p>
+                <p className="type-h3 truncate">{modality.name}</p>
                 <p className="type-small text-muted-foreground">
-                  {getGenderModeLabel(modality.gender_mode)} · {getTeamSizeLabel(modality)}
+                  {getGenderModeLabel(modality.gender_mode)}, {getTeamSizeLabel(modality)}
                 </p>
               </div>
               <Badge variant={modality.active ? "success" : "neutral"}>{modality.active ? "Ativa" : "Inativa"}</Badge>

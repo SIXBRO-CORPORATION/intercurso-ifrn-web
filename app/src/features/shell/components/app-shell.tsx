@@ -3,8 +3,8 @@
 import type { ReactNode } from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { ArrowLeft, CalendarDays, Lock, LogOut } from "lucide-react"
-import { canAccess, findRoute, hasRole } from "@/core/routes/match-route"
+import { CircleUserRound, type LucideIcon } from "lucide-react"
+import { canAccess } from "@/core/routes/match-route"
 import { href, ROUTES } from "@/core/routes/route-registry"
 import { BrandMark } from "@/features/auth/components/brand-mark"
 import { LoginButton } from "@/features/auth/components/login-button"
@@ -12,139 +12,100 @@ import { useAuth } from "@/features/auth/contexts/auth-context"
 import { useActiveSeason } from "@/features/season"
 import { cn } from "@/lib/utils"
 import { Avatar } from "@/shared/components/ui/avatar"
-import { Button } from "@/shared/components/ui/button"
-import { NAV, PAGES, type NavItem } from "../constants/nav"
-import { UserChip } from "./user-chip"
+import { NAV } from "../constants/nav"
+import { roleLabel } from "../constants/roles"
+import { SidebarTeams } from "./sidebar-teams"
 
 const FOCUS = "outline-none focus-visible:ring-3 focus-visible:ring-ring"
 
+type Entry = { path: string; label: string; icon: LucideIcon; group?: string; mobile?: boolean }
+
 // O item ativo é o de caminho mais longo: /partidas/gerenciar marca "Partidas", não "Jogos".
-function activeKey(pathname: string, items: NavItem[]) {
-  let best: NavItem | undefined
-  for (const item of items) {
-    const { path } = ROUTES[item.key]
-    const matches = pathname === path || pathname.startsWith(`${path}/`)
-    if (matches && (!best || path.length > ROUTES[best.key].path.length)) best = item
-  }
-  return best?.key
+function activePath(pathname: string, entries: Entry[]) {
+  return entries
+    .map((entry) => entry.path)
+    .filter((path) => pathname === path || pathname.startsWith(`${path}/`))
+    .sort((a, b) => b.length - a.length)[0]
 }
 
-type NavProps = { items: NavItem[]; active?: string }
+type NavProps = { entries: Entry[]; active?: string }
 
-function Sidebar({ items, active }: NavProps) {
-  const { user, logout } = useAuth()
+function SideLink({ entry: { path, label, icon: Icon }, active }: { entry: Entry; active?: string }) {
   return (
-    <aside className="sticky top-0 hidden h-svh w-58 shrink-0 flex-col gap-4 bg-chrome px-3 py-4 md:flex">
-      <Link href={href("matches")} aria-label="Intercurso IFRN, ir para Jogos" className={cn("rounded-md px-2", FOCUS)}>
-        <BrandMark white />
+    <Link
+      href={path}
+      title={label}
+      aria-current={active === path ? "page" : undefined}
+      className={cn(
+        "group flex size-13 items-center justify-center gap-3.5 rounded-md font-semibold text-muted-foreground hover:text-foreground aria-[current=page]:bg-muted aria-[current=page]:font-extrabold aria-[current=page]:text-foreground side:h-11 side:w-full side:justify-start side:gap-3 side:px-3",
+        FOCUS,
+      )}
+    >
+      <Icon className="size-5.5 shrink-0 text-faint group-aria-[current=page]:text-foreground" aria-hidden />
+      <span className="sr-only side:not-sr-only side:whitespace-nowrap!">{label}</span>
+    </Link>
+  )
+}
+
+function Sidebar({ entries, active }: NavProps) {
+  const { status, user } = useAuth()
+  const season = useActiveSeason()
+  return (
+    <aside className="sticky top-0 hidden h-svh w-21 shrink-0 flex-col items-center gap-8 overflow-y-auto [scrollbar-width:none] border-r border-border px-3 py-6 rail:flex side:w-64 side:items-stretch side:px-4 side:pt-7">
+      <Link href={href("matches")} aria-label="Intercurso IFRN, ir para Jogos" className={cn("rounded-md side:px-2", FOCUS)}>
+        <BrandMark title={season.data?.name} />
       </Link>
-      <nav aria-label="Principal" className="flex flex-1 flex-col gap-5 overflow-y-auto">
-        {(["Aluno", "Gestão"] as const).map((group) => (
-          <div key={group} className="flex flex-col gap-0.5">
-            <p className="type-overline px-3 pb-1.5 text-muted-foreground">{group}</p>
-            {items
-              .filter((item) => item.group === group)
-              .map(({ key, label, icon: Icon }) => (
-                <Link
-                  key={key}
-                  href={ROUTES[key].path}
-                  aria-current={active === key ? "page" : undefined}
-                  className={cn(
-                    "group flex h-10 items-center gap-2.5 rounded-md px-3 font-medium text-text-secondary hover:text-foreground aria-[current=page]:bg-muted aria-[current=page]:font-semibold aria-[current=page]:text-foreground",
-                    FOCUS,
-                  )}
-                >
-                  <Icon className="size-4.5 group-aria-[current=page]:text-primary-text" aria-hidden />
-                  {label}
-                </Link>
-              ))}
-          </div>
+      <nav aria-label="Principal" className="flex flex-col gap-1">
+        {entries.filter((entry) => entry.group !== "Gestão").map((entry) => (
+          <SideLink key={entry.path} entry={entry} active={active} />
+        ))}
+        {entries.some((entry) => entry.group === "Gestão") && (
+          <p className="type-overline mt-4 px-3.5 pb-1 text-center text-faint max-side:px-0 max-side:text-[0.625rem] side:text-left">Gestão</p>
+        )}
+        {entries.filter((entry) => entry.group === "Gestão").map((entry) => (
+          <SideLink key={entry.path} entry={entry} active={active} />
         ))}
       </nav>
-      <div className="flex items-center gap-1 border-t border-border pt-3 pl-2">
-        <Link href={href("profile")} className={cn("min-w-0 flex-1 rounded-md", FOCUS)}>
-          <UserChip name={user?.name} role={user?.role} />
-        </Link>
-        <Button variant="ghost" size="icon" aria-label="Sair" onClick={() => void logout()}>
-          <LogOut aria-hidden />
-        </Button>
+      {status === "authenticated" && <SidebarTeams />}
+      <div className="mt-auto">
+        {status === "anonymous" && (
+          <div className="hidden flex-col gap-3 rounded-lg bg-card p-4 side:flex">
+            <p className="type-small text-muted-foreground">Entre para montar sua equipe e chamar o time.</p>
+            <LoginButton size="sm" />
+          </div>
+        )}
+        {status === "authenticated" && user && (
+          <Link
+            href={href("profile")}
+            aria-label="Perfil"
+            className={cn("flex items-center gap-3 rounded-full side:rounded-lg side:bg-card side:p-3", FOCUS)}
+          >
+            <Avatar size="md" name={user.name} tone="brand" className="border-2 border-border-strong" />
+            <span className="hidden min-w-0 flex-col side:flex">
+              <span className="truncate font-extrabold">{user.name}</span>
+              <span className="type-small font-semibold text-muted-foreground">{roleLabel(user.role)}</span>
+            </span>
+          </Link>
+        )}
       </div>
     </aside>
   )
 }
 
-function ProfileLink({ name }: { name: string }) {
+function BottomNav({ entries, active }: NavProps) {
   return (
-    <Link href={href("profile")} aria-label="Perfil" title={name} className={cn("rounded-full", FOCUS)}>
-      <Avatar name={name} tone="brand" />
-    </Link>
-  )
-}
-
-function SessionAction() {
-  const { status, user } = useAuth()
-  if (status === "authenticated" && user) return <ProfileLink name={user.name} />
-  if (status !== "anonymous") return null
-  return (
-    <LoginButton size="default">
-      <Lock aria-hidden />
-      <span className="md:hidden">Entrar</span>
-      <span className="hidden md:inline">Entrar com SUAP</span>
-    </LoginButton>
-  )
-}
-
-function PublicHeader({ items, active }: NavProps) {
-  const season = useActiveSeason()
-  return (
-    <header className="sticky top-0 z-20 hidden h-16 shrink-0 items-center gap-10 bg-chrome px-6 md:flex">
-      <Link href={href("matches")} aria-label="Intercurso IFRN, ir para Jogos" className={cn("rounded-md", FOCUS)}>
-        <BrandMark />
-      </Link>
-      <nav aria-label="Principal" className="flex gap-2 self-stretch">
-        {items.map(({ key, label }) => (
-          <Link
-            key={key}
-            href={ROUTES[key].path}
-            aria-current={active === key ? "page" : undefined}
-            className={cn(
-              "flex items-center border-y-2 border-transparent px-3.5 font-medium text-text-secondary hover:text-foreground aria-[current=page]:border-b-primary aria-[current=page]:font-semibold aria-[current=page]:text-foreground",
-              FOCUS,
-            )}
-          >
-            {label}
-          </Link>
-        ))}
-      </nav>
-      <div className="ml-auto flex items-center gap-3">
-        {season.data && (
-          <span className="flex h-9 items-center gap-2 rounded-full bg-muted px-3.5 font-semibold whitespace-nowrap">
-            <CalendarDays className="size-4" aria-hidden />
-            {season.data.name}
-          </span>
-        )}
-        <SessionAction />
-      </div>
-    </header>
-  )
-}
-
-function BottomNav({ items, active, anonymous }: NavProps & { anonymous: boolean }) {
-  const entries = items.map(({ key, label, short, icon }) => ({ key: key as string, to: ROUTES[key].path as string, label: short ?? label, icon }))
-  if (anonymous) entries.push({ key: "login", to: href("login"), label: "Entrar", icon: Lock })
-  return (
-    <nav aria-label="Navegação inferior" className="fixed inset-x-0 bottom-0 z-20 flex h-16 border-t border-border bg-chrome pb-1.5 md:hidden">
-      {entries.map(({ key, to, label, icon: Icon }) => (
+    <nav aria-label="Navegação inferior" className="fixed inset-x-0 bottom-0 z-20 flex border-t border-border bg-background pb-[env(safe-area-inset-bottom)] rail:hidden">
+      {entries.filter((entry) => entry.mobile).map(({ path, label, icon: Icon }) => (
         <Link
-          key={key}
-          href={to}
-          aria-current={active === key ? "page" : undefined}
+          key={path}
+          href={path}
+          aria-current={active === path ? "page" : undefined}
           className={cn(
-            "group flex min-w-0 flex-1 flex-col items-center justify-center gap-1 text-[0.6875rem] font-medium text-muted-foreground aria-[current=page]:font-semibold aria-[current=page]:text-foreground",
+            "flex h-16 min-w-0 flex-1 flex-col items-center justify-center gap-1 text-xs font-semibold text-faint aria-[current=page]:font-extrabold aria-[current=page]:text-foreground",
             FOCUS,
           )}
         >
-          <Icon className="size-5.5 group-aria-[current=page]:text-primary-text" aria-hidden />
+          <Icon className="size-5.5" aria-hidden />
           {label}
         </Link>
       ))}
@@ -156,49 +117,18 @@ export function AppShell({ children }: { children: ReactNode }) {
   const { status, user } = useAuth()
   const pathname = usePathname()
   const role = status === "authenticated" ? user?.role : undefined
-  const monitor = hasRole(role, "MONITOR")
-  const items = NAV.filter((item) => canAccess(ROUTES[item.key].access, role))
-  const active = pathname === ROUTES.login.path ? "login" : activeKey(pathname, items)
-  const route = findRoute(pathname)
-  const page = PAGES.find(({ key }) => ROUTES[key] === route)
-  const width = monitor ? "max-w-6xl" : "max-w-7xl"
+  const entries: Entry[] = NAV.filter((item) => canAccess(ROUTES[item.key].access, role)).map(({ key, ...item }) => ({ ...item, path: ROUTES[key].path }))
+  // "Você" leva ao perfil de quem entrou ou à tela de entrada do visitante.
+  const you: Entry = { path: role ? ROUTES.profile.path : ROUTES.login.path, label: "Você", icon: CircleUserRound, mobile: true }
+  const firstManagement = entries.findIndex((entry) => entry.group === "Gestão")
+  entries.splice(firstManagement < 0 ? entries.length : firstManagement, 0, you)
+  const active = activePath(pathname, entries)
 
   return (
-    <div className="flex min-h-svh">
-      {monitor && <Sidebar items={items} active={active} />}
-      <div className="flex min-w-0 flex-1 flex-col">
-        {!monitor && <PublicHeader items={items} active={active} />}
-        {page && (
-          <div
-            className={cn(
-              "sticky top-0 z-10 flex h-14 shrink-0 items-center gap-2 bg-chrome px-3",
-              monitor
-                ? "md:static md:border-b md:border-border md:bg-transparent md:px-6"
-                : page.mobileTitleOnly
-                  ? "md:sr-only"
-                  : cn("md:static md:mx-auto md:h-auto md:w-full md:bg-transparent md:px-6 md:pt-6", width),
-            )}
-          >
-            {page.back ? (
-              <Button asChild variant="ghost" size="icon">
-                <Link href={href(page.back)} aria-label="Voltar">
-                  <ArrowLeft aria-hidden />
-                </Link>
-              </Button>
-            ) : (
-              <span className="px-1 md:hidden">
-                <BrandMark compact white />
-              </span>
-            )}
-            <h1 className="type-h2 min-w-0 flex-1 truncate md:text-[1.375rem] md:font-bold">{page.title}</h1>
-            <div className="md:hidden">
-              <SessionAction />
-            </div>
-          </div>
-        )}
-        <main className={cn("mx-auto w-full flex-1 p-4 pb-24 md:p-6", width)}>{children}</main>
-      </div>
-      <BottomNav items={items} active={active} anonymous={status === "anonymous"} />
+    <div className="flex min-h-svh flex-1">
+      <Sidebar entries={entries} active={active} />
+      <main className="flex min-w-0 flex-1 flex-col max-rail:pb-16">{children}</main>
+      <BottomNav entries={entries} active={active} />
     </div>
   )
 }
