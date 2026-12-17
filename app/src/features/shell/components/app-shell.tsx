@@ -12,6 +12,7 @@ import { useAuth } from "@/features/auth/contexts/auth-context"
 import { useActiveSeason } from "@/features/season"
 import { cn } from "@/lib/utils"
 import { Avatar } from "@/shared/components/ui/avatar"
+import { Skeleton } from "@/shared/components/ui/skeleton"
 import { NAV } from "../constants/nav"
 import { roleLabel } from "../constants/roles"
 import { SidebarTeams } from "./sidebar-teams"
@@ -52,9 +53,15 @@ function Sidebar({ entries, active }: NavProps) {
         <BrandMark title={season.data?.name} />
       </Link>
       <nav aria-label="Principal" className="flex flex-col gap-1">
-        {entries.map((entry) => (
-          <SideLink key={entry.path} entry={entry} active={active} />
-        ))}
+        {/* Enquanto o papel não é conhecido, mostra todos os itens como esqueleto para o menu não crescer depois. */}
+        {status === "loading"
+          ? entries.map(({ path }) => (
+              <div key={path} aria-hidden className="flex size-13 items-center justify-center side:h-11 side:w-full side:justify-start side:gap-3 side:px-3">
+                <Skeleton className="size-5.5 shrink-0 rounded-sm" />
+                <Skeleton className="hidden h-4 w-28 side:block" />
+              </div>
+            ))
+          : entries.map((entry) => <SideLink key={entry.path} entry={entry} active={active} />)}
       </nav>
       {status === "authenticated" && <SidebarTeams />}
       <div className="mt-auto">
@@ -107,7 +114,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const { status, user } = useAuth()
   const pathname = usePathname()
   const role = status === "authenticated" ? user?.role : undefined
-  const entries: Entry[] = NAV.filter((item) => canAccess(ROUTES[item.key].access, role)).map(({ key, ...item }) => ({ ...item, path: ROUTES[key].path }))
+  const entries: Entry[] = NAV.filter((item) => status === "loading" || canAccess(ROUTES[item.key].access, role)).map(({ key, ...item }) => ({ ...item, path: ROUTES[key].path }))
   // "Você" leva ao perfil de quem entrou ou à tela de entrada do visitante.
   const you: Entry = { path: role ? ROUTES.profile.path : ROUTES.login.path, label: "Você", icon: CircleUserRound, mobile: true }
   entries.push(you)

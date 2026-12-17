@@ -44,6 +44,14 @@ describe("AppShell", () => {
     expect(screen.getByText("Info A")).toBeTruthy()
   })
 
+  it("enquanto a sessão carrega, o menu mostra o esqueleto de todos os itens", () => {
+    state.auth = { status: "loading", user: null }
+    const { container } = renderShell()
+
+    expect(nav().queryAllByRole("link")).toHaveLength(0)
+    expect(container.querySelectorAll("nav[aria-label=Principal] > div[aria-hidden]")).toHaveLength(6)
+  })
+
   it("monitor vê também modalidades e temporadas", () => {
     state.auth = { status: "authenticated", user: { name: "Maria", role: "MONITOR" } }
     renderShell()
