@@ -49,7 +49,7 @@ describe("AppShell", () => {
     const { container } = renderShell()
 
     expect(nav().queryAllByRole("link")).toHaveLength(0)
-    expect(container.querySelectorAll("nav[aria-label=Principal] > div[aria-hidden]")).toHaveLength(6)
+    expect(container.querySelectorAll("nav[aria-label=Principal] > div[aria-hidden]")).toHaveLength(7)
   })
 
   it("nas rotas do monitor, o menu vira o painel do monitor", () => {
@@ -71,5 +71,21 @@ describe("AppShell", () => {
     renderShell()
 
     expect(names()).toEqual(["Jogos", "Tabela", "Minhas equipes", "Modalidades", "Temporadas", "Você"])
+  })
+
+  it("só o admin vê Usuários", () => {
+    state.auth = { status: "authenticated", user: { name: "Ana", role: "ADMIN" } }
+    renderShell()
+
+    expect(names()).toEqual(["Jogos", "Tabela", "Minhas equipes", "Modalidades", "Temporadas", "Usuários", "Você"])
+  })
+
+  it("o painel do monitor leva o admin a Usuários", () => {
+    state.pathname = "/usuarios"
+    state.auth = { status: "authenticated", user: { name: "Ana", role: "ADMIN" } }
+    renderShell()
+
+    const monitorNav = within(screen.getByRole("navigation", { name: "Navegação do monitor" }))
+    expect(monitorNav.getByRole("link", { name: "Usuários" }).getAttribute("aria-current")).toBe("page")
   })
 })

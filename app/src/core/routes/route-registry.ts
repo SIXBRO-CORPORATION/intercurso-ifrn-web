@@ -13,6 +13,7 @@ export const ROUTES = {
   seasons: { path: "/temporadas", access: { minRole: "MONITOR" } },
   seasonCreate: { path: "/temporadas/nova", access: { minRole: "MONITOR" } },
   season: { path: "/temporadas/:id", access: { minRole: "MONITOR" } },
+  manageUsers: { path: "/usuarios", access: { minRole: "ADMIN" } },
   myTeams: { path: "/equipes", access: { minRole: "USER" } },
   profile: { path: "/perfil", access: { minRole: "USER" } },
 } as const satisfies Record<string, RouteEntry>
