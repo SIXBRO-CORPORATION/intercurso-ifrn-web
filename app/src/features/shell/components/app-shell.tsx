@@ -18,14 +18,10 @@ import { SidebarTeams } from "./sidebar-teams"
 
 const FOCUS = "outline-none focus-visible:ring-3 focus-visible:ring-ring"
 
-type Entry = { path: string; label: string; icon: LucideIcon; group?: string; mobile?: boolean }
+type Entry = { path: string; label: string; icon: LucideIcon; mobile?: boolean }
 
-// O item ativo é o de caminho mais longo: /partidas/gerenciar marca "Partidas", não "Jogos".
 function activePath(pathname: string, entries: Entry[]) {
-  return entries
-    .map((entry) => entry.path)
-    .filter((path) => pathname === path || pathname.startsWith(`${path}/`))
-    .sort((a, b) => b.length - a.length)[0]
+  return entries.find(({ path }) => pathname === path || pathname.startsWith(`${path}/`))?.path
 }
 
 type NavProps = { entries: Entry[]; active?: string }
@@ -56,13 +52,7 @@ function Sidebar({ entries, active }: NavProps) {
         <BrandMark title={season.data?.name} />
       </Link>
       <nav aria-label="Principal" className="flex flex-col gap-1">
-        {entries.filter((entry) => entry.group !== "Gestão").map((entry) => (
-          <SideLink key={entry.path} entry={entry} active={active} />
-        ))}
-        {entries.some((entry) => entry.group === "Gestão") && (
-          <p className="type-overline mt-4 px-3.5 pb-1 text-center text-faint max-side:px-0 max-side:text-[0.625rem] side:text-left">Gestão</p>
-        )}
-        {entries.filter((entry) => entry.group === "Gestão").map((entry) => (
+        {entries.map((entry) => (
           <SideLink key={entry.path} entry={entry} active={active} />
         ))}
       </nav>
@@ -120,8 +110,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const entries: Entry[] = NAV.filter((item) => canAccess(ROUTES[item.key].access, role)).map(({ key, ...item }) => ({ ...item, path: ROUTES[key].path }))
   // "Você" leva ao perfil de quem entrou ou à tela de entrada do visitante.
   const you: Entry = { path: role ? ROUTES.profile.path : ROUTES.login.path, label: "Você", icon: CircleUserRound, mobile: true }
-  const firstManagement = entries.findIndex((entry) => entry.group === "Gestão")
-  entries.splice(firstManagement < 0 ? entries.length : firstManagement, 0, you)
+  entries.push(you)
   const active = activePath(pathname, entries)
 
   return (

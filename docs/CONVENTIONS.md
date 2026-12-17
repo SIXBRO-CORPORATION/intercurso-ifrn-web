@@ -18,8 +18,8 @@ Nomenclatura, idioma, componentes, imports, testes e commits. Estrutura de pasta
 | --- | --- | --- |
 | Texto de interface, `aria-label`, `metadata.title` | pt-BR | `"Tentar novamente"` |
 | Mensagens de erro exibidas ao usuário | pt-BR | `"Não foi possível entrar com o SUAP."` |
-| Caminhos de URL | pt-BR | `/partidas/gerenciar` |
-| Identificadores, nomes de arquivo, chaves de `ROUTES` | inglês | `manageMatches`, `match-card.tsx` |
+| Caminhos de URL | pt-BR | `/chaveamento` |
+| Identificadores, nomes de arquivo, chaves de `ROUTES` | inglês | `myTeams`, `match-card.tsx` |
 | Mensagem de commit | inglês | `feat(match): finish match from the monitor console` |
 | Comentários | pt-BR, só quando explicam o porquê | — |
 

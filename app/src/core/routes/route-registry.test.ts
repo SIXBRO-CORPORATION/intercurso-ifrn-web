@@ -29,12 +29,11 @@ describe("registro de rotas", () => {
 
 describe("href", () => {
   it("monta caminho sem parâmetro", () => {
-    expect(href("manageMatches")).toBe("/partidas/gerenciar")
+    expect(href("matches")).toBe("/partidas")
   })
 
   it("substitui e codifica parâmetros", () => {
-    expect(href("manageMatch", { id: "a b" })).toBe("/partidas/gerenciar/a%20b")
-    expect(href("modalityTeams", { id: "9" })).toBe("/modalidades/9/times")
+    expect(href("match", { id: "a b" })).toBe("/partidas/a%20b")
   })
 
   it("falha em tipo quando falta parâmetro", () => {

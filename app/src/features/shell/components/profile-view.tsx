@@ -15,11 +15,6 @@ import { Card, CardHeader } from "@/shared/components/ui/card"
 import { NAV } from "../constants/nav"
 import { roleLabel } from "../constants/roles"
 
-const SECTIONS = [
-  { group: "Campeonato", title: "Campeonato" },
-  { group: "Gestão", title: "Gestão" },
-] as const
-
 export function ProfileView() {
   const { logout } = useAuth()
   const profile = useMyProfile()
@@ -63,41 +58,32 @@ export function ProfileView() {
             <p className="type-overline text-live">Sua equipe</p>
             <h2 className="text-[1.75rem] leading-8.5 font-extrabold">Crie uma equipe e chame o time.</h2>
             <p className="max-w-140 text-muted-foreground">
-              Uma equipe por modalidade. Veja as regras de cada esporte antes de montar a sua.
+              Uma equipe por modalidade. Dá para estar em mais de uma.
             </p>
             <div className="mt-2 flex flex-wrap gap-3">
               <Button asChild>
                 <Link href={href("myTeams")}>Minhas equipes</Link>
               </Button>
-              <Button asChild variant="secondary">
-                <Link href={href("modalities")}>Ver modalidades</Link>
-              </Button>
             </div>
           </section>
 
-          {SECTIONS.map(({ group, title }) => {
-            const links = items.filter((item) => item.group === group)
-            if (!links.length) return null
-            return (
-              <Card key={group}>
-                <CardHeader title={title} />
-                <ul className="px-6 pb-3">
-                  {links.map(({ key, label, icon: Icon }) => (
-                    <li key={key} className="border-t border-border">
-                      <Link
-                        href={ROUTES[key].path}
-                        className="flex min-h-14 items-center gap-3.5 font-semibold outline-none hover:text-text-secondary focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-inset"
-                      >
-                        <Icon className="size-5 text-faint" aria-hidden />
-                        <span className="flex-1">{label}</span>
-                        <ChevronRight className="size-5 text-faint" aria-hidden />
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </Card>
-            )
-          })}
+          <Card>
+            <CardHeader title="Campeonato" />
+            <ul className="px-6 pb-3">
+              {items.map(({ key, label, icon: Icon }) => (
+                <li key={key} className="border-t border-border">
+                  <Link
+                    href={ROUTES[key].path}
+                    className="flex min-h-14 items-center gap-3.5 font-semibold outline-none hover:text-text-secondary focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-inset"
+                  >
+                    <Icon className="size-5 text-faint" aria-hidden />
+                    <span className="flex-1">{label}</span>
+                    <ChevronRight className="size-5 text-faint" aria-hidden />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </Card>
         </div>
       </div>
     </Page>

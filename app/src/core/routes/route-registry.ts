@@ -7,16 +7,8 @@ export const ROUTES = {
   matches: { path: "/partidas", access: "public" },
   match: { path: "/partidas/:id", access: "public" },
   bracket: { path: "/chaveamento", access: "public" },
-  modalities: { path: "/modalidades", access: "public" },
-  manageModalities: { path: "/modalidades/gerenciar", access: { minRole: "MONITOR" } },
-  modalityTeams: { path: "/modalidades/:id/times", access: { minRole: "USER" } },
   myTeams: { path: "/equipes", access: { minRole: "USER" } },
   profile: { path: "/perfil", access: { minRole: "USER" } },
-  manageMatches: { path: "/partidas/gerenciar", access: { minRole: "MONITOR" } },
-  manageMatch: { path: "/partidas/gerenciar/:id", access: { minRole: "MONITOR" } },
-  seasons: { path: "/temporadas", access: { minRole: "MONITOR" } },
-  seasonCreate: { path: "/temporadas/nova", access: { minRole: "MONITOR" } },
-  season: { path: "/temporadas/:id", access: { minRole: "MONITOR" } },
 } as const satisfies Record<string, RouteEntry>
 
 export type RouteKey = keyof typeof ROUTES

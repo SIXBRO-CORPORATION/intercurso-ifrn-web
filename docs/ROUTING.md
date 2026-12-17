@@ -26,7 +26,7 @@ lugar define caminho ou papel mínimo de uma página.
 | `proxy.ts` (raiz de `app/`) | barra caminhos fora do registro |
 | `src/features/auth/components/access-gate.tsx` | aplica `access` na UI do painel |
 | `src/features/shell/constants/nav.ts` | itens de navegação (`NAV`) e título/voltar de cada tela (`PAGES`) |
-| `src/features/shell/components/app-shell.tsx` | moldura de todas as telas: cabeçalho, menu lateral do monitor e barra inferior no mobile |
+| `src/features/shell/components/app-shell.tsx` | moldura de todas as telas: cabeçalho, menu lateral e barra inferior no mobile |
 
 `core/routes` não importa nada do projeto (regra de camadas de `ARCHITECTURE.md`).
 
@@ -35,12 +35,12 @@ lugar define caminho ou papel mínimo de uma página.
 ```ts
 export const ROUTES = {
   home: { path: "/", access: "public" },
-  manageMatch: { path: "/partidas/gerenciar/:id", access: { minRole: "MONITOR" } },
+  match: { path: "/partidas/:id", access: "public" },
   // ...
 } as const satisfies Record<string, RouteEntry>
 ```
 
-- **Chave** (`manageMatch`): identificador em inglês, `camelCase`. É o que o código importa.
+- **Chave** (`myTeams`): identificador em inglês, `camelCase`. É o que o código importa.
 - **`path`**: caminho em português do Brasil, minúsculo, com hífen quando composto. Segmento dinâmico
   usa `:nome` (ex.: `:id`). Cada segmento `:nome` casa exatamente um segmento não vazio.
 - **`access`**: `"public"` ou `{ minRole: "USER" | "MONITOR" | "ADMIN" }`.
@@ -62,16 +62,8 @@ desconhecido vindo do backend é tratado como `USER`. `"public"` não exige sess
 | `authCallback` | `/auth/callback` | público | `(auth)` |
 | `matches` | `/partidas` | público | `(public)` |
 | `match` | `/partidas/:id` | público | `(public)` |
-| `modalities` | `/modalidades` | público | `(public)` |
-| `manageModalities` | `/modalidades/gerenciar` | MONITOR | `(dashboard)` |
-| `modalityTeams` | `/modalidades/:id/times` | USER | `(public)` + `AuthGuard` na página |
 | `myTeams` | `/equipes` | USER | `(dashboard)` |
 | `profile` | `/perfil` | USER | `(dashboard)` |
-| `manageMatches` | `/partidas/gerenciar` | MONITOR | `(dashboard)` |
-| `manageMatch` | `/partidas/gerenciar/:id` | MONITOR | `(dashboard)` |
-| `seasons` | `/temporadas` | MONITOR | `(dashboard)` |
-| `seasonCreate` | `/temporadas/nova` | MONITOR | `(dashboard)` |
-| `season` | `/temporadas/:id` | MONITOR | `(dashboard)` |
 
 A tabela é um retrato; o arquivo prevalece em caso de divergência.
 
@@ -81,9 +73,9 @@ A tabela é um retrato; o arquivo prevalece em caso de divergência.
 import { href } from "@/core/routes/route-registry"
 
 href("matches")                         // "/partidas"
-href("manageMatch", { id: matchId })    // "/partidas/gerenciar/<id codificado>"
+href("match", { id: matchId })          // "/partidas/<id codificado>"
 router.replace(href("login"))
-<Link href={href("modalities")}>…</Link>
+<Link href={href("bracket")}>…</Link>
 ```
 
 - Os valores dos parâmetros passam por `encodeURIComponent`; não codificar antes.
@@ -113,9 +105,9 @@ registro para decidir o que cada papel vê. Código de tela não replica esse pa
 - Ignora barra final (`/partidas/` equivale a `/partidas`).
 - Compara segmento a segmento; `:param` casa um único segmento não vazio (`/partidas/42/extra` não casa
   com `match`).
-- **Estático vence dinâmico**: `/partidas/gerenciar` resolve para `manageMatches`, não para
-  `match` com `id = "gerenciar"`. Cada linha da tabela recebe uma pontuação por segmento
-  (`0` estático, `1` dinâmico) e a menor pontuação ganha.
+- **Estático vence dinâmico**: cada rota recebe uma pontuação por segmento (`0` estático, `1` dinâmico) e
+  a menor pontuação ganha. Sem rota estática, `/partidas/gerenciar` casa com `match`; a página responde
+  404 porque o `id` não é UUID.
 - Não conhece query string nem hash: recebe só o `pathname`.
 
 ## `proxy.ts`
@@ -161,8 +153,8 @@ Consequências:
 - Toda página dentro de `app/(dashboard)/` herda login obrigatório e checagem de papel sem código
   adicional na página.
 - Páginas **fora** desse layout **não** são protegidas automaticamente, mesmo com `access` restrito
-  no registro. Se a página precisa de login fora do painel, envolve-se o conteúdo em `<AuthGuard>`
-  (padrão em `app/(public)/modalidades/[id]/times/page.tsx`). Alternativa preferível: mover a página
+  no registro. Se a página precisa de login fora do painel, envolve-se o conteúdo em `<AuthGuard>`.
+  Alternativa preferível: mover a página
   para `(dashboard)`.
 - `access` na UI é experiência, não segurança. Todo endpoint continua validando papel no backend.
 - A navegação (`AppShell`) só mostra os itens que `canAccess` libera para o papel atual.

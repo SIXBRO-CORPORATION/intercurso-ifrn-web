@@ -101,16 +101,8 @@ Padrões de nome (dentro de `app/src/features/<f>/`):
 | `matches` | `/partidas` | público | `(public)/partidas` | `match/components/match-list-view.tsx` |
 | `match` | `/partidas/:id` | público | `(public)/partidas/[id]` | `match/components/match-detail-view.tsx` |
 | `bracket` | `/chaveamento` | público | `(public)/chaveamento` | `bracket/components/bracket-view.tsx` |
-| `modalities` | `/modalidades` | público | `(public)/modalidades` | `modality/components/modality-list-view.tsx` |
-| `manageModalities` | `/modalidades/gerenciar` | MONITOR | `(dashboard)/modalidades/gerenciar` | `modality/components/modality-admin-view.tsx` |
-| `modalityTeams` | `/modalidades/:id/times` | USER | `(public)/modalidades/[id]/times` | `team/components/team-list-view.tsx` |
 | `myTeams` | `/equipes` | USER | `(dashboard)/equipes` | `team/components/my-teams-view.tsx` |
 | `profile` | `/perfil` | USER | `(dashboard)/perfil` | `shell/components/profile-view.tsx` |
-| `manageMatches` | `/partidas/gerenciar` | MONITOR | `(dashboard)/partidas/gerenciar` | `match/components/monitor-match-view.tsx` |
-| `manageMatch` | `/partidas/gerenciar/:id` | MONITOR | `(dashboard)/partidas/gerenciar/[id]` | `match/components/management/match-console-view.tsx` |
-| `seasons` | `/temporadas` | MONITOR | `(dashboard)/temporadas` | `season/components/season-list.tsx` |
-| `seasonCreate` | `/temporadas/nova` | MONITOR | `(dashboard)/temporadas/nova` | `season/components/create-season-form.tsx` |
-| `season` | `/temporadas/:id` | MONITOR | `(dashboard)/temporadas/[id]` | `season/components/season-detail-view.tsx` |
 
 Fonte da verdade é `route-registry.ts`; esta tabela é só atalho. Ao mexer em rota, atualizá-la junto.
 
@@ -119,7 +111,7 @@ Fonte da verdade é `route-registry.ts`; esta tabela é só atalho. Ao mexer em 
 | Feature | Responsabilidade | API pública | Pontos de entrada |
 | --- | --- | --- | --- |
 | `auth` | login SUAP, sessão, guards | via `contexts/` e `components/` | `contexts/auth-context.tsx`, `services/auth-service.ts`, `components/auth-guard.tsx`, `components/access-gate.tsx` |
-| `match` | partidas públicas, console do monitor, tempo real | `index.ts` | `repositories/match-repository.ts`, `hooks/use-match-live.ts`, `hooks/use-matches-live.ts`, `components/management/` |
+| `match` | partidas públicas, ações do monitor (sem tela), tempo real | `index.ts` | `repositories/match-repository.ts`, `hooks/use-match-live.ts`, `hooks/use-matches-live.ts` |
 | `bracket` | chaveamento da temporada (grupos e mata-mata) | `index.ts` | `repositories/bracket-repository.ts`, `hooks/use-brackets.ts`, `utils/bracket-rounds.ts` |
 | `modality` | modalidades e regras de gênero/tamanho | `index.ts` | `hooks/use-modalities.ts`, `utils/modality-rules.ts` |
 | `season` | temporadas, período de inscrição | `index.ts` | `hooks/use-active-season.ts`, `utils/registration-state.ts`, `utils/create-season.ts` |
@@ -192,6 +184,9 @@ app/
 ## Estado atual (pontos que costumam gerar dúvida)
 
 - `app/app/page.tsx` (rota `home`, `/`) redireciona para `/partidas`.
+- As telas sem página no design foram removidas e respondem 404 até serem desenhadas: lista de modalidades,
+  times da modalidade, gerenciar modalidades, partidas do monitor, console da partida e temporadas (lista,
+  criação e detalhe). Repositórios, hooks, schemas e utils delas continuam nas features.
 - Pastas com apenas `.gitkeep` são reservadas e sem código: `core/http`, `core/errors`, `config`,
   `constants`, `infrastructure/http`, `shared/hooks`, `shared/models`, `shared/types`, `styles`,
   `app/api`.

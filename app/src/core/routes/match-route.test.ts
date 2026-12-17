@@ -11,22 +11,17 @@ describe("findRoute", () => {
   it("casa segmento dinâmico com exatamente um segmento", () => {
     expect(findRoute("/partidas/42")).toBe(ROUTES.match)
     expect(findRoute("/partidas/42/extra")).toBeUndefined()
-    expect(findRoute("/modalidades//times")).toBeUndefined()
-  })
-
-  it("estático vence dinâmico", () => {
-    expect(findRoute("/partidas/gerenciar")).toBe(ROUTES.manageMatches)
-    expect(findRoute("/partidas/outra")).toBe(ROUTES.match)
   })
 
   it("ignora barra final", () => {
     expect(findRoute("/partidas/")).toBe(ROUTES.matches)
-    expect(findRoute("/partidas/gerenciar/7/")).toBe(ROUTES.manageMatch)
+    expect(findRoute("/partidas/7/")).toBe(ROUTES.match)
   })
 
   it("não casa caminho não registrado", () => {
     expect(findRoute("/admin")).toBeUndefined()
     expect(findRoute("/equipes/nova")).toBeUndefined()
+    expect(findRoute("/temporadas")).toBeUndefined()
     expect(findRoute("/perfil/a/b")).toBeUndefined()
   })
 })

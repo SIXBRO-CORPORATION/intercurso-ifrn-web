@@ -26,7 +26,7 @@ describe("AppShell", () => {
     state.pathname = "/partidas/abc"
     renderShell()
 
-    expect(names()).toEqual(["Jogos", "Tabela", "Modalidades", "Você"])
+    expect(names()).toEqual(["Jogos", "Tabela", "Você"])
     expect(nav().getByRole("link", { name: "Jogos" }).getAttribute("aria-current")).toBe("page")
     expect(screen.getByText("Intercurso 2026")).toBeTruthy()
     expect(screen.getAllByRole("link", { name: /Entrar com SUAP/ }).length).toBeGreaterThan(0)
@@ -38,19 +38,16 @@ describe("AppShell", () => {
     state.auth = { status: "authenticated", user: { name: "Pedro", role: "USER" } }
     renderShell()
 
-    expect(names()).toEqual(["Jogos", "Tabela", "Modalidades", "Minhas equipes", "Você"])
+    expect(names()).toEqual(["Jogos", "Tabela", "Minhas equipes", "Você"])
     expect(screen.queryByRole("link", { name: /Entrar/ })).toBeNull()
     expect(screen.getAllByRole("link", { name: "Perfil" })[0].getAttribute("href")).toBe("/perfil")
     expect(screen.getByText("Info A")).toBeTruthy()
   })
 
-  it("monitor vê a gestão e o caminho mais específico fica ativo", () => {
-    state.pathname = "/partidas/gerenciar"
+  it("monitor vê o mesmo menu enquanto as telas de gestão não existem", () => {
     state.auth = { status: "authenticated", user: { name: "Maria", role: "MONITOR" } }
     renderShell()
 
-    expect(nav().getByRole("link", { name: "Partidas" }).getAttribute("aria-current")).toBe("page")
-    expect(nav().getByRole("link", { name: "Jogos" }).getAttribute("aria-current")).toBeNull()
-    expect(screen.getByText("Gestão")).toBeTruthy()
+    expect(names()).toEqual(["Jogos", "Tabela", "Minhas equipes", "Você"])
   })
 })
