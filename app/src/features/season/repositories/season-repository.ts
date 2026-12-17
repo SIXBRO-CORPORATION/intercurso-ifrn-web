@@ -9,6 +9,7 @@ import {
   matchTotalResponseSchema,
   seasonDetailResponseSchema,
   seasonListSchema,
+  seasonStatusResponseSchema,
 } from "../schemas/season-schema"
 
 export async function getActiveSeason(signal: AbortSignal) {
@@ -50,6 +51,32 @@ export async function createSeason(form: CreateSeasonForm & { rules_document?: F
 export async function finishSeason(id: string, confirmationName: string) {
   const { data } = await api.post(`${SEASON_API}${encodeURIComponent(id)}/finish`, { confirmation_name: confirmationName })
   return finishedSeasonResponseSchema.parse(data).data
+}
+
+export type EditSeasonDatesInput = { registration_start_date?: string; registration_end_date?: string; reason?: string }
+
+// Só vai o que foi preenchido: o backend exige ao menos uma data e mantém a outra como está.
+export async function editSeasonDates(id: string, input: EditSeasonDatesInput) {
+  const reason = input.reason?.trim()
+  const body = {
+    ...(input.registration_start_date && { new_registration_start_date: toIso(input.registration_start_date) }),
+    ...(input.registration_end_date && { new_registration_end_date: toIso(input.registration_end_date) }),
+    ...(reason && { reason }),
+  }
+  const { data } = await api.patch(`${SEASON_API}${encodeURIComponent(id)}/dates`, body)
+  return seasonStatusResponseSchema.parse(data).data
+}
+
+export async function closeSeasonRegistration(id: string) {
+  const { data } = await api.post(`${SEASON_API}${encodeURIComponent(id)}/close-registration`)
+  return seasonStatusResponseSchema.parse(data).data
+}
+
+export async function reopenSeasonRegistration(id: string, registrationEndDate: string) {
+  const { data } = await api.post(`${SEASON_API}${encodeURIComponent(id)}/reopen-registration`, {
+    new_registration_end_date: toIso(registrationEndDate),
+  })
+  return seasonStatusResponseSchema.parse(data).data
 }
 
 // size=1: só o `total` importa. Uma consulta por status, em paralelo.

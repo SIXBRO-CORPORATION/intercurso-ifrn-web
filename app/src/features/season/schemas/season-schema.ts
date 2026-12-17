@@ -25,6 +25,9 @@ export const seasonListSchema = envelopeSchema(z.array(seasonSchema).nullable())
 export const seasonDetailSchema = seasonSchema.extend({
   modality_ids: z.array(z.string()),
   rules_document: z.string().nullish(),
+  total_teams_created: z.number().int(),
+  total_teams_submitted: z.number().int(),
+  total_teams_approved: z.number().int(),
 })
 export const seasonDetailResponseSchema = envelopeSchema(seasonDetailSchema)
 
@@ -59,8 +62,11 @@ export const createSeasonFormSchema = z
 export type CreateSeasonFormInput = z.input<typeof createSeasonFormSchema>
 export type CreateSeasonForm = z.output<typeof createSeasonFormSchema>
 
-// A resposta de /finish é SeasonStatusResponse: não traz `year`.
-export const finishedSeasonResponseSchema = envelopeSchema(seasonSchema.omit({ year: true }).extend({ finished_at: z.string().nullish() }))
+// /finish, /dates, /close-registration e /reopen-registration respondem SeasonStatusResponse: não traz `year`.
+export const seasonStatusResponseSchema = envelopeSchema(
+  seasonSchema.omit({ year: true }).extend({ registration_closed_at: z.string().nullish(), finished_at: z.string().nullish() }),
+)
+export const finishedSeasonResponseSchema = seasonStatusResponseSchema
 
 // Só o total interessa para contar partidas pendentes; o resto da página é ignorado.
 export const matchTotalResponseSchema = envelopeSchema(z.object({ total: z.number().int() }))

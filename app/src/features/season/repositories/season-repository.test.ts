@@ -1,10 +1,20 @@
 import { AxiosError, type InternalAxiosRequestConfig } from "axios"
 import { beforeEach, describe, expect, it } from "vitest"
 import { api } from "@/lib/axios"
-import { countPendingMatches, createSeason, finishSeason, getSeason, listSeasons } from "./season-repository"
+import {
+  closeSeasonRegistration,
+  countPendingMatches,
+  createSeason,
+  editSeasonDates,
+  finishSeason,
+  getSeason,
+  listSeasons,
+  reopenSeasonRegistration,
+} from "./season-repository"
 
 const season = { season_id: "s1", name: "Intercurso 2026", year: 2026, status: "DRAFT", active: false }
 
+const totals = { total_teams_created: 5, total_teams_submitted: 3, total_teams_approved: 2 }
 const withoutYear = { season_id: "s1", name: "Intercurso 2026", status: "DRAFT", active: false }
 const finishedPayload = { ...withoutYear, status: "FINISHED", active: false, finished_at: "2026-12-01T10:00:00", message: "ok" }
 
@@ -43,11 +53,12 @@ describe("listSeasons", () => {
 
 describe("getSeason", () => {
   it("busca pelo id e devolve modalidades e regulamento", async () => {
-    reply = { data: { ...season, modality_ids: ["m1"], rules_document: "https://x/r.pdf", extra: 1 } }
+    reply = { data: { ...season, ...totals, modality_ids: ["m1"], rules_document: "https://x/r.pdf", extra: 1 } }
     const result = await getSeason("s1", signal)
     expect(calls[0].url).toBe("/api/season/s1")
     expect(result.modality_ids).toEqual(["m1"])
     expect(result.rules_document).toBe("https://x/r.pdf")
+    expect(result.total_teams_submitted).toBe(3)
   })
 
   it("rejeita detalhe sem modality_ids", async () => {
@@ -120,5 +131,64 @@ describe("countPendingMatches", () => {
   it("repassa o erro HTTP", async () => {
     status = 500
     await expect(countPendingMatches("s1", signal)).rejects.toThrow()
+  })
+})
+
+describe("editSeasonDates", () => {
+  const editedPayload = { ...withoutYear, status: "REGISTRATION_OPEN", registration_closed_at: null, message: "Datas da temporada atualizadas com sucesso!" }
+
+  it("faz PATCH só com as datas informadas, em ISO, e o motivo aparado", async () => {
+    reply = { data: editedPayload }
+    const result = await editSeasonDates("s 1", { registration_end_date: "2026-03-25T23:59", reason: "  Feriado  " })
+    expect(calls[0].method).toBe("patch")
+    expect(calls[0].url).toBe("/api/season/s%201/dates")
+    expect(JSON.parse(calls[0].data)).toEqual({ new_registration_end_date: new Date("2026-03-25T23:59").toISOString(), reason: "Feriado" })
+    expect(result.status).toBe("REGISTRATION_OPEN")
+  })
+
+  it("envia a abertura e omite campos vazios e motivo em branco", async () => {
+    reply = { data: editedPayload }
+    await editSeasonDates("s1", { registration_start_date: "2026-03-02T08:00", registration_end_date: "", reason: "  " })
+    expect(JSON.parse(calls[0].data)).toEqual({ new_registration_start_date: new Date("2026-03-02T08:00").toISOString() })
+  })
+
+  it("repassa o erro HTTP e rejeita resposta inválida", async () => {
+    status = 400
+    await expect(editSeasonDates("s1", { registration_end_date: "2026-03-25T23:59" })).rejects.toThrow()
+    status = 200
+    reply = { data: { ...editedPayload, status: "OUTRO" } }
+    await expect(editSeasonDates("s1", { registration_end_date: "2026-03-25T23:59" })).rejects.toThrow()
+  })
+})
+
+describe("closeSeasonRegistration", () => {
+  it("faz POST sem corpo e devolve a temporada com inscrições encerradas", async () => {
+    reply = { data: { ...withoutYear, status: "REGISTRATION_CLOSED", registration_closed_at: "2026-03-10T12:00:00", message: "ok" } }
+    const result = await closeSeasonRegistration("s 1")
+    expect(calls[0].method).toBe("post")
+    expect(calls[0].url).toBe("/api/season/s%201/close-registration")
+    expect(calls[0].data).toBeUndefined()
+    expect(result.status).toBe("REGISTRATION_CLOSED")
+  })
+
+  it("repassa o erro HTTP", async () => {
+    status = 400
+    await expect(closeSeasonRegistration("s1")).rejects.toThrow()
+  })
+})
+
+describe("reopenSeasonRegistration", () => {
+  it("envia a nova data de encerramento em ISO e devolve a temporada reaberta", async () => {
+    reply = { data: { ...withoutYear, status: "REGISTRATION_OPEN", registration_closed_at: null, message: "ok" } }
+    const result = await reopenSeasonRegistration("s 1", "2026-04-01T23:59")
+    expect(calls[0].method).toBe("post")
+    expect(calls[0].url).toBe("/api/season/s%201/reopen-registration")
+    expect(JSON.parse(calls[0].data)).toEqual({ new_registration_end_date: new Date("2026-04-01T23:59").toISOString() })
+    expect(result.status).toBe("REGISTRATION_OPEN")
+  })
+
+  it("repassa o erro HTTP", async () => {
+    status = 400
+    await expect(reopenSeasonRegistration("s1", "2026-04-01T23:59")).rejects.toThrow()
   })
 })
