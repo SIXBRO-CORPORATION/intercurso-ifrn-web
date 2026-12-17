@@ -53,9 +53,9 @@ Variantes existentes:
 | `Button` `size` | `default` (44px), `sm` (40px), `lg` (52px), `icon` (44px), `icon-sm` (40px) |
 | `Badge` `variant` | `neutral`, `success`, `warning`, `danger` |
 | `Alert` `variant` | `default`, `destructive`, `success`, `warning` |
-| `Avatar` `tone` / `size` | `crest` (cor derivada do nome, `shared/utils/crest-tone.ts`), `brand` / `xs`, `sm`, `default`, `md`, `lg`, `xl`, `2xl` |
+| `Avatar` `tone` / `size` | `crest` (cor derivada do nome, `shared/utils/crest-tone.ts`), `brand`, `monitor` (perfil no menu do monitor) / `xs`, `sm`, `default`, `md`, `lg`, `xl`, `2xl` |
 | `Tabs` | uma só aparência, controle segmentado |
-| `Dialog` | `DialogIcon` (ícone em círculo no topo das confirmações); `DialogFooter` empilha as ações |
+| `Dialog` | `DialogIcon` (ícone em círculo no topo das confirmações); `DialogFooter` empilha as ações. `DialogContent layout="form"`: alinhado à esquerda, até 520px, botões lado a lado (diálogos do monitor) |
 
 `Button` aceita `asChild` (renderiza o filho, p.ex. `<Link>` ou `<a>`).
 
@@ -75,7 +75,7 @@ Camadas, da mais funda à mais elevada: `bg-background` (página) → `bg-popove
 | Ação primária (branca) | `bg-primary`, `text-primary-foreground`, `hover:bg-primary-hover` |
 | Ao vivo, sucesso | `text-live`, `bg-live`, `text-live-foreground`, `bg-live-soft`, `border-live-strong` |
 | Erro | `bg-destructive`, `bg-danger-soft`, `text-danger-text` |
-| Aviso | `bg-warning`, `bg-warning-soft`, `text-warning` |
+| Aviso | `bg-warning`, `bg-warning-soft`, `text-warning`, `stroke-warning-line` (traço decorativo da arte do convite) |
 | Súmula e escudos | `bg-card-yellow`, `bg-card-red`, `bg-crest`, `bg-crest-<curso>` |
 | Borda / foco / fundo de diálogo | `border-border`, `border-border-strong`, `ring-ring`, `bg-overlay` |
 
@@ -97,7 +97,8 @@ Fonte Figtree (variável `--font-figtree`, carregada em `app/layout.tsx`, pesos 
 `type-score`, `type-h1`, `type-title`, `type-h2`, `type-h3`, `type-body`, `type-small`, `type-overline`.
 
 Título da tela: cada tela monta a própria moldura com `Page` (`shared/components/page.tsx`: título,
-subtítulo, voltar e ações). Telas de borda a borda (Jogos, Partida) usam `pageClass` ou espaçamento
+selo de status, subtítulo, voltar e ações). Nas telas do monitor o voltar fica acima do título
+(`backAbove`). Telas de borda a borda (Jogos, Partida) usam `pageClass` ou espaçamento
 próprio. O `AppShell` não coloca título nem espaçamento.
 
 ### Texto de interface
@@ -112,7 +113,8 @@ mantém foco visível; dentro de listas com borda recortada, usar também `focus
 
 ## Componentes compartilhados (`src/shared/components/`)
 
-`page` (`Page`, `BackLink`, `pageClass`), `live-dot`, `request-states` (`ListSkeleton`, `ErrorState`,
+`page` (`Page`, `BackLink`, `pageClass`), `form-field` (`FormField`, `formFieldClass`, `formLabelClass`,
+`sectionLabelClass`: campos e rótulos dos formulários do monitor), `live-dot`, `request-states` (`ListSkeleton`, `ErrorState`,
 `EmptyState`, `InlineError`, `useOnline`). `ErrorState` troca para "Sem conexão" quando o navegador está offline. Entram aqui apenas
 componentes sem domínio usados por duas ou mais features. Componente com regra de domínio fica em
 `features/<f>/components`.

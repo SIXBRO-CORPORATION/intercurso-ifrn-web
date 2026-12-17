@@ -14,7 +14,7 @@ import { Empty, EmptyDescription, EmptyTitle } from "@/shared/components/ui/empt
 import { TEAM_STATUS_LABELS, TEAM_STATUS_VARIANTS } from "../constants"
 import { useTeams } from "../hooks/use-teams"
 import { getTeamCountLabel, getTeamRoleLabel } from "../utils/team-card"
-import { CreateTeamDialog } from "./create-team-dialog"
+import { CreateTeamView } from "./create-team-view"
 import { TeamRow } from "./team-row"
 
 const LOADING_LABEL = "Carregando suas equipes…"
@@ -39,6 +39,10 @@ function MyTeams({ season, registration }: { season?: Season | null; registratio
     const { user } = useAuth()
     const teams = useTeams({ seasonId: season?.season_id, mine: true })
     const [creating, setCreating] = useState(false)
+
+    if (creating && season) {
+        return <CreateTeamView season={season} myTeams={teams.data ?? []} onClose={() => setCreating(false)} />
+    }
 
     return (
         <Page
@@ -87,13 +91,6 @@ function MyTeams({ season, registration }: { season?: Season | null; registratio
                         ))}
                     </ul>
                 </Card>
-            )}
-            {creating && season && (
-                <CreateTeamDialog
-                    season={season}
-                    takenModalityIds={teams.data?.map((team) => team.modality_id) ?? []}
-                    onClose={() => setCreating(false)}
-                />
             )}
         </Page>
     )

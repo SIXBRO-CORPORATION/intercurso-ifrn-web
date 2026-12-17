@@ -2,35 +2,49 @@
 
 import { Check } from "lucide-react"
 import { cn } from "@/lib/utils"
-import { getGenderModeLabel, getTeamSizeLabel, isGenderCompatible, useModalities, type Modality } from "@/features/modality"
+import {
+    getGenderModeLabel,
+    getGenderRequirements,
+    getTeamSizeLabel,
+    isGenderCompatible,
+    ModalityIcon,
+    useModalities,
+    type Modality,
+} from "@/features/modality"
 import { EmptyState, ErrorState } from "@/shared/components/request-states"
-import { Avatar } from "@/shared/components/ui/avatar"
 import { Skeleton } from "@/shared/components/ui/skeleton"
-import { resolvePhotoSrc } from "@/shared/utils/photo-src"
+import type { TeamSummary } from "../schemas/team-schema"
 
 type Props = {
     seasonId?: string
     selectedId: string | null
-    takenModalityIds: string[]
+    /** Equipes do usuário na temporada: a modalidade de cada uma fica indisponível. */
+    myTeams: TeamSummary[]
     gender: "MALE" | "FEMALE" | null | undefined
+    disabled?: boolean
     onSelect: (modality: Modality) => void
 }
 
-function getBlockReason(modality: Modality, takenModalityIds: string[], gender: Props["gender"]) {
-    if (takenModalityIds.includes(modality.modality_id)) return "Você já tem uma equipe nesta modalidade."
-    if (!isGenderCompatible(modality.gender_mode, gender)) return "Indisponível para o seu perfil."
+function getBlockReason(modality: Modality, myTeams: TeamSummary[], gender: Props["gender"]) {
+    const team = myTeams.find((item) => item.modality_id === modality.modality_id)
+    if (team) return `Você já está na ${team.name}`
+    if (!isGenderCompatible(modality.gender_mode, gender)) return `Só para o gênero ${getGenderModeLabel(modality.gender_mode).toLowerCase()}`
     return null
 }
 
-export function CreateTeamModalityStep({ seasonId, selectedId, takenModalityIds, gender, onSelect }: Props) {
+function describe(modality: Modality) {
+    return [getTeamSizeLabel(modality), ...getGenderRequirements(modality)].join(", ")
+}
+
+export function CreateTeamModalityStep({ seasonId, selectedId, myTeams, gender, disabled, onSelect }: Props) {
     const modalities = useModalities(seasonId)
 
     if (modalities.isPending) {
         return (
-            <div role="status" aria-busy="true" className="grid gap-3 sm:grid-cols-2">
+            <div role="status" aria-busy="true" className="flex flex-col gap-2.5">
                 <span className="sr-only">Carregando modalidades…</span>
                 {Array.from({ length: 4 }, (_, index) => (
-                    <Skeleton key={index} className="h-18 rounded-lg" aria-hidden />
+                    <Skeleton key={index} className="h-19 rounded-lg" aria-hidden />
                 ))}
             </div>
         )
@@ -49,9 +63,9 @@ export function CreateTeamModalityStep({ seasonId, selectedId, takenModalityIds,
     if (active.length === 0) return <EmptyState title="Nenhuma modalidade ativa nesta temporada." />
 
     return (
-        <div role="radiogroup" aria-label="Modalidade" className="grid gap-3 sm:grid-cols-2">
+        <div role="radiogroup" aria-label="Modalidade" className="flex flex-col gap-2.5">
             {active.map((modality) => {
-                const reason = getBlockReason(modality, takenModalityIds, gender)
+                const reason = getBlockReason(modality, myTeams, gender)
                 const selected = modality.modality_id === selectedId
                 return (
                     <button
@@ -59,24 +73,30 @@ export function CreateTeamModalityStep({ seasonId, selectedId, takenModalityIds,
                         type="button"
                         role="radio"
                         aria-checked={selected}
-                        disabled={reason !== null}
+                        disabled={disabled || reason !== null}
                         onClick={() => onSelect(modality)}
                         className={cn(
-                            "flex min-h-18 items-center gap-3.5 rounded-lg border-2 px-4.5 py-4 text-left outline-none transition focus-visible:ring-3 focus-visible:ring-ring",
-                            selected ? "border-foreground bg-muted" : "border-transparent bg-muted enabled:hover:border-border-strong",
-                            reason && "bg-card text-faint",
+                            "flex w-full items-center gap-4 rounded-lg border-2 px-4.5 py-4 text-left outline-none transition focus-visible:ring-3 focus-visible:ring-ring",
+                            reason
+                                ? "border-transparent bg-card text-faint"
+                                : selected
+                                  ? "border-foreground bg-muted"
+                                  : "border-transparent bg-muted enabled:hover:border-border-strong",
                         )}
                     >
-                        <Avatar name={modality.name} src={resolvePhotoSrc(modality.photo)} className={cn(reason && "opacity-50")} />
-                        <span className="min-w-0 flex-1">
-                            <span className="type-h3 block truncate">{modality.name}</span>
-                            <span className={cn("type-small block", !reason && "text-muted-foreground")}>
-                                {reason ?? `${getGenderModeLabel(modality.gender_mode)}, ${getTeamSizeLabel(modality)}`}
-                            </span>
+                        <ModalityIcon name={modality.name} />
+                        <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                            <span className="truncate text-base leading-5 font-extrabold">{modality.name}</span>
+                            <span className={cn("type-small font-semibold", !reason && "text-muted-foreground")}>{reason ?? describe(modality)}</span>
                         </span>
-                        {!reason && (
-                            <span className={cn("grid size-6.5 shrink-0 place-items-center rounded-full", selected ? "bg-primary text-primary-foreground" : "border-2 border-border-strong")}>
-                                {selected && <Check className="size-4" aria-hidden />}
+                        {reason ? (
+                            <span className="text-xs font-bold">Indisponível</span>
+                        ) : (
+                            <span
+                                aria-hidden
+                                className={cn("grid size-6.5 shrink-0 place-items-center rounded-full", selected ? "bg-primary text-primary-foreground" : "border-2 border-border-strong")}
+                            >
+                                {selected && <Check className="size-4" />}
                             </span>
                         )}
                     </button>

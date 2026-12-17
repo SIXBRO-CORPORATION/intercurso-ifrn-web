@@ -89,7 +89,7 @@ describe("BracketView", () => {
     getBracket.mockResolvedValue(detail)
     renderView()
     await screen.findByText("Grupo A")
-    expect(screen.queryByRole("button", { name: "Re-sortear" })).toBeNull()
+    expect(screen.queryByRole("button", { name: "Sortear de novo" })).toBeNull()
     expect(screen.queryByRole("button", { name: /Editar/ })).toBeNull()
     expect(screen.queryByRole("link", { name: /Criar chaveamento/ })).toBeNull()
   })
@@ -104,9 +104,9 @@ describe("BracketView", () => {
     it("re-sorteia só depois da confirmação", async () => {
       changes.resortBracket.mockResolvedValue({})
       renderView()
-      await userEvent.click(await screen.findByRole("button", { name: "Re-sortear" }))
+      await userEvent.click(await screen.findByRole("button", { name: "Sortear de novo" }))
       expect(changes.resortBracket).not.toHaveBeenCalled()
-      await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Re-sortear" }))
+      await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Sortear de novo" }))
       await waitFor(() => expect(changes.resortBracket.mock.calls[0]?.[0]).toBe("b1"))
     })
 

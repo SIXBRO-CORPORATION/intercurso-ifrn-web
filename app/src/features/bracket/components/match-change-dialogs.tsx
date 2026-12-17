@@ -58,7 +58,7 @@ export function EditMatchDialog({ bracket, match, onClose }: { bracket: BracketD
 
   return (
     <Dialog open onOpenChange={(open) => !open && !update.isPending && onClose()}>
-      <DialogContent>
+      <DialogContent layout="form">
         <DialogTitle>Editar partida</DialogTitle>
         <DialogDescription>{teamsLabel(match)}. Só o que você alterar é enviado.</DialogDescription>
         {teamSelect("edit-team1", "Mandante", "team1Id")}

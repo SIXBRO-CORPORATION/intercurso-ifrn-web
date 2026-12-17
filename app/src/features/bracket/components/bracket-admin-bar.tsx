@@ -1,6 +1,7 @@
 "use client"
 
 import { useState } from "react"
+import { Info, Shuffle, Trophy } from "lucide-react"
 import { Button } from "@/shared/components/ui/button"
 import { useDrawKnockoutStage, useResortBracket } from "../hooks/use-brackets"
 import type { BracketDetail } from "../schemas/bracket-schema"
@@ -23,28 +24,35 @@ export function BracketAdminBar({ bracket }: { bracket: BracketDetail }) {
   }
 
   return (
-    <div className="space-y-2 rounded-lg bg-card p-4">
-      <p className="type-overline text-muted-foreground">Gestão do chaveamento</p>
-      <div className="flex flex-wrap gap-2">
-        <Button type="button" variant="secondary" size="sm" disabled={!!resortBlock} onClick={() => setDialog("resort")}>
-          Re-sortear
-        </Button>
-        {drawBlock !== undefined && (
-          <Button type="button" variant="secondary" size="sm" disabled={!!drawBlock} onClick={() => setDialog("draw")}>
-            Sortear mata-mata
+    <div className="flex flex-col gap-3">
+      <div className="flex flex-wrap items-center gap-3.5 rounded-[1.125rem] bg-warning-soft px-5 py-4">
+        <Info className="size-5 shrink-0 text-warning" aria-hidden />
+        <span className="min-w-0 flex-[1_1_16rem] type-body font-bold">
+          {bracket.status === "DRAFT" ? "Rascunho: só monitores veem. Pode sortear de novo enquanto nenhum jogo começar." : "Gestão da chave: só monitores veem estas ações."}
+        </span>
+        <div className="flex flex-wrap gap-2.5">
+          <Button type="button" variant="secondary" disabled={!!resortBlock} onClick={() => setDialog("resort")}>
+            <Shuffle aria-hidden />
+            Sortear de novo
           </Button>
-        )}
+          {drawBlock !== undefined && (
+            <Button type="button" disabled={!!drawBlock} onClick={() => setDialog("draw")}>
+              <Trophy aria-hidden />
+              Sortear mata-mata
+            </Button>
+          )}
+        </div>
       </div>
       {reasons.map((reason) => (
-        <p key={reason} className="type-small text-text-secondary">
+        <p key={reason} className="type-small text-muted-foreground">
           {reason}
         </p>
       ))}
       {dialog === "resort" && (
         <BracketConfirmDialog
-          title="Re-sortear o chaveamento?"
+          title="Sortear de novo?"
           description="As equipes são sorteadas de novo e as partidas atuais são refeitas. Só é possível enquanto nenhuma partida tiver começado."
-          confirmLabel="Re-sortear"
+          confirmLabel="Sortear de novo"
           pendingLabel="Sorteando…"
           pending={resort.isPending}
           error={resort.isError ? parseBracketError(resort.error) : null}

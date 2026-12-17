@@ -3,11 +3,11 @@ import { CreateSeasonForm } from "@/features/season/components/create-season-for
 import { Page } from "@/shared/components/page"
 import { href } from "@/core/routes/route-registry"
 
-export const metadata: Metadata = { title: "Criar temporada | Intercurso IFRN" }
+export const metadata: Metadata = { title: "Nova temporada | Intercurso IFRN" }
 
 export default function CreateSeasonPage() {
   return (
-    <Page title="Criar temporada" back={{ href: href("seasons"), label: "Temporadas" }}>
+    <Page title="Nova temporada" back={{ href: href("seasons"), label: "Temporadas" }} backAbove>
       <CreateSeasonForm />
     </Page>
   )

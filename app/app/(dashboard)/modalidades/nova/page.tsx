@@ -3,11 +3,11 @@ import { CreateModalityForm } from "@/features/modality/components/create-modali
 import { Page } from "@/shared/components/page"
 import { href } from "@/core/routes/route-registry"
 
-export const metadata: Metadata = { title: "Cadastrar modalidade | Intercurso IFRN" }
+export const metadata: Metadata = { title: "Nova modalidade | Intercurso IFRN" }
 
 export default function CreateModalityPage() {
   return (
-    <Page title="Cadastrar modalidade" back={{ href: href("manageModalities"), label: "Modalidades" }}>
+    <Page title="Nova modalidade" back={{ href: href("manageModalities"), label: "Modalidades" }} backAbove>
       <CreateModalityForm />
     </Page>
   )

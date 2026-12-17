@@ -1,3 +1,5 @@
+import { format } from "date-fns"
+import { ptBR } from "date-fns/locale"
 import { isAxiosError } from "axios"
 import { TEAM_INVITE_PATH, TEAM_PHOTO_MAX_BYTES, TEAM_PHOTO_TYPES } from "../constants"
 
@@ -20,4 +22,26 @@ export function parseCreateTeamError(error: unknown) {
     if (status === 422) return "Confira o nome e a foto da equipe."
     if ((status === 400 || status === 409) && typeof data?.error === "string" && data.error) return data.error
     return GENERIC
+}
+
+/** Quantos ainda faltam para o mínimo da modalidade, contando quem já está dentro. */
+export function missingMembers(minMembers: number, members: number) {
+    return Math.max(minMembers - members, 0)
+}
+
+export function membersInsideLabel(members: number, minMembers: number) {
+    return `${members} de ${minMembers} ${members === 1 ? "já está dentro" : "já estão dentro"}`
+}
+
+/** Prazo da arte do convite: "Até sexta, 20 dez". Sem data válida, nada. */
+export function inviteDeadlineLabel(value: string | null | undefined) {
+    const date = value ? new Date(value) : null
+    if (!date || Number.isNaN(date.getTime())) return null
+    const weekday = format(date, "EEEE", { locale: ptBR }).split("-")[0]
+    return `Até ${weekday}, ${format(date, "d MMM", { locale: ptBR }).replace(".", "")}`
+}
+
+export function inviteMessage(teamName: string, modalityName: string, missing: number) {
+    const need = missing > 0 ? ` Faltam ${missing}.` : ""
+    return `Bora fechar o ${modalityName.toLowerCase()} da ${teamName}?${need} Entra pelo link:`
 }
