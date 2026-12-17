@@ -27,14 +27,12 @@ Regras para criar e estilizar componentes. Estrutura de pastas em `ARCHITECTURE.
 | `iconLibrary` | `lucide` |
 | `aliases.components` / `ui` | `@/shared/components` / `@/shared/components/ui` |
 | `aliases.lib` / `hooks` | `@/lib` / `@/shared/hooks` |
-| `aliases.utils` | `@/shared/utils/cn` — **caminho inexistente** |
+| `aliases.utils` | `@/lib/utils` |
 
 Divergências conhecidas (atenção ao usar a CLI):
 
-- O helper `cn` real é `export { cn } from "cn"` em `src/lib/utils.ts` (pacote npm `cn`). Os
-  primitivos de `ui/` e vários componentes importam `cn` diretamente de `"cn"`; código novo usa
-  `@/lib/utils`. Componentes gerados pela CLI trazem `@/shared/utils/cn`: corrigir o import para
-  `@/lib/utils` (ou ajustar `aliases.utils` no `components.json` para `@/lib/utils`).
+- O helper `cn` é `export { cn } from "cn"` em `src/lib/utils.ts` (pacote npm `cn`). Importar sempre de
+  `@/lib/utils`, inclusive nos componentes gerados pela CLI (`aliases.utils` já aponta para lá).
 - Os primitivos existentes foram **adaptados** ao design do produto (botão pill, variantes
   próprias). Não regenerar por cima com `shadcn add --overwrite`.
 - `Slot` vem de `radix-ui` (`import { Slot } from "radix-ui"`).
@@ -127,7 +125,7 @@ npx shadcn@latest add <componente>
 ```
 
 1. Conferir se já existe em `ui/` ou se `shared/components` resolve.
-2. A CLI cria o arquivo em `src/shared/components/ui/`. Corrigir o import de `cn` (ver acima).
+2. A CLI cria o arquivo em `src/shared/components/ui/`.
 3. Trocar cores/raios padrão por tokens do projeto; alinhar variantes às existentes (pill, estados
    `disabled`, foco).
 4. Manter genérico: sem props de domínio. Variante nova entra no `cva` do próprio primitivo.

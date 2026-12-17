@@ -23,8 +23,7 @@ app/
 │   ├── layout.tsx             # raiz: QueryProvider > AuthProvider
 │   ├── (public)/              # sem login obrigatório; layout com AppShell
 │   ├── (auth)/                # login e callback do SUAP
-│   ├── (dashboard)/           # painel autenticado: layout com AppShell > AuthGuard > AccessGate
-│   └── api/                   # reservado (Route Handlers); vazio
+│   └── (dashboard)/           # painel autenticado: layout com AppShell > AuthGuard > AccessGate
 ├── proxy.ts                   # barra caminhos fora do registro de rotas
 └── src/
     ├── core/                  # contratos globais, sem dependência do projeto
@@ -46,9 +45,8 @@ app/
     └── tests/                 # setup do Vitest e fixtures compartilhadas
 ```
 
-Pastas contendo apenas `.gitkeep` são reservadas, sem código: `core/http`, `core/errors`, `config`,
-`constants`, `infrastructure/http`, `shared/hooks`, `shared/models`, `shared/types`, `styles`,
-`app/api`. Criar conteúdo nelas só quando houver necessidade concreta, removendo o `.gitkeep`.
+Pasta só existe quando há código nela: não se criam pastas reservadas nem `.gitkeep`. A exceção é
+`app/public/.gitkeep`, porque o `Dockerfile` copia a pasta `public`.
 
 ## Camadas e direção das dependências
 

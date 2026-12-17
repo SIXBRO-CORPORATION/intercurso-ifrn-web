@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { cn } from "cn"
+import { cn } from "@/lib/utils"
 import { CalendarDays } from "lucide-react"
 import { formatBrDate, parseIsoDate, toIsoDate } from "@/lib/iso-date"
 import { Calendar } from "./calendar"

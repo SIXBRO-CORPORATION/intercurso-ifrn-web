@@ -194,9 +194,6 @@ app/
 - As telas sem página no design continuam removidas e respondem 404: lista de modalidades, times da modalidade,
   partidas do monitor e console da partida. Já voltaram, com design próprio, as telas de gestão de
   temporadas, modalidades e chaveamento (rotas MONITOR acima).
-- Pastas com apenas `.gitkeep` são reservadas e sem código: `core/http`, `core/errors`, `config`,
-  `constants`, `infrastructure/http`, `shared/hooks`, `shared/models`, `shared/types`, `styles`,
-  `app/api`.
 - No domínio `users`, o perfil só lê a sessão; a administração (`/usuarios`) cria e edita por id, sem listagem
   nem busca (dependem do backend#82). Do protótipo, ainda não há telas de
   cadastro de modalidade, edição de chaveamento, detalhe/análise de equipe e convite; os itens de menu
@@ -206,6 +203,4 @@ app/
   resulta em 404 até a rota existir.
 - Nas rotas de acesso MONITOR, o `AppShell` troca para o menu do monitor (`MONITOR_NAV`: Chaves, Temporada,
   Modalidades, selo MONITOR e "Ver como aluno"). Hoje e Inscrições, do design, ainda não têm tela nem item.
-- Primitivos de `shared/components/ui` importam `cn` do pacote `cn`; `aliases.utils` do
-  `components.json` aponta para um caminho inexistente (detalhes em `docs/SHADCN_UI.md`).
 - Não há MSW nem Playwright instalados.
