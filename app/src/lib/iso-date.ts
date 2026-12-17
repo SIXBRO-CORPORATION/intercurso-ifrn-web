@@ -17,3 +17,9 @@ export function toIsoDate(date: Date) {
 export function formatBrDate(date: Date) {
   return format(date, "P", { locale: ptBR })
 }
+
+// ISO do backend → valor de <input type="datetime-local"> no fuso local; "" se ausente ou inválido.
+export function toDateTimeLocal(value: string | null | undefined) {
+  const date = value ? new Date(value) : null
+  return date && !Number.isNaN(date.getTime()) ? format(date, "yyyy-MM-dd'T'HH:mm") : ""
+}

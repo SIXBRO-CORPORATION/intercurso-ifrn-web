@@ -101,6 +101,12 @@ Padrões de nome (dentro de `app/src/features/<f>/`):
 | `matches` | `/partidas` | público | `(public)/partidas` | `match/components/match-list-view.tsx` |
 | `match` | `/partidas/:id` | público | `(public)/partidas/[id]` | `match/components/match-detail-view.tsx` |
 | `bracket` | `/chaveamento` | público | `(public)/chaveamento` | `bracket/components/bracket-view.tsx` |
+| `createBracket` | `/chaveamento/novo` | MONITOR | `(dashboard)/chaveamento/novo` | `bracket/components/create-bracket-view.tsx` |
+| `manageModalities` | `/modalidades/gerenciar` | MONITOR | `(dashboard)/modalidades/gerenciar` | `modality/components/modality-admin-view.tsx` |
+| `createModality` | `/modalidades/nova` | MONITOR | `(dashboard)/modalidades/nova` | `modality/components/create-modality-form.tsx` |
+| `seasons` | `/temporadas` | MONITOR | `(dashboard)/temporadas` | `season/components/season-list.tsx` |
+| `seasonCreate` | `/temporadas/nova` | MONITOR | `(dashboard)/temporadas/nova` | `season/components/create-season-form.tsx` |
+| `season` | `/temporadas/:id` | MONITOR | `(dashboard)/temporadas/[id]` | `season/components/season-detail-view.tsx` |
 | `myTeams` | `/equipes` | USER | `(dashboard)/equipes` | `team/components/my-teams-view.tsx` |
 | `profile` | `/perfil` | USER | `(dashboard)/perfil` | `shell/components/profile-view.tsx` |
 
@@ -184,9 +190,9 @@ app/
 ## Estado atual (pontos que costumam gerar dúvida)
 
 - `app/app/page.tsx` (rota `home`, `/`) redireciona para `/partidas`.
-- As telas sem página no design foram removidas e respondem 404 até serem desenhadas: lista de modalidades,
-  times da modalidade, gerenciar modalidades, partidas do monitor, console da partida e temporadas (lista,
-  criação e detalhe). Repositórios, hooks, schemas e utils delas continuam nas features.
+- As telas sem página no design continuam removidas e respondem 404: lista de modalidades, times da modalidade,
+  partidas do monitor e console da partida. Já voltaram, com design próprio, as telas de gestão de
+  temporadas, modalidades e chaveamento (rotas MONITOR acima).
 - Pastas com apenas `.gitkeep` são reservadas e sem código: `core/http`, `core/errors`, `config`,
   `constants`, `infrastructure/http`, `shared/hooks`, `shared/models`, `shared/types`, `styles`,
   `app/api`.

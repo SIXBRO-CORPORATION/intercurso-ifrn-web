@@ -62,6 +62,13 @@ desconhecido vindo do backend é tratado como `USER`. `"public"` não exige sess
 | `authCallback` | `/auth/callback` | público | `(auth)` |
 | `matches` | `/partidas` | público | `(public)` |
 | `match` | `/partidas/:id` | público | `(public)` |
+| `bracket` | `/chaveamento` | público | `(public)` |
+| `createBracket` | `/chaveamento/novo` | MONITOR | `(dashboard)` |
+| `manageModalities` | `/modalidades/gerenciar` | MONITOR | `(dashboard)` |
+| `createModality` | `/modalidades/nova` | MONITOR | `(dashboard)` |
+| `seasons` | `/temporadas` | MONITOR | `(dashboard)` |
+| `seasonCreate` | `/temporadas/nova` | MONITOR | `(dashboard)` |
+| `season` | `/temporadas/:id` | MONITOR | `(dashboard)` |
 | `myTeams` | `/equipes` | USER | `(dashboard)` |
 | `profile` | `/perfil` | USER | `(dashboard)` |
 

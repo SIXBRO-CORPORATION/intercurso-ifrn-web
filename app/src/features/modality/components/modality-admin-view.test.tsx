@@ -1,0 +1,61 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
+import { render, screen, waitFor } from "@testing-library/react"
+import userEvent from "@testing-library/user-event"
+import { beforeEach, describe, expect, it, vi } from "vitest"
+import { ModalityAdminView } from "./modality-admin-view"
+
+const listAllModalities = vi.hoisted(() => vi.fn())
+const setModalityActive = vi.hoisted(() => vi.fn())
+vi.mock("../repositories/modality-repository", () => ({ listAllModalities, setModalityActive }))
+
+const futsal = { modality_id: "m1", name: "Futsal", min_members: 5, max_members: 10, gender_mode: "MALE", active: true }
+
+const renderView = () =>
+  render(
+    <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } })}>
+      <ModalityAdminView />
+    </QueryClientProvider>,
+  )
+
+beforeEach(() => {
+  listAllModalities.mockReset()
+  setModalityActive.mockReset()
+})
+
+describe("ModalityAdminView", () => {
+  it("lista com status e desativa uma modalidade ativa", async () => {
+    listAllModalities.mockResolvedValue([futsal, { ...futsal, modality_id: "m2", name: "Vôlei", active: false }])
+    setModalityActive.mockResolvedValue({})
+    renderView()
+    expect(await screen.findByText("Futsal")).toBeTruthy()
+    expect(screen.getByText("Inativa")).toBeTruthy()
+    await userEvent.click(screen.getByRole("button", { name: "Desativar" }))
+    expect(setModalityActive).toHaveBeenCalledWith("m1", false)
+  })
+
+  it("oferece o cadastro de modalidade", async () => {
+    listAllModalities.mockResolvedValue([futsal])
+    renderView()
+    expect((await screen.findByRole("link", { name: /Nova modalidade/ })).getAttribute("href")).toBe("/modalidades/nova")
+  })
+
+  it("mostra o estado vazio quando não há modalidades", async () => {
+    listAllModalities.mockResolvedValueOnce([])
+    renderView()
+    expect(await screen.findByText("Nenhuma modalidade cadastrada.")).toBeTruthy()
+  })
+
+  it("mostra erro quando a listagem falha", async () => {
+    listAllModalities.mockRejectedValue(new Error("x"))
+    renderView()
+    expect(await screen.findByText("Não foi possível carregar as modalidades.")).toBeTruthy()
+  })
+
+  it("mostra a mensagem do backend quando alternar falha", async () => {
+    listAllModalities.mockResolvedValue([futsal])
+    setModalityActive.mockRejectedValue(new Error("x"))
+    renderView()
+    await userEvent.click(await screen.findByRole("button", { name: "Desativar" }))
+    await waitFor(() => expect(screen.getByRole("alert").textContent).toContain("Não foi possível alterar a modalidade"))
+  })
+})

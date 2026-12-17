@@ -2,10 +2,12 @@ import { TEAM_API } from "@/core/config/endpoints"
 import { api } from "@/lib/axios"
 import { createdTeamResponseSchema, teamListSchema, type TeamStatus } from "../schemas/team-schema"
 
-export type TeamFilters = { modalityId?: string; seasonId?: string; status?: TeamStatus }
+/** `mine`: só equipes das quais o usuário participa; sem ele, monitor e admin recebem todas. */
+export type TeamFilters = { modalityId?: string; seasonId?: string; status?: TeamStatus; mine?: boolean }
 
-export async function listTeams({ modalityId, seasonId, status }: TeamFilters, signal: AbortSignal) {
+export async function listTeams({ modalityId, seasonId, status, mine }: TeamFilters, signal: AbortSignal) {
     const params: Record<string, string> = {}
+    if (mine) params.mine = "true"
     if (modalityId) params.modality_id = modalityId
     if (seasonId) params.season_id = seasonId
     if (status) params.status = status

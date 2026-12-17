@@ -44,10 +44,10 @@ describe("AppShell", () => {
     expect(screen.getByText("Info A")).toBeTruthy()
   })
 
-  it("monitor vê o mesmo menu enquanto as telas de gestão não existem", () => {
+  it("monitor vê também modalidades e temporadas", () => {
     state.auth = { status: "authenticated", user: { name: "Maria", role: "MONITOR" } }
     renderShell()
 
-    expect(names()).toEqual(["Jogos", "Tabela", "Minhas equipes", "Você"])
+    expect(names()).toEqual(["Jogos", "Tabela", "Minhas equipes", "Modalidades", "Temporadas", "Você"])
   })
 })

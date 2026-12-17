@@ -34,6 +34,8 @@ describe("listTeams", () => {
         reply = { data: [] }
         await listTeams({ modalityId: "m1" }, signal)
         expect(calls[0].params).toEqual({ modality_id: "m1" })
+        await listTeams({ mine: true }, signal)
+        expect(calls[1].params).toEqual({ mine: "true" })
     })
 
     it("normaliza contagem ausente para zero e aceita data nulo", async () => {

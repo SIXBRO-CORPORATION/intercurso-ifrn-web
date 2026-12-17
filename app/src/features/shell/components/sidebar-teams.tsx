@@ -10,7 +10,7 @@ import { resolvePhotoSrc } from "@/shared/utils/photo-src"
 /** Equipes do usuário no menu completo. Enquanto carrega ou se falhar, o menu segue sem a lista. */
 export function SidebarTeams() {
   const season = useActiveSeason()
-  const teams = useTeams({ seasonId: season.data?.season_id })
+  const teams = useTeams({ seasonId: season.data?.season_id, mine: true })
   if (!teams.data?.length) return null
 
   return (

@@ -7,6 +7,12 @@ export const ROUTES = {
   matches: { path: "/partidas", access: "public" },
   match: { path: "/partidas/:id", access: "public" },
   bracket: { path: "/chaveamento", access: "public" },
+  createBracket: { path: "/chaveamento/novo", access: { minRole: "MONITOR" } },
+  manageModalities: { path: "/modalidades/gerenciar", access: { minRole: "MONITOR" } },
+  createModality: { path: "/modalidades/nova", access: { minRole: "MONITOR" } },
+  seasons: { path: "/temporadas", access: { minRole: "MONITOR" } },
+  seasonCreate: { path: "/temporadas/nova", access: { minRole: "MONITOR" } },
+  season: { path: "/temporadas/:id", access: { minRole: "MONITOR" } },
   myTeams: { path: "/equipes", access: { minRole: "USER" } },
   profile: { path: "/perfil", access: { minRole: "USER" } },
 } as const satisfies Record<string, RouteEntry>

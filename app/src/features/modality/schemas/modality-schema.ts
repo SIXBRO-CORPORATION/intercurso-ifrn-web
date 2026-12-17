@@ -101,3 +101,4 @@ export type Modality = z.infer<typeof modalitySchema>
 export type GenderMode = (typeof GENDER_MODES)[number]
 export type ScoreType = (typeof SCORE_TYPES)[number]
 export type CreateModalityForm = z.output<typeof createModalityFormSchema>
+export type CreateModalityFormInput = z.input<typeof createModalityFormSchema>

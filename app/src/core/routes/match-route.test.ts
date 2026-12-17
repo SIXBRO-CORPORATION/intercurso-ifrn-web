@@ -21,7 +21,7 @@ describe("findRoute", () => {
   it("não casa caminho não registrado", () => {
     expect(findRoute("/admin")).toBeUndefined()
     expect(findRoute("/equipes/nova")).toBeUndefined()
-    expect(findRoute("/temporadas")).toBeUndefined()
+    expect(findRoute("/convite/abc")).toBeUndefined()
     expect(findRoute("/perfil/a/b")).toBeUndefined()
   })
 })

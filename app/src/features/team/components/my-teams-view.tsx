@@ -37,7 +37,7 @@ function RegistrationBanner({ state }: { state: RegistrationState }) {
 
 function MyTeams({ season, registration }: { season?: Season | null; registration: RegistrationState }) {
     const { user } = useAuth()
-    const teams = useTeams({ seasonId: season?.season_id })
+    const teams = useTeams({ seasonId: season?.season_id, mine: true })
     const [creating, setCreating] = useState(false)
 
     return (
