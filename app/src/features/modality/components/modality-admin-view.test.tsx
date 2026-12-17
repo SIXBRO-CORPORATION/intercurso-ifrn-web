@@ -8,7 +8,7 @@ const listAllModalities = vi.hoisted(() => vi.fn())
 const setModalityActive = vi.hoisted(() => vi.fn())
 vi.mock("../repositories/modality-repository", () => ({ listAllModalities, setModalityActive }))
 
-const futsal = { modality_id: "m1", name: "Futsal", min_members: 5, max_members: 10, gender_mode: "MALE", active: true }
+const futsal = { modality_id: "m1", name: "Futsal", min_members: 5, max_members: 10, gender_mode: "MALE", active: true, num_periods: 2, period_durations_minutes: 20, score_type: "GOALS" }
 
 const renderView = () =>
   render(
@@ -29,7 +29,9 @@ describe("ModalityAdminView", () => {
     renderView()
     expect(await screen.findByText("Futsal")).toBeTruthy()
     expect(screen.getByText("Inativa")).toBeTruthy()
-    await userEvent.click(screen.getByRole("button", { name: "Desativar" }))
+    expect(screen.getAllByText("2 tempos de 20 min")).toHaveLength(2)
+    expect(screen.getByText("ativas").nextSibling?.textContent).toBe("1")
+    await userEvent.click(screen.getByRole("button", { name: "Desativar Futsal" }))
     expect(setModalityActive).toHaveBeenCalledWith("m1", false)
   })
 
@@ -55,7 +57,7 @@ describe("ModalityAdminView", () => {
     listAllModalities.mockResolvedValue([futsal])
     setModalityActive.mockRejectedValue(new Error("x"))
     renderView()
-    await userEvent.click(await screen.findByRole("button", { name: "Desativar" }))
+    await userEvent.click(await screen.findByRole("button", { name: "Desativar Futsal" }))
     await waitFor(() => expect(screen.getByRole("alert").textContent).toContain("Não foi possível alterar a modalidade"))
   })
 })

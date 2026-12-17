@@ -2,13 +2,21 @@ import type { BracketFormat, BracketSummary } from "../schemas/bracket-schema"
 
 export const BRACKET_FORMAT_LABELS = {
   KNOCKOUT: "Mata-mata",
-  GROUP_STAGE_KNOCKOUT: "Grupos + mata-mata",
-  ROUND_ROBIN: "Pontos corridos",
+  GROUP_STAGE_KNOCKOUT: "Grupos e mata-mata",
+  ROUND_ROBIN: "Todos contra todos",
   TRIANGULAR: "Triangular",
 } as const satisfies Record<BracketFormat, string>
 
+/** Explicação curta de cada formato na escolha da chave. */
+export const BRACKET_FORMAT_DESCRIPTIONS = {
+  KNOCKOUT: "Quem perde sai; algumas equipes podem passar direto na 1ª rodada",
+  GROUP_STAGE_KNOCKOUT: "Grupos primeiro, depois os classificados vão para o mata-mata",
+  ROUND_ROBIN: "Todo mundo joga contra todo mundo; mais jogos",
+  TRIANGULAR: "Só para 3 equipes",
+} as const satisfies Record<BracketFormat, string>
+
 export const BRACKET_STATUS_BADGES = {
-  DRAFT: { label: "Rascunho", variant: "neutral" },
+  DRAFT: { label: "Rascunho", variant: "warning" },
   ACTIVE: { label: "Em andamento", variant: "success" },
   FINISHED: { label: "Finalizado", variant: "neutral" },
 } as const satisfies Record<BracketSummary["status"], { label: string; variant: string }>

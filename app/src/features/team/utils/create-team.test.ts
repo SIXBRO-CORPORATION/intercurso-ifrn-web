@@ -1,6 +1,14 @@
 import { AxiosError, type InternalAxiosRequestConfig } from "axios"
 import { describe, expect, it } from "vitest"
-import { buildInviteUrl, parseCreateTeamError, validateTeamPhoto } from "./create-team"
+import {
+    buildInviteUrl,
+    inviteDeadlineLabel,
+    inviteMessage,
+    membersInsideLabel,
+    missingMembers,
+    parseCreateTeamError,
+    validateTeamPhoto,
+} from "./create-team"
 
 function httpError(status: number, data?: unknown) {
     const config = {} as InternalAxiosRequestConfig
@@ -37,5 +45,28 @@ describe("parseCreateTeamError", () => {
         expect(parseCreateTeamError(httpError(422))).toMatch(/nome e a foto/)
         expect(parseCreateTeamError(httpError(500))).toMatch(/Tente novamente/)
         expect(parseCreateTeamError(new Error("network"))).toMatch(/Tente novamente/)
+    })
+})
+
+describe("arte do convite", () => {
+    it("conta quantos faltam sem ficar negativo", () => {
+        expect(missingMembers(7, 1)).toBe(6)
+        expect(missingMembers(5, 7)).toBe(0)
+    })
+
+    it("diz quantos já estão dentro no singular e no plural", () => {
+        expect(membersInsideLabel(1, 7)).toBe("1 de 7 já está dentro")
+        expect(membersInsideLabel(5, 7)).toBe("5 de 7 já estão dentro")
+    })
+
+    it("mostra o prazo com o dia da semana curto", () => {
+        expect(inviteDeadlineLabel("2026-12-18T23:59:00")).toBe("Até sexta, 18 dez")
+        expect(inviteDeadlineLabel(null)).toBeNull()
+        expect(inviteDeadlineLabel("data")).toBeNull()
+    })
+
+    it("monta a mensagem com o que falta", () => {
+        expect(inviteMessage("Química", "Handebol feminino", 2)).toBe("Bora fechar o handebol feminino da Química? Faltam 2. Entra pelo link:")
+        expect(inviteMessage("Química", "Vôlei", 0)).toBe("Bora fechar o vôlei da Química? Entra pelo link:")
     })
 })

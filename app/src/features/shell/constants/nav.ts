@@ -1,7 +1,7 @@
-import { CalendarDays, CalendarRange, Settings2, Shield, Trophy, Users, type LucideIcon } from "lucide-react"
+import { CalendarDays, CalendarRange, Network, Settings2, Shield, Trophy, Users, type LucideIcon } from "lucide-react"
 import type { RouteKey } from "@/core/routes/route-registry"
 
-type NavKey = Extract<RouteKey, "matches" | "bracket" | "myTeams" | "manageModalities" | "seasons" | "manageUsers">
+type NavKey = Extract<RouteKey, "matches" | "bracket" | "myTeams" | "manageModalities" | "seasons" | "createBracket" | "manageUsers">
 /** `mobile`: entra na barra inferior, que cabe poucos itens; o restante fica em Você. */
 export type NavItem = { key: NavKey; label: string; icon: LucideIcon; mobile?: boolean }
 
@@ -12,5 +12,13 @@ export const NAV: NavItem[] = [
   { key: "myTeams", label: "Minhas equipes", icon: Shield },
   { key: "manageModalities", label: "Modalidades", icon: Settings2 },
   { key: "seasons", label: "Temporadas", icon: CalendarRange },
+  { key: "manageUsers", label: "Usuários", icon: Users },
+]
+
+/** Menu do painel do monitor, mostrado nas rotas de MONITOR. Hoje e Inscrições ainda não têm tela. */
+export const MONITOR_NAV: NavItem[] = [
+  { key: "createBracket", label: "Chaves", icon: Network, mobile: true },
+  { key: "seasons", label: "Temporada", icon: CalendarRange, mobile: true },
+  { key: "manageModalities", label: "Modalidades", icon: Settings2, mobile: true },
   { key: "manageUsers", label: "Usuários", icon: Users },
 ]

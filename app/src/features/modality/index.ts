@@ -1,6 +1,7 @@
+export { ModalityIcon } from "./components/modality-icon"
 export { useAllModalities, useModalities } from "./hooks/use-modalities"
 export { useCreateModality, useSetModalityActive } from "./hooks/use-modality-mutations"
 export type { CreateModalityForm, GenderMode, Modality } from "./schemas/modality-schema"
 export { createModalityFormSchema } from "./schemas/modality-schema"
 export { parseModalityError } from "./utils/modality-error"
-export { getGenderModeLabel, getTeamSizeLabel, isGenderCompatible } from "./utils/modality-rules"
+export { getGenderModeLabel, getGenderRequirements, getTeamSizeLabel, isGenderCompatible } from "./utils/modality-rules"

@@ -3,12 +3,12 @@
 import { useState, type ComponentProps } from "react"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm } from "react-hook-form"
+import { FormField, formFieldClass } from "@/shared/components/form-field"
 import { InlineError } from "@/shared/components/request-states"
 import { Alert, AlertTitle } from "@/shared/components/ui/alert"
 import { Button } from "@/shared/components/ui/button"
 import { Card } from "@/shared/components/ui/card"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogTitle } from "@/shared/components/ui/dialog"
-import { fieldClass } from "@/shared/components/ui/field-class"
 import { useCreateUser, useUpdateUser } from "../hooks/use-user-mutations"
 import {
   createUserFormSchema,
@@ -24,37 +24,19 @@ import {
 import { parseUserError } from "../utils/user-error"
 
 const ROLE_LABELS: Record<UserRole, string> = { USER: "Aluno", MONITOR: "Monitor", ADMIN: "Admin" }
-const labelClass = "type-small font-semibold text-text-secondary"
-
-function Field({ id, label, error, children }: { id: string; label: string; error?: string; children: React.ReactNode }) {
-  return (
-    <div className="space-y-1.5">
-      <label htmlFor={id} className={labelClass}>
-        {label}
-      </label>
-      {children}
-      {error && (
-        <p id={`${id}-error`} className="type-small text-danger-text">
-          {error}
-        </p>
-      )}
-    </div>
-  )
-}
-
 function TextField({ id, label, error, ...props }: ComponentProps<"input"> & { id: string; label: string; error?: string }) {
   return (
-    <Field id={id} label={label} error={error}>
-      <input id={id} className={fieldClass} autoComplete="off" aria-invalid={error ? true : undefined} aria-describedby={error ? `${id}-error` : undefined} {...props} />
-    </Field>
+    <FormField id={id} label={label} error={error}>
+      <input id={id} className={formFieldClass} autoComplete="off" aria-invalid={error ? true : undefined} aria-describedby={error ? `${id}-error` : undefined} {...props} />
+    </FormField>
   )
 }
 
 function SelectField({ id, label, error, ...props }: ComponentProps<"select"> & { id: string; label: string; error?: string }) {
   return (
-    <Field id={id} label={label} error={error}>
-      <select id={id} className={fieldClass} aria-invalid={error ? true : undefined} aria-describedby={error ? `${id}-error` : undefined} {...props} />
-    </Field>
+    <FormField id={id} label={label} error={error}>
+      <select id={id} className={formFieldClass} aria-invalid={error ? true : undefined} aria-describedby={error ? `${id}-error` : undefined} {...props} />
+    </FormField>
   )
 }
 

@@ -1,13 +1,8 @@
 import type { Metadata } from "next"
 import { ModalityAdminView } from "@/features/modality/components/modality-admin-view"
-import { Page } from "@/shared/components/page"
 
-export const metadata: Metadata = { title: "Gerenciar modalidades | Intercurso IFRN" }
+export const metadata: Metadata = { title: "Modalidades | Intercurso IFRN" }
 
 export default function ManageModalitiesPage() {
-  return (
-    <Page title="Gerenciar modalidades">
-      <ModalityAdminView />
-    </Page>
-  )
+  return <ModalityAdminView />
 }
