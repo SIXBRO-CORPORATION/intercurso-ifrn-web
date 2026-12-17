@@ -14,6 +14,7 @@ import { Button } from "@/shared/components/ui/button"
 import { Chip } from "@/shared/components/ui/chip"
 import { MAX_PAGE_SIZE } from "../constants"
 import { useMatches } from "../hooks/use-matches"
+import { useMatchesLive } from "../hooks/use-matches-live"
 import type { Match, MatchFilters } from "../types/match"
 import { clockLimit } from "../utils/match-card"
 import { dayTitle, matchDay, mergeLive, slotLabel, weekdayName, weekOf } from "../utils/match-day"
@@ -74,6 +75,7 @@ export function MatchList({ season }: { season: Season }) {
   const weekQuery = useMatches({ ...base, date_from: week[0], date_to: week[6] })
   const liveQuery = useMatches({ ...base, status: "IN_PROGRESS" })
   const modalities = useModalities(season.season_id)
+  const connection = useMatchesLive(season.season_id)
   const split = useSplitView()
   const [selectedId, setSelectedId] = useState<string | null>(null)
 
@@ -121,6 +123,7 @@ export function MatchList({ season }: { season: Season }) {
         <header className="flex flex-col gap-1.5">
           <h1 className="type-h1">Jogos</h1>
           <p className="text-muted-foreground">{dayTitle(day)}</p>
+          {connection === "reconnecting" && <p role="status" className="type-small font-bold text-text-secondary">Reconectando ao vivo…</p>}
         </header>
         <WeekStrip days={week} selected={day} today={today} busy={busy} onSelect={(date_from) => go({ date_from })} />
         <div role="group" aria-label="Modalidade" className="-m-1 flex gap-2 overflow-x-auto [scrollbar-width:none] p-1 side:flex-wrap">

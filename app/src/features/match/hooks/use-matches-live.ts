@@ -1,8 +1,9 @@
 "use client"
 
-import { useEffect } from "react"
+import { useEffect, useState } from "react"
 import { useQueryClient } from "@tanstack/react-query"
 import { z } from "zod"
+import type { RealtimeStatus } from "@/core/realtime/types"
 import { connectRealtime } from "@/infrastructure/realtime/realtime-client"
 import { MATCH_EVENT_NAMES } from "../constants"
 
@@ -11,6 +12,7 @@ const STALE_AFTER_MS = 40_000
 
 export function useMatchesLive(seasonId: string) {
   const queryClient = useQueryClient()
+  const [status, setStatus] = useState<RealtimeStatus>("connecting")
 
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout> | undefined
@@ -29,6 +31,7 @@ export function useMatchesLive(seasonId: string) {
       staleAfterMs: STALE_AFTER_MS,
       onEvent: refresh,
       onReconnect: refresh,
+      onStatus: setStatus,
     })
 
     return () => {
@@ -36,4 +39,6 @@ export function useMatchesLive(seasonId: string) {
       disconnect()
     }
   }, [seasonId, queryClient])
+
+  return status
 }
