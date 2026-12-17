@@ -145,7 +145,7 @@ export const config = { matcher: ["/((?!api|_next|.*\\..*).*)"] }
 O campo `access` é aplicado em duas camadas, ambas a partir do registro:
 
 1. `AuthGuard` (`features/auth/components/auth-guard.tsx`): sem sessão, salva o caminho de retorno e
-   redireciona para `href("login")`. Enquanto a sessão carrega, mostra "Carregando…".
+   redireciona para `href("login")`. Enquanto a sessão carrega, mostra um esqueleto.
 2. `AccessGate` (`features/auth/components/access-gate.tsx`): resolve a rota atual com `findRoute`
    e, se `canAccess(route.access, user.role)` for falso (ou a rota não existir), mostra
    `PermissionDenied`.
@@ -153,7 +153,7 @@ O campo `access` é aplicado em duas camadas, ambas a partir do registro:
 Ambos são montados em `app/(dashboard)/layout.tsx`:
 
 ```tsx
-<AuthGuard><AppShell><AccessGate>{children}</AccessGate></AppShell></AuthGuard>
+<AppShell><AuthGuard><AccessGate>{children}</AccessGate></AuthGuard></AppShell>
 ```
 
 Consequências:

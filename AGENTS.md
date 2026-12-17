@@ -119,12 +119,12 @@ Fonte da verdade é `route-registry.ts`; esta tabela é só atalho. Ao mexer em 
 | Feature | Responsabilidade | API pública | Pontos de entrada |
 | --- | --- | --- | --- |
 | `auth` | login SUAP, sessão, guards | via `contexts/` e `components/` | `contexts/auth-context.tsx`, `services/auth-service.ts`, `components/auth-guard.tsx`, `components/access-gate.tsx` |
-| `match` | partidas públicas, console do monitor, tempo real | sem `index.ts` ainda | `repositories/match-repository.ts`, `hooks/use-match-live.ts`, `hooks/use-matches-live.ts`, `components/management/` |
+| `match` | partidas públicas, console do monitor, tempo real | `index.ts` | `repositories/match-repository.ts`, `hooks/use-match-live.ts`, `hooks/use-matches-live.ts`, `components/management/` |
 | `bracket` | chaveamento da temporada (grupos e mata-mata) | `index.ts` | `repositories/bracket-repository.ts`, `hooks/use-brackets.ts`, `utils/bracket-rounds.ts` |
 | `modality` | modalidades e regras de gênero/tamanho | `index.ts` | `hooks/use-modalities.ts`, `utils/modality-rules.ts` |
 | `season` | temporadas, período de inscrição | `index.ts` | `hooks/use-active-season.ts`, `utils/registration-state.ts`, `utils/create-season.ts` |
 | `shell` | layout autenticado, navegação, perfil | — | `components/app-shell.tsx`, `constants/nav.ts` |
-| `team` | equipes, criação em 3 passos, convite | — | `components/create-team-dialog.tsx`, `hooks/use-create-team.ts`, `repositories/team-repository.ts` |
+| `team` | equipes, criação em 3 passos, convite | `index.ts` | `components/create-team-dialog.tsx`, `hooks/use-create-team.ts`, `repositories/team-repository.ts` |
 | `users` | dados do próprio usuário, lidos da sessão | `index.ts` | `hooks/use-my-profile.ts`, `utils/profile-fields.ts` |
 
 Infra e utilidades transversais:
@@ -138,6 +138,7 @@ Infra e utilidades transversais:
 | Contratos realtime | `app/src/core/realtime/types.ts` |
 | Retorno pós-login | `app/src/infrastructure/storage/return-to-storage.ts` |
 | Envelope de resposta da API | `app/src/shared/schemas/envelope-schema.ts` |
+| Moldura de página (título, voltar, ações) | `app/src/shared/components/page.tsx` |
 | Estados de loading/erro/vazio | `app/src/shared/components/request-states.tsx` |
 | Primitivos shadcn | `app/src/shared/components/ui/` |
 | Tokens de design | `app/app/globals.css` |
@@ -168,7 +169,7 @@ Infra e utilidades transversais:
 | `docs/SHADCN_UI.md` | Estado do shadcn · Tokens (cores, raios, tipografia, foco) · Componentes compartilhados · Adicionar um primitivo · Regras de uso |
 | `docs/stack.md` | Uso por tema (axios, Query, Zod, datas, Vitest, Next 16) · Variáveis de ambiente |
 
-Design de referência das telas: <https://claude.ai/artifact/BGjB6wgKdurEECsmVbVmPw#web> (consultar só a tela em implementação).
+Design de referência das telas: <https://claude.ai/artifact/QJU5Uj5YxCTPFHRKcStWsb> (consultar só a tela em implementação).
 
 ## Mapa do código
 

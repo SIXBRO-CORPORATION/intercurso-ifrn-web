@@ -99,7 +99,7 @@ deduplica chamadas concorrentes (`inflight`): várias requisições com 401 simu
 ### Logout
 
 `logout()` chama `POST /api/auth/logout` (ignora falha de rede) e depois `clearSession()`. O botão
-"Sair" fica no menu lateral do monitor (`AppShell`) e na tela de perfil (`/perfil`).
+"Sair" fica na tela de perfil (`/perfil`).
 
 ### Caminho de retorno
 
@@ -124,7 +124,7 @@ Regras:
 
 - `app/(dashboard)/layout.tsx` monta `AuthGuard` + `AccessGate`: qualquer página nesse grupo está
   protegida. Páginas em outros grupos precisam de `<AuthGuard>` explícito (ver `ROUTING.md`).
-- `AuthGuard` mostra "Carregando…" até a sessão resolver, evitando flash de conteúdo e redirecionamento
+- `AuthGuard` mostra um esqueleto dentro do `AppShell` até a sessão resolver, evitando flash de conteúdo e redirecionamento
   prematuro.
 - Ocultar um botão por papel **não** substitui a checagem do backend. Todo endpoint sensível valida
   o papel; a UI deve tratar 401/403 do backend como possibilidade normal.

@@ -23,7 +23,7 @@ app/
 │   ├── layout.tsx             # raiz: QueryProvider > AuthProvider
 │   ├── (public)/              # sem login obrigatório; layout com AppShell
 │   ├── (auth)/                # login e callback do SUAP
-│   ├── (dashboard)/           # painel autenticado: layout com AuthGuard + AccessGate
+│   ├── (dashboard)/           # painel autenticado: layout com AppShell > AuthGuard > AccessGate
 │   └── api/                   # reservado (Route Handlers); vazio
 ├── proxy.ts                   # barra caminhos fora do registro de rotas
 └── src/
@@ -77,7 +77,7 @@ app/  →  features/  →  infrastructure/
 
 ### `index.ts` público
 
-Hoje existem em `features/modality/index.ts` e `features/season/index.ts`, exportando apenas o que
+Hoje existem em `features/bracket`, `features/match`, `features/modality`, `features/season` e `features/team`, exportando apenas o que
 outras features consomem (hooks, tipos, utilitários). Criar um `index.ts` quando outra feature
 passar a depender de algo; exportar o mínimo. Importações entre features usam
 `@/features/<nome>` (sem subcaminho).

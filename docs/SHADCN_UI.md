@@ -11,7 +11,7 @@ Regras para criar e estilizar componentes. Estrutura de pastas em `ARCHITECTURE.
 - Primitivos shadcn ficam em `src/shared/components/ui/` e são código do projeto (editáveis). Não
   recebem entidades de domínio.
 - `cn` (merge de classes) vem de `@/lib/utils`.
-- Referência visual das telas: <https://claude.ai/artifact/BGjB6wgKdurEECsmVbVmPw#web>.
+- Referência visual das telas: <https://claude.ai/artifact/QJU5Uj5YxCTPFHRKcStWsb>.
 
 ## Estado do shadcn neste projeto
 
@@ -49,12 +49,13 @@ Variantes existentes:
 
 | Componente | Variantes |
 | --- | --- |
-| `Button` `variant` | `default`, `secondary` (contorno), `ghost`, `danger`, `danger-ghost` |
-| `Button` `size` | `default` (h-9), `sm`, `lg`, `icon`, `icon-sm` |
-| `Badge` `variant` | `neutral`, `success`, `warning`, `danger`, `live` |
+| `Button` `variant` | `default` (branco), `secondary` (`bg-muted`), `ghost`, `danger`, `danger-ghost` |
+| `Button` `size` | `default` (44px), `sm` (40px), `lg` (52px), `icon` (44px), `icon-sm` (40px) |
+| `Badge` `variant` | `neutral`, `success`, `warning`, `danger` |
 | `Alert` `variant` | `default`, `destructive`, `success`, `warning` |
-| `Avatar` `tone` / `size` | `crest`, `brand` / `xs`, `sm`, `default`, `lg` |
-| `TabsList` `variant` | `underline` (padrão), `pill` |
+| `Avatar` `tone` / `size` | `crest` (cor derivada do nome, `shared/utils/crest-tone.ts`), `brand` / `xs`, `sm`, `default`, `md`, `lg`, `xl`, `2xl` |
+| `Tabs` | uma só aparência, controle segmentado |
+| `Dialog` | `DialogIcon` (ícone em círculo no topo das confirmações); `DialogFooter` empilha as ações |
 
 `Button` aceita `asChild` (renderiza o filho, p.ex. `<Link>` ou `<a>`).
 
@@ -65,38 +66,44 @@ utilitários Tailwind), `@theme` (raios e sombras) e `@utility` para a escala ti
 
 ### Cores semânticas
 
-Camadas, da mais funda à mais elevada: `bg-chrome` (barras e menus) → `bg-background` (página) →
-`bg-card` → `bg-muted` (hover) → `bg-selected`.
+Camadas, da mais funda à mais elevada: `bg-background` (página) → `bg-popover` (painel, diálogo) →
+`bg-card` → `bg-muted` (item elevado, hover, campo) → `bg-selected`.
 
 | Uso | Utilitários |
 | --- | --- |
-| Texto | `text-foreground`, `text-text-secondary`, `text-muted-foreground` |
-| Superfícies auxiliares | `bg-sunken` (bloco dentro de cartão), `bg-popover` (diálogo), `bg-field` (campo) |
-| Marca / ação primária | `bg-primary`, `text-primary-foreground`, `hover:bg-primary-hover`, `bg-primary-soft`, `text-primary-text` |
-| Ao vivo | `text-live`, `bg-live` |
+| Texto, do mais forte ao mais fraco | `text-foreground`, `text-text-secondary`, `text-muted-foreground`, `text-faint` |
+| Ação primária (branca) | `bg-primary`, `text-primary-foreground`, `hover:bg-primary-hover` |
+| Ao vivo, sucesso | `text-live`, `bg-live`, `text-live-foreground`, `bg-live-soft`, `border-live-strong` |
 | Erro | `bg-destructive`, `bg-danger-soft`, `text-danger-text` |
-| Aviso | `bg-warning`, `bg-warning-soft`, `text-warning-text` |
-| Súmula | `bg-card-yellow`, `bg-card-red`, `bg-crest` (escudo) |
-| Borda / foco / fundo de diálogo | `border-border`, `border-border-strong`, `border-input`, `ring-ring`, `bg-overlay` |
+| Aviso | `bg-warning`, `bg-warning-soft`, `text-warning` |
+| Súmula e escudos | `bg-card-yellow`, `bg-card-red`, `bg-crest`, `bg-crest-<curso>` |
+| Borda / foco / fundo de diálogo | `border-border`, `border-border-strong`, `ring-ring`, `bg-overlay` |
 
-- Verde somente em ação primária, estado ativo e indicadores; nunca como fundo de área.
+- Verde significa "ao vivo" (ou confirmação). Ação primária é branca, nunca verde.
 - Para nova cor: definir a variável em `:root`, mapear em `@theme inline` (`--color-<nome>`) e usar o
   utilitário. Nunca colocar o valor direto no componente.
 
 ### Raios, sombras
 
-- Raios: `rounded-xs` (4px), `sm` (6px), `md` (8px), `lg` (12px, cartões); botões são `rounded-full`.
-- Sombras: `shadow-toast`, `shadow-sheet` (diálogo e popover).
+- Raios: `rounded-xs` (4px), `sm` (8px), `md` (12px), `lg` (16px), `xl` (20px, cartões), `2xl` (24px),
+  `3xl` (28px); botões são `rounded-full`.
+- Sombra: `shadow-popover` (diálogo e popover).
 
 ### Tipografia
 
-Fonte Poppins (variável `--font-poppins`, carregada em `app/layout.tsx`, pesos 400/500/600/700). O
+Fonte Figtree (variável `--font-figtree`, carregada em `app/layout.tsx`, pesos 400/600/700/800). O
 `body` já usa `type-body`. Escala por utilitários próprios:
 
-`type-score`, `type-h1`, `type-h2`, `type-h3`, `type-body`, `type-small`, `type-overline`.
+`type-score`, `type-h1`, `type-title`, `type-h2`, `type-h3`, `type-body`, `type-small`, `type-overline`.
 
-Título da tela: definido em `PAGES` (`features/shell/constants/nav.ts`) e renderizado pelo `AppShell`;
-a tela não repete o `h1`.
+Título da tela: cada tela monta a própria moldura com `Page` (`shared/components/page.tsx`: título,
+subtítulo, voltar e ações). Telas de borda a borda (Jogos, Partida) usam `pageClass` ou espaçamento
+próprio. O `AppShell` não coloca título nem espaçamento.
+
+### Texto de interface
+
+Sem "·" nem travessão entre informações (usar vírgula ou ponto). Placar "14 x 11". Botões com verbo.
+Diálogo de confirmação pergunta algo concreto.
 
 ### Foco
 
@@ -105,7 +112,8 @@ mantém foco visível; dentro de listas com borda recortada, usar também `focus
 
 ## Componentes compartilhados (`src/shared/components/`)
 
-`live-dot`, `request-states` (`ListSkeleton`, `ErrorState`, `EmptyState`). Entram aqui apenas
+`page` (`Page`, `BackLink`, `pageClass`), `live-dot`, `request-states` (`ListSkeleton`, `ErrorState`,
+`EmptyState`, `InlineError`, `useOnline`). `ErrorState` troca para "Sem conexão" quando o navegador está offline. Entram aqui apenas
 componentes sem domínio usados por duas ou mais features. Componente com regra de domínio fica em
 `features/<f>/components`.
 
@@ -132,11 +140,11 @@ npx shadcn@latest add <componente>
 - Diferença só de aparência: variante ou `className`, não componente duplicado.
 - Ícones: `lucide-react`, com `aria-hidden` quando decorativos; traço global em `svg.lucide`
   (`stroke-width: 2.2`).
-- Responsivo mobile-first (breakpoints `sm:`/`md:`/`lg:`). Em `md` o `AppShell` troca a barra
-  inferior pelo cabeçalho (visitante e aluno) ou pelo menu lateral (monitor).
+- Responsivo mobile-first. Além de `sm:`/`md:`/`lg:` há `rail:` (900px) e `side:` (1180px), do `AppShell`:
+  barra inferior → trilho de ícones → menu lateral completo.
 - Texto de interface em pt-BR.
 
 ## Referência visual
 
-O design vigente é o protótipo navegável em <https://claude.ai/artifact/BGjB6wgKdurEECsmVbVmPw#web> (não é código do projeto).
+O design vigente é o protótipo navegável em <https://claude.ai/artifact/QJU5Uj5YxCTPFHRKcStWsb> (não é código do projeto).
 Consultar somente a tela que está sendo implementada ou ajustada.
