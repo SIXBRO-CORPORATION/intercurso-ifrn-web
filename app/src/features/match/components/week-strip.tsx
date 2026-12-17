@@ -35,7 +35,6 @@ export function WeekStrip({ days, selected, today, busy, onSelect }: Props) {
               type="button"
               aria-pressed={active}
               aria-label={dayTitle(day)}
-              disabled={empty}
               onClick={() => onSelect(day)}
               className={cn(
                 "flex min-w-0 flex-1 flex-col items-center gap-1.5 rounded-[0.875rem] py-2.5 text-faint outline-none focus-visible:ring-3 focus-visible:ring-ring",

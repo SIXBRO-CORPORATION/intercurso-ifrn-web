@@ -20,7 +20,7 @@ export function BracketMatchCard({ match, onEdit, onDelete }: Props) {
   const manage = onEdit && onDelete
   const blocked = matchChangeBlockReason(match)
   return (
-    <li className="flex flex-col rounded-lg bg-card">
+    <li className="flex flex-col rounded-lg border border-border bg-card">
       <Link
         href={href("match", { id: match.match_id })}
         className="flex flex-col gap-1 rounded-lg p-3 font-semibold outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring"

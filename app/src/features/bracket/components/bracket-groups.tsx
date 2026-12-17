@@ -3,9 +3,9 @@ import type { BracketDetail } from "../schemas/bracket-schema"
 
 export function BracketGroups({ groups, classified }: { groups: BracketDetail["groups"]; classified?: number | null }) {
   return (
-    <div className="grid gap-4 md:grid-cols-2">
+    <div className="grid gap-5 md:grid-cols-2">
       {groups.map((group) => (
-        <Card key={group.group_id} className="overflow-x-auto p-4">
+        <Card key={group.group_id} className="overflow-x-auto border border-border p-5">
           <table className="w-full min-w-72 text-left">
             <caption className="type-h3 pb-2 text-left">{group.name}</caption>
             <thead className="type-overline text-muted-foreground">

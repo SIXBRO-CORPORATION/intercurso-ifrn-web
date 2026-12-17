@@ -29,7 +29,7 @@ const retryProps = (refetch: () => unknown) => ({
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="space-y-2">
+    <section className="space-y-3">
       <h3 className="type-h2">{title}</h3>
       {children}
     </section>
@@ -51,7 +51,7 @@ function BracketDetail({ id, manage }: { id: string; manage: boolean }) {
   const status = BRACKET_STATUS_BADGES[data.status]
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       <div className="flex flex-wrap items-center gap-2">
         <Badge variant={status.variant}>{status.label}</Badge>
         <span className="type-small text-text-secondary">
@@ -66,7 +66,7 @@ function BracketDetail({ id, manage }: { id: string; manage: boolean }) {
       )}
       {groupMatches.length > 0 && (
         <Section title="Jogos da fase de grupos">
-          <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {groupMatches.map((match) => (
               <BracketMatchCard key={match.match_id} match={match} {...actions} />
             ))}
