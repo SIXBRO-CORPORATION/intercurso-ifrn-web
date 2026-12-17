@@ -112,10 +112,16 @@ function EditUserForm({ editing }: { editing: User | null }) {
   const err = (name: keyof UpdateUserFormInput) => form.formState.errors[name]?.message ?? server[name]
   // O nome só aparece enquanto o campo do id é dessa pessoa; depois de salvar, vale o nome novo.
   const id = useWatch({ control: form.control, name: "user_id" })
-  const target = [update.data, editing].find((user) => user?.user_id === id)
+  const [saved, setSaved] = useState<User | null>(null)
+  const target = [saved, editing].find((user) => user?.user_id === id)
   // Mantém o id para uma próxima alteração no mesmo usuário.
   const send = (values: UpdateUserInput) =>
-    update.mutate(values, { onSuccess: () => form.reset({ user_id: values.user_id, name: "", email: "", role: "", atleta: "", active: "" }) })
+    update.mutate(values, {
+      onSuccess: (user) => {
+        setSaved(user)
+        form.reset({ user_id: values.user_id, name: "", email: "", role: "", atleta: "", active: "" })
+      },
+    })
   const flagSelect = (name: "atleta" | "active", label: string) => (
     <SelectField id={`edit-${name}`} label={label} error={err(name)} {...form.register(name)}>
       <option value="">Não alterar</option>

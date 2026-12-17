@@ -195,6 +195,10 @@ describe("UserAdminView: da lista para o formulário", () => {
     await userEvent.type(editForm().getByLabelText("Nome"), "Maria Lima")
     await userEvent.click(editForm().getByRole("button", { name: "Salvar alterações" }))
     expect(await editForm().findByText("Editando Maria Lima. Preencha só o que for mudar.")).toBeTruthy()
+    // Um envio inválido limpa o resultado da mutação; o nome novo continua.
+    await userEvent.click(editForm().getByRole("button", { name: "Salvar alterações" }))
+    await screen.findByText("Preencha ao menos um campo para alterar.")
+    expect(editForm().getByText("Editando Maria Lima. Preencha só o que for mudar.")).toBeTruthy()
   })
 
   it("a confirmação de papel diz o nome", async () => {
