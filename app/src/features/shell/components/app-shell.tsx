@@ -3,8 +3,8 @@
 import type { ReactNode } from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { CircleUserRound, type LucideIcon } from "lucide-react"
-import { canAccess } from "@/core/routes/match-route"
+import { CircleUserRound, Eye, type LucideIcon } from "lucide-react"
+import { canAccess, findRoute, hasRole } from "@/core/routes/match-route"
 import { href, ROUTES } from "@/core/routes/route-registry"
 import { BrandMark } from "@/features/auth/components/brand-mark"
 import { LoginButton } from "@/features/auth/components/login-button"
@@ -13,7 +13,7 @@ import { useActiveSeason } from "@/features/season"
 import { cn } from "@/lib/utils"
 import { Avatar } from "@/shared/components/ui/avatar"
 import { Skeleton } from "@/shared/components/ui/skeleton"
-import { NAV } from "../constants/nav"
+import { MONITOR_NAV, NAV } from "../constants/nav"
 import { roleLabel } from "../constants/roles"
 import { SidebarTeams } from "./sidebar-teams"
 
@@ -25,7 +25,7 @@ function activePath(pathname: string, entries: Entry[]) {
   return entries.find(({ path }) => pathname === path || pathname.startsWith(`${path}/`))?.path
 }
 
-type NavProps = { entries: Entry[]; active?: string }
+type NavProps = { entries: Entry[]; active?: string; monitor?: boolean }
 
 function SideLink({ entry: { path, label, icon: Icon }, active }: { entry: Entry; active?: string }) {
   return (
@@ -34,7 +34,7 @@ function SideLink({ entry: { path, label, icon: Icon }, active }: { entry: Entry
       title={label}
       aria-current={active === path ? "page" : undefined}
       className={cn(
-        "group flex size-13 items-center justify-center gap-3.5 rounded-md font-semibold text-muted-foreground hover:text-foreground aria-[current=page]:bg-muted aria-[current=page]:font-extrabold aria-[current=page]:text-foreground side:h-11 side:w-full side:justify-start side:gap-3 side:px-3",
+        "group flex size-13 items-center justify-center gap-3.5 rounded-md font-semibold text-muted-foreground hover:text-foreground aria-[current=page]:bg-muted aria-[current=page]:font-extrabold aria-[current=page]:text-foreground side:h-11 side:w-full side:justify-start side:gap-3.5 side:px-3.5",
         FOCUS,
       )}
     >
@@ -44,27 +44,44 @@ function SideLink({ entry: { path, label, icon: Icon }, active }: { entry: Entry
   )
 }
 
-function Sidebar({ entries, active }: NavProps) {
+function Sidebar({ entries, active, monitor }: NavProps) {
   const { status, user } = useAuth()
   const season = useActiveSeason()
   return (
     <aside className="sticky top-0 hidden h-svh w-21 shrink-0 flex-col items-center gap-8 overflow-y-auto [scrollbar-width:none] border-r border-border px-3 py-6 rail:flex side:w-64 side:items-stretch side:px-4 side:pt-7">
-      <Link href={href("matches")} aria-label="Intercurso IFRN, ir para Jogos" className={cn("rounded-md side:px-2", FOCUS)}>
-        <BrandMark title={season.data?.name} />
+      <Link
+        href={monitor ? href("seasons") : href("matches")}
+        aria-label={monitor ? "Intercurso IFRN, painel do monitor" : "Intercurso IFRN, ir para Jogos"}
+        className={cn("rounded-md side:px-1.5", FOCUS)}
+      >
+        <BrandMark title={season.data?.name} monitor={monitor} />
       </Link>
-      <nav aria-label="Principal" className="flex flex-col gap-1">
+      <nav aria-label={monitor ? "Navegação do monitor" : "Principal"} className="flex flex-col gap-1">
         {/* Enquanto o papel não é conhecido, mostra todos os itens como esqueleto para o menu não crescer depois. */}
         {status === "loading"
           ? entries.map(({ path }) => (
-              <div key={path} aria-hidden className="flex size-13 items-center justify-center side:h-11 side:w-full side:justify-start side:gap-3 side:px-3">
+              <div key={path} aria-hidden className="flex size-13 items-center justify-center side:h-11 side:w-full side:justify-start side:gap-3.5 side:px-3.5">
                 <Skeleton className="size-5.5 shrink-0 rounded-sm" />
                 <Skeleton className="hidden h-4 w-28 side:block" />
               </div>
             ))
           : entries.map((entry) => <SideLink key={entry.path} entry={entry} active={active} />)}
       </nav>
-      {status === "authenticated" && <SidebarTeams />}
-      <div className="mt-auto">
+      <div className={cn("mt-auto flex flex-col", monitor ? "gap-2" : "gap-8")}>
+        {status === "authenticated" && !monitor && <SidebarTeams />}
+        {monitor && (
+          <Link
+            href={href("matches")}
+            title="Ver como aluno"
+            className={cn(
+              "group flex size-13 items-center justify-center gap-3.5 rounded-md text-sm font-semibold text-muted-foreground hover:text-foreground side:h-11 side:w-full side:justify-start side:px-3.5",
+              FOCUS,
+            )}
+          >
+            <Eye className="size-5.5 shrink-0 text-faint group-hover:text-foreground" aria-hidden />
+            <span className="sr-only side:not-sr-only side:whitespace-nowrap!">Ver como aluno</span>
+          </Link>
+        )}
         {status === "anonymous" && (
           <div className="hidden flex-col gap-3 rounded-lg bg-card p-4 side:flex">
             <p className="type-small text-muted-foreground">Entre para montar sua equipe e chamar o time.</p>
@@ -77,10 +94,14 @@ function Sidebar({ entries, active }: NavProps) {
             aria-label="Perfil"
             className={cn("flex items-center gap-3 rounded-full side:rounded-lg side:bg-card side:p-3", FOCUS)}
           >
-            <Avatar size="md" name={user.name} tone="brand" className="border-2 border-border-strong" />
+            {monitor ? (
+              <Avatar name={user.name} tone="monitor" />
+            ) : (
+              <Avatar size="md" name={user.name} tone="brand" className="border-2 border-live" />
+            )}
             <span className="hidden min-w-0 flex-col side:flex">
               <span className="truncate font-extrabold">{user.name}</span>
-              <span className="type-small font-semibold text-muted-foreground">{roleLabel(user.role)}</span>
+              <span className={cn("type-small text-muted-foreground", !monitor && "font-semibold")}>{monitor ? `${roleLabel(user.role)}, Pau dos Ferros` : roleLabel(user.role)}</span>
             </span>
           </Link>
         )}
@@ -110,21 +131,31 @@ function BottomNav({ entries, active }: NavProps) {
   )
 }
 
+/** Rota que pede MONITOR ou mais: o menu vira o do painel do monitor. */
+function isMonitorPath(pathname: string) {
+  const access = findRoute(pathname)?.access
+  return !!access && access !== "public" && access.minRole !== "USER"
+}
+
 export function AppShell({ children }: { children: ReactNode }) {
   const { status, user } = useAuth()
   const pathname = usePathname()
   const role = status === "authenticated" ? user?.role : undefined
-  const entries: Entry[] = NAV.filter((item) => status === "loading" || canAccess(ROUTES[item.key].access, role)).map(({ key, ...item }) => ({ ...item, path: ROUTES[key].path }))
-  // "Você" leva ao perfil de quem entrou ou à tela de entrada do visitante.
+  const monitor = hasRole(role, "MONITOR") && isMonitorPath(pathname)
+  const entries: Entry[] = (monitor ? MONITOR_NAV : NAV)
+    .filter((item) => status === "loading" || canAccess(ROUTES[item.key].access, role))
+    .map(({ key, ...item }) => ({ ...item, path: ROUTES[key].path }))
+  // "Você" leva ao perfil de quem entrou ou à tela de entrada do visitante. No painel do monitor, o perfil fica no rodapé do menu.
   const you: Entry = { path: role ? ROUTES.profile.path : ROUTES.login.path, label: "Você", icon: CircleUserRound, mobile: true }
-  entries.push(you)
-  const active = activePath(pathname, entries)
+  const sideEntries = monitor ? entries : [...entries, you]
+  const bottomEntries = [...entries, you]
+  const active = activePath(pathname, bottomEntries)
 
   return (
     <div className="flex min-h-svh flex-1">
-      <Sidebar entries={entries} active={active} />
+      <Sidebar entries={sideEntries} active={active} monitor={monitor} />
       <main className="flex min-w-0 flex-1 flex-col max-rail:pb-16">{children}</main>
-      <BottomNav entries={entries} active={active} />
+      <BottomNav entries={bottomEntries} active={active} />
     </div>
   )
 }

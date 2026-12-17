@@ -20,7 +20,7 @@ describe("SeasonList", () => {
     state.value = { isPending: false, isError: false, data: [] }
   })
 
-  it("mostra carregamento, erro e vazio", () => {
+  it("mostra carregamento e erro", () => {
     state.value = { isPending: true }
     const { rerender } = render(<SeasonList />)
     expect(screen.getByRole("status").textContent).toContain("Carregando temporadas")
@@ -28,20 +28,26 @@ describe("SeasonList", () => {
     state.value = { isPending: false, isError: true, refetch: vi.fn() }
     rerender(<SeasonList />)
     expect(screen.getByRole("button", { name: "Tentar de novo" })).toBeTruthy()
-
-    state.value = { isPending: false, isError: false, data: [] }
-    rerender(<SeasonList />)
-    expect(screen.getByText("Nenhuma temporada cadastrada.")).toBeTruthy()
   })
 
-  it("lista nome, ano, status e período com link para o detalhe", () => {
+  it("sem temporada em curso, convida a começar a próxima", () => {
+    state.value = { isPending: false, isError: false, data: [{ ...season, status: "FINISHED" }] }
+    render(<SeasonList />)
+    expect(screen.getByText("Nenhum Intercurso rolando agora.")).toBeTruthy()
+    expect(screen.getByRole("heading", { name: "Comece o Intercurso 2027" })).toBeTruthy()
+    expect(screen.getByRole("link", { name: /Nova temporada/ }).getAttribute("href")).toBe("/temporadas/nova")
+    expect(screen.getByText("Temporadas anteriores")).toBeTruthy()
+    expect(screen.getByRole("link", { name: "Ver Intercurso 2026" }).getAttribute("href")).toBe("/temporadas/s1")
+    expect(screen.getByText("Encerrada")).toBeTruthy()
+  })
+
+  it("destaca a temporada em curso com link para o detalhe", () => {
     state.value = { isPending: false, isError: false, data: [season] }
     render(<SeasonList />)
-    const link = screen.getByRole("link", { name: /Intercurso 2026/ })
-    expect(link.getAttribute("href")).toBe("/temporadas/s1")
-    expect(link.textContent).toContain("Intercurso 2026")
-    expect(link.textContent).toContain("2026")
-    expect(link.textContent).toContain("Inscrições abertas")
-    expect(link.textContent).toContain("Inscrições: 01/03/2026 a 20/03/2026")
+    expect(screen.getByRole("heading", { level: 2, name: "Intercurso 2026" })).toBeTruthy()
+    expect(screen.getByText("Inscrições abertas")).toBeTruthy()
+    expect(screen.getByText("Inscrições: 01/03/2026 a 20/03/2026")).toBeTruthy()
+    expect(screen.getByRole("link", { name: /Abrir temporada/ }).getAttribute("href")).toBe("/temporadas/s1")
+    expect(screen.getByText("Nenhuma temporada anterior.")).toBeTruthy()
   })
 })

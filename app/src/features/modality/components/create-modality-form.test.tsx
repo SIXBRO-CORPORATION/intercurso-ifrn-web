@@ -18,10 +18,10 @@ const renderForm = () =>
   )
 
 async function fillBasics(name = "Futsal") {
-  await userEvent.type(screen.getByLabelText("Nome"), name)
-  await userEvent.type(screen.getByLabelText("Mínimo de jogadores"), "5")
-  await userEvent.type(screen.getByLabelText("Máximo de jogadores"), "10")
-  await userEvent.type(screen.getByLabelText("Duração do período (min)"), "20")
+  await userEvent.type(screen.getByLabelText(/^Nome/), name)
+  await userEvent.type(screen.getByLabelText("Mínimo de integrantes"), "5")
+  await userEvent.type(screen.getByLabelText("Máximo de integrantes"), "10")
+  await userEvent.type(screen.getByLabelText("Minutos de cada tempo"), "20")
 }
 
 beforeEach(() => {
@@ -32,7 +32,7 @@ beforeEach(() => {
 describe("CreateModalityForm", () => {
   it("valida antes de enviar e não chama o backend", async () => {
     renderForm()
-    await userEvent.click(screen.getByRole("button", { name: "Cadastrar modalidade" }))
+    await userEvent.click(screen.getByRole("button", { name: "Criar modalidade" }))
     expect(await screen.findByText("Informe o nome da modalidade.")).toBeTruthy()
     expect(createModality).not.toHaveBeenCalled()
   })
@@ -41,10 +41,19 @@ describe("CreateModalityForm", () => {
     createModality.mockResolvedValue({})
     renderForm()
     await fillBasics()
-    await userEvent.click(screen.getByRole("button", { name: "Cadastrar modalidade" }))
+    await userEvent.click(screen.getByRole("button", { name: "Criar modalidade" }))
     await waitFor(() => expect(createModality.mock.calls[0]?.[0]).toMatchObject({ name: "Futsal", min_members: 5, max_members: 10, gender_mode: "MALE", num_periods: 2, period_durations_minutes: 20, score_type: "GOALS" }))
     expect(createModality.mock.calls[0][0]).not.toHaveProperty("sets_to_win")
     await waitFor(() => expect(push).toHaveBeenCalledWith("/modalidades/gerenciar"))
+  })
+
+  it("mostra a regra como o aluno vai ler e ajusta os tempos", async () => {
+    renderForm()
+    await fillBasics("Futsal feminino")
+    await userEvent.click(screen.getByLabelText("Feminino"))
+    expect(screen.getByText('"Futsal feminino: 5 a 10 atletas, só mulheres, 2 tempos de 20 minutos."')).toBeTruthy()
+    await userEvent.click(screen.getByRole("button", { name: "Aumentar tempos" }))
+    expect(screen.getByText(/3 tempos de 20 minutos/)).toBeTruthy()
   })
 
   it("mostra as cotas só no misto e a configuração de vôlei só em sets", async () => {
@@ -53,7 +62,7 @@ describe("CreateModalityForm", () => {
     expect(screen.queryByLabelText("Sets para vencer")).toBeNull()
     await userEvent.click(screen.getByLabelText("Misto"))
     expect(screen.getByLabelText("Mínimo de homens")).toBeTruthy()
-    await userEvent.selectOptions(screen.getByLabelText("Pontuação"), "SETS")
+    await userEvent.click(screen.getByLabelText("Sets"))
     expect(screen.getByLabelText("Sets para vencer")).toBeTruthy()
     expect(screen.getByLabelText("Pontos por set")).toBeTruthy()
   })
@@ -62,13 +71,13 @@ describe("CreateModalityForm", () => {
     createModality.mockResolvedValue({})
     renderForm()
     await fillBasics("Vôlei")
-    await userEvent.selectOptions(screen.getByLabelText("Pontuação"), "SETS")
-    await userEvent.click(screen.getByRole("button", { name: "Cadastrar modalidade" }))
+    await userEvent.click(screen.getByLabelText("Sets"))
+    await userEvent.click(screen.getByRole("button", { name: "Criar modalidade" }))
     expect(await screen.findByText("Informe os sets para vencer.")).toBeTruthy()
     await userEvent.type(screen.getByLabelText("Pontos por set"), "25")
     await userEvent.type(screen.getByLabelText("Pontos do set final"), "15")
     await userEvent.type(screen.getByLabelText("Sets para vencer"), "3")
-    await userEvent.click(screen.getByRole("button", { name: "Cadastrar modalidade" }))
+    await userEvent.click(screen.getByRole("button", { name: "Criar modalidade" }))
     await waitFor(() => expect(createModality.mock.calls[0]?.[0]).toMatchObject({ score_type: "SETS", points_per_set: 25, final_set_points: 15, sets_to_win: 3 }))
   })
 
@@ -77,7 +86,7 @@ describe("CreateModalityForm", () => {
     createModality.mockRejectedValue(new AxiosError("x", "E", undefined, undefined, { status: 400, data: { error: duplicated, data: { name: duplicated } } } as AxiosResponse))
     renderForm()
     await fillBasics()
-    await userEvent.click(screen.getByRole("button", { name: "Cadastrar modalidade" }))
+    await userEvent.click(screen.getByRole("button", { name: "Criar modalidade" }))
     expect((await screen.findAllByText(duplicated)).length).toBeGreaterThan(0)
     expect(push).not.toHaveBeenCalled()
   })

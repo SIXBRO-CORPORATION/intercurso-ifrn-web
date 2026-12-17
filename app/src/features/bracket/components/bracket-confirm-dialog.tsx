@@ -1,6 +1,7 @@
 "use client"
 
 import type { ReactNode } from "react"
+import { InlineError } from "@/shared/components/request-states"
 import { Button } from "@/shared/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogTitle } from "@/shared/components/ui/dialog"
 
@@ -19,14 +20,10 @@ type Props = {
 export function BracketConfirmDialog({ title, description, confirmLabel, pendingLabel, pending, error, danger, onConfirm, onClose }: Props) {
   return (
     <Dialog open onOpenChange={(open) => !open && !pending && onClose()}>
-      <DialogContent>
+      <DialogContent layout="form">
         <DialogTitle>{title}</DialogTitle>
         <DialogDescription>{description}</DialogDescription>
-        {error && (
-          <p role="alert" className="rounded-md bg-danger-soft px-4 py-3 text-danger-text">
-            {error}
-          </p>
-        )}
+        {error && <InlineError>{error}</InlineError>}
         <DialogFooter>
           <Button variant="secondary" disabled={pending} onClick={onClose}>
             Cancelar

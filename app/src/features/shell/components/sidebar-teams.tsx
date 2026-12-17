@@ -15,13 +15,13 @@ export function SidebarTeams() {
 
   return (
     <div className="hidden flex-col gap-1 side:flex">
-      <p className="type-overline px-3.5 pb-1 text-faint">Minhas equipes</p>
+      <p className="px-2.5 pb-1.5 text-[0.6875rem] leading-3.5 font-extrabold tracking-[0.1em] text-faint uppercase">Minhas equipes</p>
       <ul>
         {teams.data.map((team) => (
           <li key={team.team_id}>
             <Link
               href={href("myTeams")}
-              className="flex items-center gap-3 rounded-md px-3.5 py-2 outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-inset"
+              className="flex items-center gap-3 rounded-md px-2.5 py-2 outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-inset"
             >
               <Avatar size="sm" name={team.name} src={resolvePhotoSrc(team.photo)} />
               <span className="flex min-w-0 flex-col">

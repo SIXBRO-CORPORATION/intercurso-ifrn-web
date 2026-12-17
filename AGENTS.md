@@ -101,12 +101,12 @@ Padrões de nome (dentro de `app/src/features/<f>/`):
 | `matches` | `/partidas` | público | `(public)/partidas` | `match/components/match-list-view.tsx` |
 | `match` | `/partidas/:id` | público | `(public)/partidas/[id]` | `match/components/match-detail-view.tsx` |
 | `bracket` | `/chaveamento` | público | `(public)/chaveamento` | `bracket/components/bracket-view.tsx` |
-| `createBracket` | `/chaveamento/novo` | MONITOR | `(dashboard)/chaveamento/novo` | `bracket/components/create-bracket-view.tsx` |
+| `createBracket` | `/chaveamento/novo` | MONITOR | `(dashboard)/chaveamento/novo` | `bracket/components/create-bracket-view.tsx` ("Chaves": modalidades e, depois, o formato) |
 | `manageModalities` | `/modalidades/gerenciar` | MONITOR | `(dashboard)/modalidades/gerenciar` | `modality/components/modality-admin-view.tsx` |
 | `createModality` | `/modalidades/nova` | MONITOR | `(dashboard)/modalidades/nova` | `modality/components/create-modality-form.tsx` |
 | `seasons` | `/temporadas` | MONITOR | `(dashboard)/temporadas` | `season/components/season-list.tsx` |
 | `seasonCreate` | `/temporadas/nova` | MONITOR | `(dashboard)/temporadas/nova` | `season/components/create-season-form.tsx` |
-| `season` | `/temporadas/:id` | MONITOR | `(dashboard)/temporadas/[id]` | `season/components/season-detail-view.tsx` |
+| `season` | `/temporadas/:id` | MONITOR | `(dashboard)/temporadas/[id]` | `season/components/season-detail-view.tsx` (encerrar é um modo dela: `finish-season-view.tsx`) |
 | `myTeams` | `/equipes` | USER | `(dashboard)/equipes` | `team/components/my-teams-view.tsx` |
 | `profile` | `/perfil` | USER | `(dashboard)/perfil` | `shell/components/profile-view.tsx` |
 
@@ -121,8 +121,8 @@ Fonte da verdade é `route-registry.ts`; esta tabela é só atalho. Ao mexer em 
 | `bracket` | chaveamento da temporada (grupos e mata-mata) | `index.ts` | `repositories/bracket-repository.ts`, `hooks/use-brackets.ts`, `utils/bracket-rounds.ts` |
 | `modality` | modalidades e regras de gênero/tamanho | `index.ts` | `hooks/use-modalities.ts`, `utils/modality-rules.ts` |
 | `season` | temporadas, período de inscrição | `index.ts` | `hooks/use-active-season.ts`, `utils/registration-state.ts`, `utils/create-season.ts` |
-| `shell` | layout autenticado, navegação, perfil | — | `components/app-shell.tsx`, `constants/nav.ts` |
-| `team` | equipes, criação em 3 passos, convite | `index.ts` | `components/create-team-dialog.tsx`, `hooks/use-create-team.ts`, `repositories/team-repository.ts` |
+| `shell` | layout autenticado, navegação (menu do aluno e, nas rotas MONITOR, o do monitor), perfil | — | `components/app-shell.tsx`, `constants/nav.ts` |
+| `team` | equipes, criação (nova equipe e convite), convite | `index.ts` | `components/create-team-view.tsx`, `hooks/use-create-team.ts`, `repositories/team-repository.ts` |
 | `users` | dados do próprio usuário, lidos da sessão | `index.ts` | `hooks/use-my-profile.ts`, `utils/profile-fields.ts` |
 
 Infra e utilidades transversais:
@@ -199,9 +199,11 @@ app/
 - O domínio `users` só lê a sessão (sem requisição própria). Do protótipo, ainda não há telas de
   cadastro de modalidade, edição de chaveamento, detalhe/análise de equipe e convite; os itens de menu
   correspondentes entram em `features/shell/constants/nav.ts` junto com as rotas.
-- A criação de equipe é um diálogo em `/equipes` (`create-team-dialog.tsx`), sem rota própria. O link
+- A criação de equipe é um modo da própria `/equipes` (`create-team-view.tsx`: "Nova equipe" e, depois, "Chamar o time"), sem rota própria. O link
   de convite gerado (`TEAM_INVITE_PATH`, `/convite/:token`) aponta para uma tela ainda não registrada e
   resulta em 404 até a rota existir.
+- Nas rotas de acesso MONITOR, o `AppShell` troca para o menu do monitor (`MONITOR_NAV`: Chaves, Temporada,
+  Modalidades, selo MONITOR e "Ver como aluno"). Hoje e Inscrições, do design, ainda não têm tela nem item.
 - Primitivos de `shared/components/ui` importam `cn` do pacote `cn`; `aliases.utils` do
   `components.json` aponta para um caminho inexistente (detalhes em `docs/SHADCN_UI.md`).
 - Não há MSW nem Playwright instalados.
