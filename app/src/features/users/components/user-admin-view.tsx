@@ -82,21 +82,32 @@ function CreateUserForm() {
 
   return (
     <Card className="p-4">
-      <form noValidate aria-labelledby="create-user-title" className="space-y-4" onSubmit={form.handleSubmit((values) => create.mutate(values, { onSuccess: () => form.reset() }))}>
+      <form
+        noValidate
+        aria-labelledby="create-user-title"
+        className="space-y-4"
+        onSubmit={form.handleSubmit(
+          (values) => create.mutate(values, { onSuccess: () => form.reset() }),
+          // Só o erro: o sucesso guarda o id do último criado.
+          () => create.isError && create.reset(),
+        )}
+      >
         <h2 id="create-user-title" className="type-h3">
           Criar usuário
         </h2>
-        <TextField id="new-name" label="Nome" error={err("name")} {...form.register("name")} />
-        <TextField id="new-email" label="E-mail (opcional)" type="email" error={err("email")} {...form.register("email")} />
-        <TextField id="new-cpf" label="CPF" inputMode="numeric" error={err("cpf")} {...form.register("cpf")} />
-        <TextField id="new-matricula" label="Matrícula" inputMode="numeric" error={err("matricula")} {...form.register("matricula")} />
-        <SelectField id="new-role" label="Papel" error={err("role")} {...form.register("role")}>
-          {STAFF_ROLES.map((role) => (
-            <option key={role} value={role}>
-              {ROLE_LABELS[role]}
-            </option>
-          ))}
-        </SelectField>
+        <fieldset disabled={create.isPending} className="space-y-4">
+          <TextField id="new-name" label="Nome" error={err("name")} {...form.register("name")} />
+          <TextField id="new-email" label="E-mail (opcional)" type="email" error={err("email")} {...form.register("email")} />
+          <TextField id="new-cpf" label="CPF" inputMode="numeric" error={err("cpf")} {...form.register("cpf")} />
+          <TextField id="new-matricula" label="Matrícula" inputMode="numeric" error={err("matricula")} {...form.register("matricula")} />
+          <SelectField id="new-role" label="Papel" error={err("role")} {...form.register("role")}>
+            {STAFF_ROLES.map((role) => (
+              <option key={role} value={role}>
+                {ROLE_LABELS[role]}
+              </option>
+            ))}
+          </SelectField>
+        </fieldset>
         <Result error={create.error} user={create.data} verb="criado" />
         <div className="flex justify-end">
           <Button type="submit" disabled={create.isPending}>
@@ -143,21 +154,23 @@ function EditUserForm() {
           Editar usuário
         </h2>
         <p className="type-small text-muted-foreground">Preencha só o que for mudar.</p>
-        <TextField id="edit-id" label="Id do usuário" error={err("user_id")} {...form.register("user_id")} />
-        <TextField id="edit-name" label="Nome" error={err("name")} {...form.register("name")} />
-        <TextField id="edit-email" label="E-mail" type="email" error={err("email")} {...form.register("email")} />
-        <SelectField id="edit-role" label="Papel" error={err("role")} {...form.register("role")}>
-          <option value="">Não alterar</option>
-          {USER_ROLES.map((role) => (
-            <option key={role} value={role}>
-              {ROLE_LABELS[role]}
-            </option>
-          ))}
-        </SelectField>
-        <div className="grid gap-4 sm:grid-cols-2">
-          {flagSelect("atleta", "Atleta")}
-          {flagSelect("active", "Ativo")}
-        </div>
+        <fieldset disabled={update.isPending} className="space-y-4">
+          <TextField id="edit-id" label="Id do usuário" error={err("user_id")} {...form.register("user_id")} />
+          <TextField id="edit-name" label="Nome" error={err("name")} {...form.register("name")} />
+          <TextField id="edit-email" label="E-mail" type="email" error={err("email")} {...form.register("email")} />
+          <SelectField id="edit-role" label="Papel" error={err("role")} {...form.register("role")}>
+            <option value="">Não alterar</option>
+            {USER_ROLES.map((role) => (
+              <option key={role} value={role}>
+                {ROLE_LABELS[role]}
+              </option>
+            ))}
+          </SelectField>
+          <div className="grid gap-4 sm:grid-cols-2">
+            {flagSelect("atleta", "Atleta")}
+            {flagSelect("active", "Ativo")}
+          </div>
+        </fieldset>
         <Result error={update.error} user={update.data} verb="atualizado" />
         <div className="flex justify-end">
           <Button type="submit" disabled={update.isPending}>

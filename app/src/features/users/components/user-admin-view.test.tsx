@@ -85,4 +85,23 @@ describe("UserAdminView", () => {
     await screen.findByText("Preencha ao menos um campo para alterar.")
     expect(screen.queryByRole("status")).toBeNull()
   })
+
+  it("trava os campos enquanto grava, para o reset não apagar digitação", async () => {
+    updateUser.mockReturnValue(new Promise(() => {}))
+    renderView()
+    await userEvent.type(editForm().getByLabelText("Id do usuário"), id)
+    await userEvent.selectOptions(editForm().getByLabelText("Atleta"), "true")
+    await userEvent.click(editForm().getByRole("button", { name: "Salvar alterações" }))
+    await waitFor(() => expect(editForm().getByLabelText("Id do usuário").matches(":disabled")).toBe(true))
+  })
+
+  it("some com o erro antigo da criação numa tentativa inválida", async () => {
+    createUser.mockRejectedValue(new AxiosError("x", "E", undefined, undefined, { status: 400, data: { error: "Já existe um usuário com esse CPF" } } as AxiosResponse))
+    renderView()
+    await fillCreate()
+    await screen.findByText("Já existe um usuário com esse CPF")
+    await userEvent.clear(createForm().getByLabelText("Nome"))
+    await userEvent.click(createForm().getByRole("button", { name: "Criar usuário" }))
+    await waitFor(() => expect(screen.queryByText("Já existe um usuário com esse CPF")).toBeNull())
+  })
 })
