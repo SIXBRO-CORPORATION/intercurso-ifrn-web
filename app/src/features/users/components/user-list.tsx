@@ -44,6 +44,9 @@ export function UserList({ onEdit }: { onEdit: (user: User) => void }) {
   const goTo = (page: number) => setFilters((current) => ({ ...current, page }))
   const pages = Math.max(1, Math.ceil((users.data?.total ?? 0) / USERS_PAGE_SIZE))
 
+  // Uma edição pode tirar do filtro o único item da última página.
+  if (users.data && !users.isPlaceholderData && filters.page > pages) goTo(pages)
+
   return (
     <section aria-label="Usuários cadastrados" className="flex flex-col gap-4">
       <form role="search" onSubmit={search} className="flex flex-wrap items-end gap-3">

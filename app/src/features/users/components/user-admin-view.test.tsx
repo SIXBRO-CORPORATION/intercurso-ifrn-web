@@ -218,3 +218,32 @@ describe("UserAdminView: da lista para o formulário", () => {
     await waitFor(async () => expect((await editButton()).matches(":disabled")).toBe(true))
   })
 })
+
+describe("UserAdminView: ajustes da revisão", () => {
+  it("volta à última página quando a atual deixa de existir", async () => {
+    let total = 21
+    listUsers.mockImplementation(({ page }) => Promise.resolve({ items: page === 1 || total > 20 ? [listed] : [], total, page, size: 20 }))
+    updateUser.mockImplementation(() => {
+      total = 20
+      return Promise.resolve(listed)
+    })
+    renderView()
+    await userEvent.click(await screen.findByRole("button", { name: "Próxima" }))
+    await screen.findByText("Página 2 de 2")
+    await userEvent.click(await screen.findByRole("button", { name: "Editar Maria Souza" }))
+    await userEvent.selectOptions(editForm().getByLabelText("Ativo"), "false")
+    await userEvent.click(editForm().getByRole("button", { name: "Salvar alterações" }))
+    expect(await screen.findByRole("row", { name: /Maria Souza/ })).toBeTruthy()
+    await waitFor(() => expect(lastFilters().page).toBe(1))
+    expect(screen.queryByText("Nenhum usuário encontrado.")).toBeNull()
+  })
+
+  it("a confirmação de papel mostra a matrícula, para separar homônimos", async () => {
+    listUsers.mockResolvedValue(pageOf(1))
+    renderView()
+    await userEvent.click(await screen.findByRole("button", { name: "Editar Maria Souza" }))
+    await userEvent.selectOptions(editForm().getByLabelText("Papel"), "ADMIN")
+    await userEvent.click(editForm().getByRole("button", { name: "Salvar alterações" }))
+    expect(within(await screen.findByRole("dialog")).getByText(/Maria Souza \(matrícula 20231011\)/)).toBeTruthy()
+  })
+})

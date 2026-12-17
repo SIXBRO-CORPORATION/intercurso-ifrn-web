@@ -173,7 +173,7 @@ function EditUserForm({ editing }: { editing: User | null }) {
         <Dialog open onOpenChange={(open) => !open && setConfirming(null)}>
           <DialogContent>
             <DialogTitle>Mudar o papel para {ROLE_LABELS[confirming.role]}?</DialogTitle>
-            <DialogDescription>O papel define o que a pessoa pode fazer no sistema. Usuário: {target?.name ?? confirming.user_id}</DialogDescription>
+            <DialogDescription>O papel define o que a pessoa pode fazer no sistema. Usuário: {target ? `${target.name} (matrícula ${target.matricula})` : confirming.user_id}</DialogDescription>
             <DialogFooter>
               <Button variant="secondary" onClick={() => setConfirming(null)}>
                 Cancelar
