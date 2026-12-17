@@ -3,6 +3,7 @@
 import { useState, type ComponentProps } from "react"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm } from "react-hook-form"
+import { InlineError } from "@/shared/components/request-states"
 import { Alert, AlertTitle } from "@/shared/components/ui/alert"
 import { Button } from "@/shared/components/ui/button"
 import { Card } from "@/shared/components/ui/card"
@@ -22,7 +23,7 @@ import {
 } from "../schemas/user-schema"
 import { parseUserError } from "../utils/user-error"
 
-const ROLE_LABELS: Record<UserRole, string> = { USER: "Aluno", MONITOR: "Monitor", ADMIN: "Administrador" }
+const ROLE_LABELS: Record<UserRole, string> = { USER: "Aluno", MONITOR: "Monitor", ADMIN: "Admin" }
 const labelClass = "type-small font-semibold text-text-secondary"
 
 function Field({ id, label, error, children }: { id: string; label: string; error?: string; children: React.ReactNode }) {
@@ -58,13 +59,7 @@ function SelectField({ id, label, error, ...props }: ComponentProps<"select"> & 
 }
 
 function Result({ error, user, verb }: { error: unknown; user?: { user_id: string; name: string }; verb: string }) {
-  if (error) {
-    return (
-      <Alert variant="destructive" role="alert">
-        <AlertTitle>{parseUserError(error).message}</AlertTitle>
-      </Alert>
-    )
-  }
+  if (error) return <InlineError>{parseUserError(error).message}</InlineError>
   if (!user) return null
   // Sem listagem (backend#82), o id mostrado aqui é o que permite editar depois.
   return (
@@ -139,7 +134,10 @@ function EditUserForm() {
         noValidate
         aria-labelledby="edit-user-title"
         className="space-y-4"
-        onSubmit={form.handleSubmit((values) => (values.role ? setConfirming(values) : send(values)))}
+        onSubmit={form.handleSubmit(
+          (values) => (values.role ? setConfirming(values) : send(values)),
+          () => update.reset(),
+        )}
       >
         <h2 id="edit-user-title" className="type-h3">
           Editar usuário

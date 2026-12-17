@@ -73,4 +73,16 @@ describe("UserAdminView", () => {
     await userEvent.click(within(await screen.findByRole("dialog")).getByRole("button", { name: "Mudar papel" }))
     await waitFor(() => expect(updateUser.mock.calls[0]?.[0]).toEqual({ user_id: id, role: "ADMIN" }))
   })
+
+  it("some com o sucesso anterior numa nova tentativa inválida", async () => {
+    updateUser.mockResolvedValue(saved)
+    renderView()
+    await userEvent.type(editForm().getByLabelText("Id do usuário"), id)
+    await userEvent.selectOptions(editForm().getByLabelText("Atleta"), "true")
+    await userEvent.click(editForm().getByRole("button", { name: "Salvar alterações" }))
+    await screen.findByRole("status")
+    await userEvent.click(editForm().getByRole("button", { name: "Salvar alterações" }))
+    await screen.findByText("Preencha ao menos um campo para alterar.")
+    expect(screen.queryByRole("status")).toBeNull()
+  })
 })
