@@ -7,14 +7,15 @@ import { UserAdminView } from "./user-admin-view"
 
 const createUser = vi.hoisted(() => vi.fn())
 const updateUser = vi.hoisted(() => vi.fn())
-vi.mock("../repositories/user-repository", () => ({ createUser, updateUser }))
+const listUsers = vi.hoisted(() => vi.fn())
+vi.mock("../repositories/user-repository", () => ({ createUser, updateUser, listUsers }))
 
 const id = "8f14e45f-ceea-467a-9575-1c7a3f1d2b10"
 const saved = { user_id: id, name: "Maria Souza", role: "MONITOR" }
 
 const renderView = () =>
   render(
-    <QueryClientProvider client={new QueryClient({ defaultOptions: { mutations: { retry: false } } })}>
+    <QueryClientProvider client={new QueryClient({ defaultOptions: { mutations: { retry: false }, queries: { retry: false } } })}>
       <UserAdminView />
     </QueryClientProvider>,
   )
@@ -32,6 +33,8 @@ async function fillCreate() {
 beforeEach(() => {
   createUser.mockReset()
   updateUser.mockReset()
+  listUsers.mockReset()
+  listUsers.mockResolvedValue({ items: [], total: 0, page: 1, size: 20 })
 })
 
 describe("UserAdminView", () => {
@@ -39,7 +42,7 @@ describe("UserAdminView", () => {
     createUser.mockResolvedValue(saved)
     renderView()
     await fillCreate()
-    expect((await screen.findByRole("status")).textContent).toContain(id)
+    expect((await screen.findByText(/criado\. Id:/)).textContent).toContain(id)
     expect(createUser.mock.calls[0][0]).toEqual({ name: "Maria Souza", cpf: "12345678901", matricula: "20231011", role: "MONITOR" })
   })
 
@@ -80,10 +83,10 @@ describe("UserAdminView", () => {
     await userEvent.type(editForm().getByLabelText("Id do usuário"), id)
     await userEvent.selectOptions(editForm().getByLabelText("Atleta"), "true")
     await userEvent.click(editForm().getByRole("button", { name: "Salvar alterações" }))
-    await screen.findByRole("status")
+    await screen.findByText(/atualizado\. Id:/)
     await userEvent.click(editForm().getByRole("button", { name: "Salvar alterações" }))
     await screen.findByText("Preencha ao menos um campo para alterar.")
-    expect(screen.queryByRole("status")).toBeNull()
+    expect(screen.queryByText(/atualizado\. Id:/)).toBeNull()
   })
 
   it("trava os campos enquanto grava, para o reset não apagar digitação", async () => {
@@ -103,5 +106,66 @@ describe("UserAdminView", () => {
     await userEvent.clear(createForm().getByLabelText("Nome"))
     await userEvent.click(createForm().getByRole("button", { name: "Criar usuário" }))
     await waitFor(() => expect(screen.queryByText("Já existe um usuário com esse CPF")).toBeNull())
+  })
+})
+
+const listed = { user_id: id, name: "Maria Souza", email: "maria@ifrn.edu.br", matricula: "20231011", role: "MONITOR", atleta: true, active: false }
+const pageOf = (total: number, page = 1) => ({ items: [listed], total, page, size: 20 })
+const lastFilters = () => listUsers.mock.calls.at(-1)?.[0]
+
+describe("UserAdminView: listagem", () => {
+  it("mostra os usuários com papel e estado", async () => {
+    listUsers.mockResolvedValue(pageOf(1))
+    renderView()
+    const row = within(await screen.findByRole("row", { name: /Maria Souza/ }))
+    for (const text of ["20231011", "maria@ifrn.edu.br", "Monitor", "Inativo", "Atleta"]) expect(row.getByText(text)).toBeTruthy()
+    expect(screen.getByText("1 usuário")).toBeTruthy()
+  })
+
+  it("trata carregando, vazio e erro", async () => {
+    renderView()
+    expect(screen.getByText("Carregando usuários…")).toBeTruthy()
+    expect(await screen.findByText("Nenhum usuário encontrado.")).toBeTruthy()
+  })
+
+  it("mostra o erro e tenta de novo", async () => {
+    listUsers.mockRejectedValueOnce(new AxiosError("x", "E", undefined, undefined, { status: 403, data: {} } as AxiosResponse))
+    renderView()
+    expect(await screen.findByText("Não foi possível carregar os usuários.")).toBeTruthy()
+    await userEvent.click(screen.getByRole("button", { name: "Tentar de novo" }))
+    expect(await screen.findByText("Nenhum usuário encontrado.")).toBeTruthy()
+  })
+
+  it("busca e filtra ao enviar, voltando à primeira página", async () => {
+    listUsers.mockResolvedValue(pageOf(45))
+    renderView()
+    await userEvent.click(await screen.findByRole("button", { name: "Próxima" }))
+    await waitFor(() => expect(lastFilters().page).toBe(2))
+    const search = within(screen.getByRole("search"))
+    await userEvent.type(search.getByLabelText("Buscar"), "maria")
+    await userEvent.selectOptions(search.getByLabelText("Papel"), "MONITOR")
+    await userEvent.selectOptions(search.getByLabelText("Situação"), "false")
+    await userEvent.selectOptions(search.getByLabelText("Atleta"), "true")
+    await userEvent.click(search.getByRole("button", { name: "Buscar" }))
+    await waitFor(() => expect(lastFilters()).toEqual({ q: "maria", role: "MONITOR", active: "false", atleta: "true", page: 1 }))
+  })
+
+  it("pagina e trava os extremos", async () => {
+    listUsers.mockImplementation(({ page }) => Promise.resolve(pageOf(21, page)))
+    renderView()
+    expect(await screen.findByText("Página 1 de 2")).toBeTruthy()
+    expect(screen.getByRole("button", { name: "Anterior" }).matches(":disabled")).toBe(true)
+    await userEvent.click(screen.getByRole("button", { name: "Próxima" }))
+    expect(await screen.findByText("Página 2 de 2")).toBeTruthy()
+    await waitFor(() => expect(screen.getByRole("button", { name: "Próxima" }).matches(":disabled")).toBe(true))
+  })
+
+  it("Editar leva o usuário para o formulário", async () => {
+    listUsers.mockResolvedValue(pageOf(1))
+    renderView()
+    await userEvent.click(await screen.findByRole("button", { name: "Editar Maria Souza" }))
+    expect((editForm().getByLabelText("Id do usuário") as HTMLInputElement).value).toBe(id)
+    expect(editForm().getByText("Editando Maria Souza. Preencha só o que for mudar.")).toBeTruthy()
+    expect(document.activeElement).toBe(editForm().getByLabelText("Nome"))
   })
 })

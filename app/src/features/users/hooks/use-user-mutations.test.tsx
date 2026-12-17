@@ -29,3 +29,17 @@ describe("mutações de usuário", () => {
     await waitFor(() => expect(result.current.error).toBe(error))
   })
 })
+
+describe("lista de usuários", () => {
+  it.each([
+    ["criar", useCreateUser, createUser],
+    ["editar", useUpdateUser, updateUser],
+  ] as const)("%s invalida a lista", async (_, hook, repository) => {
+    repository.mockResolvedValue({ user_id: "u1" })
+    const client = new QueryClient()
+    const invalidate = vi.spyOn(client, "invalidateQueries")
+    const { result } = renderHook(hook as typeof useCreateUser, { wrapper: ({ children }) => <QueryClientProvider client={client}>{children}</QueryClientProvider> })
+    act(() => result.current.mutate({} as never))
+    await waitFor(() => expect(invalidate).toHaveBeenCalledWith({ queryKey: ["users"] }))
+  })
+})
