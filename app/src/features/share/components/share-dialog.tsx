@@ -6,14 +6,8 @@ import { cn } from "@/lib/utils"
 import { InlineError } from "@/shared/components/request-states"
 import { Button } from "@/shared/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/shared/components/ui/dialog"
-import { ART_FORMATS, drawArt, type Art, type ArtColors, type ArtFormat } from "../utils/draw-art"
-
-/** As cores saem dos tokens do tema; o canvas não entende classes. */
-function themeColors(): ArtColors {
-  const style = getComputedStyle(document.documentElement)
-  const token = (name: string) => style.getPropertyValue(name).trim()
-  return { black: token("--background"), green: token("--live"), yellow: token("--warning"), cream: token("--cream"), white: token("--foreground") }
-}
+import { ART_FORMATS, drawArt, type Art, type ArtFormat } from "../utils/draw-art"
+import { themeColors } from "../utils/render-art"
 
 type Props = { art: Art; /** Caminho da página ligada à arte. */ link: string; filename: string; onClose: () => void }
 
