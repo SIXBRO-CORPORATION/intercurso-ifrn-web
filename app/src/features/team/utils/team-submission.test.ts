@@ -82,6 +82,7 @@ describe("getSubmitPermission", () => {
 describe("getReturnToDraftPermission", () => {
     it("libera ao dono com a equipe em análise", () => {
         expect(getReturnToDraftPermission(makeTeam({ status: "SUBMITTED" }), owner).state).toBe("allowed")
+        expect(getReturnToDraftPermission(makeTeam({ status: "REJECTED" }), owner).state).toBe("allowed")
     })
 
     it("esconde para quem não é dono, em outros status ou quando o backend nega", () => {

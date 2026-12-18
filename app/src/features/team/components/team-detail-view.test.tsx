@@ -27,6 +27,7 @@ vi.mock("@/features/season", () => ({
     useActiveSeason: () => ({ data: { season_id: "s1" }, isSuccess: true }),
     useRegistrationOpen: () => rules.registrationOpen,
 }))
+vi.mock("@/features/notifications", () => ({ FollowMatchButton: ({ label }: { label: string }) => <button type="button">{label}</button> }))
 vi.mock("next/navigation", () => ({ useRouter: () => ({ replace }) }))
 vi.mock("@/features/auth/contexts/auth-context", () => ({ useAuth: () => ({ user: auth.user }) }))
 
@@ -148,8 +149,10 @@ describe("TeamDetailView", () => {
     it("depois do envio bloqueia as ações do dono com o motivo", async () => {
         repository.getTeam.mockResolvedValue(makeTeam({ status: "SUBMITTED" }))
         setup(sessionUser("owner"))
-        await openMemberMenu("Ana Souza")
-        expect((screen.getByRole("menuitem", { name: /Remover do time/ }) as HTMLButtonElement).disabled).toBe(true)
+        await screen.findByText("Em análise")
+        expect(screen.queryByRole("button", { name: /Opções de/ })).toBeNull()
+        await openTeamMenu()
+        expect((screen.getByRole("menuitem", { name: /Excluir equipe/ }) as HTMLButtonElement).disabled).toBe(true)
         expect(screen.getAllByText(LOCKED_REASON).length).toBeGreaterThan(0)
     })
 
@@ -286,11 +289,42 @@ describe("TeamDetailView", () => {
         expect((within(dialog).getByRole("button", { name: "Inscrever equipe" }) as HTMLButtonElement).disabled).toBe(true)
     })
 
+    it("em análise mostra as doações do time e a etapa da inscrição", async () => {
+        repository.getTeam.mockResolvedValue(makeTeam({ status: "SUBMITTED", invite_token: null, submitted_at: "2026-12-15T09:40:00" }))
+        setup(sessionUser("ana"))
+        expect(await screen.findByText("1 de 3 doações confirmadas")).toBeTruthy()
+        expect(screen.getByText("Faltam Carla e Bia")).toBeTruthy()
+        expect(screen.getByRole("heading", { name: "Sua doação" })).toBeTruthy()
+        expect(screen.getByText("Inscrita")).toBeTruthy()
+        expect(screen.getAllByText("Confirmada").length).toBeGreaterThan(0)
+    })
+
+    it("com ajuste pedido mostra o motivo e deixa o dono reabrir o time", async () => {
+        repository.getTeam.mockResolvedValue(makeTeam({ status: "REJECTED", invite_token: null, rejection_reason: "Júlia está com frequência abaixo de 75%." }))
+        setup(sessionUser("owner"))
+        expect(await screen.findByText("Precisa de ajuste")).toBeTruthy()
+        expect(screen.getByText("A organização pediu um ajuste")).toBeTruthy()
+        expect(screen.getByText(/Júlia está com frequência abaixo de 75%/)).toBeTruthy()
+        await userEvent.click(screen.getByRole("button", { name: "Reabrir o time" }))
+        await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Reabrir o time" }))
+        await waitFor(() => expect(repository.returnTeamToDraft).toHaveBeenCalledWith("t1"))
+    })
+
+    it("aprovada celebra, mostra a estreia e some o botão de reabrir", async () => {
+        repository.getTeam.mockResolvedValue(makeTeam({ status: "APPROVED", invite_token: null, next_match: { match_id: "m9", opponent_name: "Tigres", scheduled_date: "2026-12-14T09:00:00" } }))
+        setup(sessionUser("ana"))
+        expect(await screen.findByText("A Falcões está no Intercurso.")).toBeTruthy()
+        expect(screen.getByText("vs Tigres")).toBeTruthy()
+        expect(screen.getByRole("link", { name: "Ver partida" }).getAttribute("href")).toBe("/partidas/m9")
+        expect(screen.getByRole("button", { name: "Postar a escalação" })).toBeTruthy()
+        expect(screen.queryByRole("button", { name: "Reabrir o time" })).toBeNull()
+    })
+
     it("devolve a equipe em análise ao rascunho depois de confirmar", async () => {
         repository.getTeam.mockResolvedValue(makeTeam({ status: "SUBMITTED", invite_token: null }))
         setup(sessionUser("owner"))
-        await userEvent.click(await screen.findByRole("button", { name: "Voltar para rascunho" }))
-        await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Voltar para rascunho" }))
+        await userEvent.click(await screen.findByRole("button", { name: "Reabrir o time" }))
+        await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Reabrir o time" }))
         await waitFor(() => expect(repository.returnTeamToDraft).toHaveBeenCalledWith("t1"))
     })
 })

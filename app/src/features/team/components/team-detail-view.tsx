@@ -24,7 +24,7 @@ import { TeamInvitePanel } from "./team-invite-panel"
 import { TeamProgress } from "./team-progress"
 import { TeamRoomHeader } from "./team-room-header"
 import { TeamMembersList } from "./team-members-list"
-import { TeamSubmissionPanel } from "./team-submission-panel"
+import { AdjustPanel, ApprovedPanel, DonationsList, DonationsProgress, SubmissionTimeline, YourDonation } from "./team-review-panels"
 import { TeamSubmitDialog } from "./team-submit-dialog"
 
 const BACK = { label: "Minhas equipes", href: href("myTeams") }
@@ -79,19 +79,21 @@ function TeamDetailContent({ team, viewer }: { team: TeamDetail; viewer: TeamVie
             <div className="flex flex-wrap items-start gap-6">
                 <div className="flex min-w-0 flex-[2_1_32.5rem] flex-col gap-6">
                     {building && rule && <TeamProgress team={team} rule={rule} phase={phase} deadline={registrationEnd} owner={isOwner(team, viewer)} now={now} />}
-                    {!building && (
-                        <TeamSubmissionPanel
-                            team={team}
-                            viewer={viewer}
-                            onReturnToDraft={() => setAction({ kind: "returnToDraft" })}
-                        />
+                    {phase === "submitted" && <DonationsProgress team={team} />}
+                    {phase === "adjust" && <AdjustPanel team={team} viewer={viewer} now={now} registrationEnd={registrationEnd} onReopen={() => setAction({ kind: "returnToDraft" })} />}
+                    {phase === "approved" && <ApprovedPanel team={team} />}
+                    {building || phase === "approved" ? (
+                        <TeamMembersList team={team} viewer={viewer} now={now} onAction={setAction} />
+                    ) : (
+                        <DonationsList team={team} viewer={viewer} now={now} title={phase === "adjust" ? "O time" : "Doações"} />
                     )}
-                    <TeamMembersList team={team} viewer={viewer} now={now} onAction={setAction} />
                 </div>
                 <div className="flex max-w-90 min-w-0 flex-[1_1_18.75rem] flex-col gap-6">
                     {building && invite.state !== "hidden" && team.invite_token && (
                         <TeamInvitePanel key={team.invite_token} team={team} token={team.invite_token} minMembers={rule?.min_members ?? team.members.length} registrationEnd={registrationEnd} />
                     )}
+                    {(phase === "submitted" || phase === "adjust") && <SubmissionTimeline team={team} viewer={viewer} onReopen={() => setAction({ kind: "returnToDraft" })} />}
+                    {(phase === "submitted" || phase === "adjust") && <YourDonation team={team} viewer={viewer} />}
                     <TeamActivity items={buildActivity(team, viewer.userId, now)} />
                 </div>
             </div>
