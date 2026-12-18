@@ -14,6 +14,7 @@ export const ROUTES = {
   seasonCreate: { path: "/temporadas/nova", access: { minRole: "MONITOR" } },
   season: { path: "/temporadas/:id", access: { minRole: "MONITOR" } },
   registrations: { path: "/inscricoes", access: { minRole: "MONITOR" } },
+  donationDesk: { path: "/inscricoes/balcao", access: { minRole: "MONITOR" } },
   registration: { path: "/inscricoes/:id", access: { minRole: "MONITOR" } },
   manageUsers: { path: "/usuarios", access: { minRole: "ADMIN" } },
   retrospective: { path: "/retrospectiva", access: "public" },

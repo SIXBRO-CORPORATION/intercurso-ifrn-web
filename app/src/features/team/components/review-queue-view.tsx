@@ -1,6 +1,8 @@
 "use client"
 
 import { useState } from "react"
+import Link from "next/link"
+import { href } from "@/core/routes/route-registry"
 import { useActiveSeason } from "@/features/season"
 import { formFieldClass, sectionLabelClass } from "@/shared/components/form-field"
 import { Page } from "@/shared/components/page"
@@ -81,6 +83,11 @@ export function ReviewQueueView() {
     return (
         <Page
             title={TITLE}
+            actions={
+                <Button asChild variant="secondary">
+                    <Link href={href("donationDesk")}>Abrir balcão de doações</Link>
+                </Button>
+            }
             subtitle={`${end ? `Fecham ${end}. ` : ""}${sent} ${sent === 1 ? "equipe enviada" : "equipes enviadas"}.`}
         >
             <Tabs value={tab} onValueChange={(value) => setTab(value as Tab)} className="flex flex-col gap-6">
