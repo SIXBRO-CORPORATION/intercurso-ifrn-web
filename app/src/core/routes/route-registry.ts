@@ -7,6 +7,7 @@ export const ROUTES = {
   matches: { path: "/partidas", access: "public" },
   match: { path: "/partidas/:id", access: "public" },
   bracket: { path: "/chaveamento", access: "public" },
+  monitorMatches: { path: "/hoje", access: { minRole: "MONITOR" } },
   createBracket: { path: "/chaveamento/novo", access: { minRole: "MONITOR" } },
   manageModalities: { path: "/modalidades/gerenciar", access: { minRole: "MONITOR" } },
   createModality: { path: "/modalidades/nova", access: { minRole: "MONITOR" } },
