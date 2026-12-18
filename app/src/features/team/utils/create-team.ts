@@ -6,6 +6,13 @@ import { TEAM_PHOTO_MAX_BYTES, TEAM_PHOTO_TYPES } from "../constants"
 
 const GENERIC = "Não foi possível criar a equipe. Tente novamente."
 
+/** O backend recusa nome repetido na modalidade com 400 e esta mensagem. */
+export function isTeamNameTakenError(error: unknown) {
+    if (!isAxiosError(error) || error.response?.status !== 400) return false
+    const message = error.response.data?.error
+    return typeof message === "string" && message.startsWith("Já existe uma equipe com este nome")
+}
+
 export function validateTeamPhoto(file: Pick<File, "type" | "size">) {
     if (!TEAM_PHOTO_TYPES.includes(file.type)) return "Envie uma imagem PNG, JPG ou WEBP."
     if (file.size > TEAM_PHOTO_MAX_BYTES) return "A foto deve ter no máximo 5 MB."
