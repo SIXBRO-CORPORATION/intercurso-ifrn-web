@@ -15,10 +15,18 @@ const repository = vi.hoisted(() => ({
     leaveTeam: vi.fn(),
     deleteTeam: vi.fn(),
     regenerateTeamInvite: vi.fn(),
+    submitTeam: vi.fn(),
+    returnTeamToDraft: vi.fn(),
 }))
+const rules = vi.hoisted(() => ({ modalities: [] as object[], registrationOpen: true }))
 const replace = vi.hoisted(() => vi.fn())
 const auth = vi.hoisted(() => ({ user: null as SessionUser | null }))
 vi.mock("../repositories/team-repository", () => repository)
+vi.mock("@/features/modality", () => ({ useModalities: () => ({ data: rules.modalities }) }))
+vi.mock("@/features/season", () => ({
+    useActiveSeason: () => ({ data: { season_id: "s1" }, isSuccess: true }),
+    useRegistrationOpen: () => rules.registrationOpen,
+}))
 vi.mock("next/navigation", () => ({ useRouter: () => ({ replace }) }))
 vi.mock("@/features/auth/contexts/auth-context", () => ({ useAuth: () => ({ user: auth.user }) }))
 
@@ -53,6 +61,10 @@ function setup(viewer: SessionUser) {
 beforeEach(() => {
     Object.values(repository).forEach((mock) => mock.mockReset())
     replace.mockReset()
+    rules.modalities = []
+    rules.registrationOpen = true
+    repository.submitTeam.mockResolvedValue(undefined)
+    repository.returnTeamToDraft.mockResolvedValue(undefined)
     repository.setTeamCaptain.mockResolvedValue(undefined)
     repository.removeTeamMember.mockResolvedValue(undefined)
     repository.leaveTeam.mockResolvedValue(undefined)
@@ -224,5 +236,40 @@ describe("TeamDetailView", () => {
         expect(await screen.findByText("Não foi possível carregar a equipe.")).toBeTruthy()
         await userEvent.click(screen.getByRole("button", { name: /Tentar de novo/i }))
         expect(await screen.findByRole("heading", { name: "Falcões" })).toBeTruthy()
+    })
+
+    it("confirma com o resumo dos integrantes e envia a equipe para análise", async () => {
+        repository.getTeam.mockResolvedValue(makeTeam({ modality_id: "m1" }))
+        rules.modalities = [{ modality_id: "m1", min_members: 3, gender_mode: "MALE" }]
+        setup(sessionUser("owner"))
+        await userEvent.click(await screen.findByRole("button", { name: /Enviar equipe/ }))
+        const dialog = screen.getByRole("dialog")
+        expect(within(dialog).getByText("Bia Lima")).toBeTruthy()
+        expect(repository.submitTeam).not.toHaveBeenCalled()
+        await userEvent.click(within(dialog).getByRole("button", { name: "Enviar para análise" }))
+        await waitFor(() => expect(repository.submitTeam).toHaveBeenCalledWith("t1"))
+    })
+
+    it("trava o envio no diálogo se as inscrições encerrarem durante a confirmação", async () => {
+        repository.getTeam.mockResolvedValue(makeTeam())
+        const view = setup(sessionUser("owner"))
+        await userEvent.click(await screen.findByRole("button", { name: /Enviar equipe/ }))
+        rules.registrationOpen = false
+        view.rerender(
+            <QueryClientProvider client={new QueryClient()}>
+                <TeamDetailView teamId="t1" />
+            </QueryClientProvider>,
+        )
+        const dialog = await screen.findByRole("dialog")
+        expect(await within(dialog).findByText("Inscrições encerradas")).toBeTruthy()
+        expect((within(dialog).getByRole("button", { name: "Enviar para análise" }) as HTMLButtonElement).disabled).toBe(true)
+    })
+
+    it("devolve a equipe em análise ao rascunho depois de confirmar", async () => {
+        repository.getTeam.mockResolvedValue(makeTeam({ status: "SUBMITTED", invite_token: null }))
+        setup(sessionUser("owner"))
+        await userEvent.click(await screen.findByRole("button", { name: "Voltar para rascunho" }))
+        await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Voltar para rascunho" }))
+        await waitFor(() => expect(repository.returnTeamToDraft).toHaveBeenCalledWith("t1"))
     })
 })
