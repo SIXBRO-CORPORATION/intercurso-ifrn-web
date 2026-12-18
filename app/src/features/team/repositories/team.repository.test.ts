@@ -181,3 +181,19 @@ describe("detalhe da equipe", () => {
         await expect(deleteTeam("t1")).resolves.toBeUndefined()
     })
 })
+
+describe("ações do monitor", () => {
+    it("confirma doação, aprova e rejeita pelos endpoints do backend", async () => {
+        reply = { data: null }
+        const { approveTeam, confirmMemberDonation, rejectTeam } = await import("./team-repository")
+        await confirmMemberDonation("t1", "u1")
+        await approveTeam("t1")
+        await rejectTeam("t1", "Doação não entregue")
+        expect(calls.map((call) => [call.method, call.url])).toEqual([
+            ["patch", "/api/team/t1/members/u1/confirm-donation"],
+            ["patch", "/api/team/t1/approve"],
+            ["patch", "/api/team/t1/reject"],
+        ])
+        expect(JSON.parse(calls[2].data)).toEqual({ reason: "Doação não entregue" })
+    })
+})

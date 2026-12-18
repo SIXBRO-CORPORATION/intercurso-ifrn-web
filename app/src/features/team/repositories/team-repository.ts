@@ -84,3 +84,19 @@ export async function returnTeamToDraft(teamId: string) {
     const { data } = await api.patch(`${TEAM_API}${encodeURIComponent(teamId)}/return-to-draft`)
     teamActionResponseSchema.parse(data)
 }
+
+export async function confirmMemberDonation(teamId: string, userId: string) {
+    const { data } = await api.patch(`${memberUrl(teamId, userId)}/confirm-donation`)
+    teamActionResponseSchema.parse(data)
+}
+
+export async function approveTeam(teamId: string) {
+    const { data } = await api.patch(`${TEAM_API}${encodeURIComponent(teamId)}/approve`)
+    teamActionResponseSchema.parse(data)
+}
+
+/** O backend exige o motivo, de 1 a 500 caracteres (nome do campo a confirmar com o backend). */
+export async function rejectTeam(teamId: string, reason: string) {
+    const { data } = await api.patch(`${TEAM_API}${encodeURIComponent(teamId)}/reject`, { reason })
+    teamActionResponseSchema.parse(data)
+}

@@ -1,7 +1,7 @@
 "use client"
 
 import { useMutation, useQueryClient } from "@tanstack/react-query"
-import { deleteTeam, leaveTeam, regenerateTeamInvite, removeTeamMember, returnTeamToDraft, setTeamCaptain, submitTeam } from "../repositories/team-repository"
+import { approveTeam, confirmMemberDonation, deleteTeam, leaveTeam, rejectTeam, regenerateTeamInvite, removeTeamMember, returnTeamToDraft, setTeamCaptain, submitTeam } from "../repositories/team-repository"
 
 /** Qualquer ação muda a equipe, a lista e a escalação: renova tudo que começa em `["teams"]`. */
 function useRefreshTeams() {
@@ -32,6 +32,21 @@ export function useSubmitTeam(teamId: string) {
 export function useReturnToDraft(teamId: string) {
     const refresh = useRefreshTeams()
     return useMutation({ mutationFn: () => returnTeamToDraft(teamId), onSuccess: refresh })
+}
+
+export function useConfirmDonation(teamId: string) {
+    const refresh = useRefreshTeams()
+    return useMutation({ mutationFn: (userId: string) => confirmMemberDonation(teamId, userId), onSuccess: refresh })
+}
+
+export function useApproveTeam(teamId: string) {
+    const refresh = useRefreshTeams()
+    return useMutation({ mutationFn: () => approveTeam(teamId), onSuccess: refresh })
+}
+
+export function useRejectTeam(teamId: string) {
+    const refresh = useRefreshTeams()
+    return useMutation({ mutationFn: (reason: string) => rejectTeam(teamId, reason), onSuccess: refresh })
 }
 
 /** Quem sai ou exclui deixa de ver a equipe: o detalhe é descartado e a tela navega para a lista. */
