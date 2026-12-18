@@ -1,4 +1,4 @@
-import { Bell, CalendarDays, ClipboardCheck, CalendarRange, Flag, Network, Settings2, Trophy, Users, type LucideIcon } from "lucide-react"
+import { Bell, CalendarDays, ListOrdered, ClipboardCheck, CalendarRange, Flag, Network, Settings2, Trophy, Users, type LucideIcon } from "lucide-react"
 import type { RouteKey } from "@/core/routes/route-registry"
 
 type NavKey = Extract<RouteKey, "matches" | "bracket" | "activity" | "manageModalities" | "seasons" | "monitorMatches" | "createBracket" | "manageUsers" | "registrations">
@@ -19,6 +19,7 @@ export const NAV: NavItem[] = [
 /** Menu do painel do monitor, mostrado nas rotas de MONITOR. */
 export const MONITOR_NAV: NavItem[] = [
   { key: "monitorMatches", label: "Hoje", icon: Flag, mobile: true },
+  { key: "matches", label: "Partidas", icon: ListOrdered },
   { key: "registrations", label: "Inscrições", icon: ClipboardCheck, mobile: true },
   { key: "createBracket", label: "Chaves", icon: Network, mobile: true },
   { key: "seasons", label: "Temporada", icon: CalendarRange, mobile: true },

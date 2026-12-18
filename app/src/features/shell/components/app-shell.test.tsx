@@ -58,12 +58,21 @@ describe("AppShell", () => {
     renderShell()
 
     const monitorNav = within(screen.getByRole("navigation", { name: "Navegação do monitor" }))
-    expect(monitorNav.getAllByRole("link").map((link) => link.textContent)).toEqual(["Hoje", "Inscrições", "Chaves", "Temporada", "Modalidades"])
+    expect(monitorNav.getAllByRole("link").map((link) => link.textContent)).toEqual(["Hoje", "Partidas", "Inscrições", "Chaves", "Temporada", "Modalidades"])
     expect(monitorNav.getByRole("link", { name: "Temporada" }).getAttribute("aria-current")).toBe("page")
     expect(screen.getByText("MONITOR")).toBeTruthy()
     expect(screen.getAllByRole("link", { name: /Ver como aluno/ })[0].getAttribute("href")).toBe("/partidas")
     expect(screen.getByText("Monitor, Pau dos Ferros")).toBeTruthy()
     expect(screen.queryByText("Info A")).toBeNull()
+  })
+
+  it.each(["/partidas/abc/mesa", "/partidas/abc/corrigir"])("em %s o item Hoje fica marcado", (pathname) => {
+    state.pathname = pathname
+    state.auth = { status: "authenticated", user: { name: "Maria", role: "MONITOR" } }
+    renderShell()
+
+    const monitorNav = within(screen.getByRole("navigation", { name: "Navegação do monitor" }))
+    expect(monitorNav.getByRole("link", { name: "Hoje" }).getAttribute("aria-current")).toBe("page")
   })
 
   it("monitor vê também modalidades e temporadas", () => {

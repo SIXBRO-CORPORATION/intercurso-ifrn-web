@@ -1,8 +1,11 @@
 "use client"
 
-import { RotateCw, WifiOff } from "lucide-react"
+import Link from "next/link"
+import { ListChecks, MonitorPlay, RotateCw, WifiOff } from "lucide-react"
 import type { RealtimeStatus } from "@/core/realtime/types"
+import { hasRole } from "@/core/routes/match-route"
 import { href } from "@/core/routes/route-registry"
+import { useAuth } from "@/features/auth/contexts/auth-context"
 import { FollowMatchButton } from "@/features/notifications"
 import { useRecordMatchView } from "@/features/retrospective"
 import { ShareArtButton } from "@/features/share"
@@ -140,6 +143,8 @@ function MatchSkeleton() {
 export function MatchDetailView({ id }: { id: string }) {
   const result = useMatch(id)
   const online = useOnline()
+  const { user } = useAuth()
+  const manage = hasRole(user?.role, "MONITOR")
   const match = result.data
   const live = match?.status === "IN_PROGRESS"
   const connection = useMatchLive(id, live)
@@ -173,6 +178,14 @@ export function MatchDetailView({ id }: { id: string }) {
           </h1>
         </div>
         <div className="flex flex-wrap items-center gap-2">
+          {manage && (
+            <Button asChild size="sm">
+              <Link href={href(match.status === "FINISHED" ? "matchCorrections" : "matchConsole", { id })}>
+                {match.status === "FINISHED" ? <ListChecks aria-hidden /> : <MonitorPlay aria-hidden />}
+                {match.status === "FINISHED" ? "Corrigir lances" : "Abrir a mesa"}
+              </Link>
+            </Button>
+          )}
           {match.status !== "FINISHED" && (
             <FollowMatchButton
               matchId={id}

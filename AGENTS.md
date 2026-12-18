@@ -231,8 +231,9 @@ app/
   `intercurso.app/c/…` do design ainda não têm dado ou endpoint. O `invite_token` só chega ao dono e ao monitor, então o convite não aparece para integrantes.
 - A barra lateral do aluno tem Jogos, Tabela, Atividade e Você, mais a seção "Minhas equipes" (cada equipe abre a sala). Início e Modalidades (catálogo do
   aluno), do design, não têm rota nem tela.
-- Nas rotas de acesso MONITOR, o `AppShell` troca para o menu do monitor (`MONITOR_NAV`: Hoje, Inscrições, Chaves, Temporada,
-  Modalidades, selo MONITOR e "Ver como aluno").
+- Nas rotas de acesso MONITOR, o `AppShell` troca para o menu do monitor (`MONITOR_NAV`: Hoje, Partidas (lista pública `/partidas`), Inscrições, Chaves, Temporada,
+  Modalidades, selo MONITOR e "Ver como aluno"). Na mesa e em Corrigir lances o item Hoje fica marcado. A tela pública da partida mostra "Abrir a mesa"
+  (ou "Corrigir lances", se encerrada) só para MONITOR e ADMIN; o design não prevê esse atalho.
 - Hoje (`/hoje`, fluxo M1 do design, `monitor-match-list-view.tsx`): ao vivo, "A seguir" (card da próxima), "Depois" e "Encerradas", com o painel "Seu dia". Os filtros
   de dia, modalidade e situação (na URL) não existem no design e seguem o padrão da lista pública. Cada linha e o botão "Abrir a mesa" levam à mesa (`/partidas/:id/mesa`); partidas encerradas levam a "Corrigir lances" (`/partidas/:id/corrigir`). Lacunas com o backend: local ("Ginásio"), times aprovados e nº de atletas,
   mesa/monitor atribuído a cada partida ("na sua mesa") e o aviso "Antes das 14:00" (atleta suspensa, partidas sem horário) não vêm na partida e ficaram de fora.

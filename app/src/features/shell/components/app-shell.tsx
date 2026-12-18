@@ -21,7 +21,12 @@ const FOCUS = "outline-none focus-visible:ring-3 focus-visible:ring-ring"
 
 type Entry = { path: string; label: string; icon: LucideIcon; mobile?: boolean }
 
+/** Mesa e Corrigir lances fazem parte do Hoje: o item dele fica marcado nessas rotas. */
+const TODAY_PATHS: string[] = [ROUTES.matchConsole.path, ROUTES.matchCorrections.path]
+
 function activePath(pathname: string, entries: Entry[]) {
+  const route = findRoute(pathname)
+  if (route && TODAY_PATHS.includes(route.path)) return ROUTES.monitorMatches.path
   return entries.find(({ path }) => pathname === path || pathname.startsWith(`${path}/`))?.path
 }
 
