@@ -124,7 +124,7 @@ Fonte da verdade é `route-registry.ts`; esta tabela é só atalho. Ao mexer em 
 | `season` | temporadas, período de inscrição | `index.ts` | `hooks/use-active-season.ts`, `utils/registration-state.ts`, `utils/create-season.ts` |
 | `shell` | layout autenticado, navegação (menu do aluno e, nas rotas MONITOR, o do monitor), perfil | — | `components/app-shell.tsx`, `constants/nav.ts` |
 | `team` | equipes, criação (nova equipe e convite), convite | `index.ts` | `components/create-team-view.tsx`, `hooks/use-create-team.ts`, `repositories/team-repository.ts` |
-| `users` | dados do próprio usuário (sessão); criação e edição pelo admin | `index.ts` | `hooks/use-my-profile.ts`, `utils/profile-fields.ts`, `repositories/user-repository.ts` |
+| `users` | dados do próprio usuário (sessão); listagem, busca, criação e edição pelo admin | `index.ts` | `hooks/use-my-profile.ts`, `utils/profile-fields.ts`, `repositories/user-repository.ts` |
 
 Infra e utilidades transversais:
 

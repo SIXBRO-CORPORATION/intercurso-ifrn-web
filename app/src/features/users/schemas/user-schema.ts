@@ -5,16 +5,20 @@ export const USER_ROLES = ["USER", "MONITOR", "ADMIN"] as const
 // USER nasce no primeiro login pelo SUAP; o backend recusa criar por aqui.
 export const STAFF_ROLES = ["MONITOR", "ADMIN"] as const
 
-export const userResponseSchema = envelopeSchema(
-  z.object({
-    user_id: z.string(),
-    name: z.string(),
-    email: z.string().nullish(),
-    matricula: z.string(),
-    role: z.enum(USER_ROLES),
-    atleta: z.boolean(),
-    active: z.boolean(),
-  }),
+const userSchema = z.object({
+  user_id: z.string(),
+  name: z.string(),
+  email: z.string().nullish(),
+  matricula: z.string(),
+  role: z.enum(USER_ROLES),
+  atleta: z.boolean(),
+  active: z.boolean(),
+})
+
+export const userResponseSchema = envelopeSchema(userSchema)
+
+export const userPageSchema = envelopeSchema(
+  z.object({ items: z.array(userSchema), total: z.number().int(), page: z.number().int(), size: z.number().int() }),
 )
 
 // Campos de formulário chegam como texto; vazio vira ausente.
@@ -55,3 +59,6 @@ export type CreateUserInput = z.output<typeof createUserFormSchema>
 export type CreateUserFormInput = z.input<typeof createUserFormSchema>
 export type UpdateUserInput = z.output<typeof updateUserFormSchema>
 export type UpdateUserFormInput = z.input<typeof updateUserFormSchema>
+export type User = z.infer<typeof userSchema>
+// Valores dos campos de filtro; vazio significa "todos".
+export type UserFilters = { q: string; role: UserRole | ""; active: "true" | "false" | ""; atleta: "true" | "false" | ""; page: number }
