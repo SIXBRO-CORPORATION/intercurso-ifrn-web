@@ -1,4 +1,5 @@
 import type { TeamMember } from "../schemas/team-detail-schema"
+import { shortName } from "./team-room"
 
 /** O que o usuário pediu e ainda precisa confirmar. */
 export type TeamAction =
@@ -11,7 +12,8 @@ export type TeamAction =
 
 export type ActionCopy = { title: string; description: string; confirm: string; danger: boolean }
 
-export function getActionCopy(action: TeamAction, teamName: string): ActionCopy {
+/** `owner` entra no aviso de quem sai: o responsável é avisado e a vaga volta a ficar aberta. */
+export function getActionCopy(action: TeamAction, teamName: string, owner?: Pick<TeamMember, "name" | "gender"> | null): ActionCopy {
     switch (action.kind) {
         case "captain":
             return {
@@ -27,13 +29,15 @@ export function getActionCopy(action: TeamAction, teamName: string): ActionCopy 
                 confirm: "Remover da equipe",
                 danger: true,
             }
-        case "leave":
+        case "leave": {
+            const warned = owner ? `${shortName(owner.name)} vai ser avis${owner.gender?.toUpperCase() === "FEMALE" ? "ada" : "ado"} e a` : "A"
             return {
                 title: `Sair da ${teamName}?`,
-                description: "Você deixa de ver a equipe e só volta se alguém mandar o link do convite de novo.",
-                confirm: "Sair da equipe",
+                description: `${warned} sua vaga volta a ficar aberta.`,
+                confirm: `Sair da ${teamName}`,
                 danger: true,
             }
+        }
         case "delete":
             return {
                 title: `Excluir a ${teamName}?`,

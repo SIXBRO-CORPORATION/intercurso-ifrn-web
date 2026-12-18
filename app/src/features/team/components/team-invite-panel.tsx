@@ -1,25 +1,20 @@
 "use client"
 
 import { useState } from "react"
-import { QRCodeSVG } from "qrcode.react"
-import { Check, Copy, RefreshCw, Share2 } from "lucide-react"
+import Link from "next/link"
+import { Check, Copy, QrCode } from "lucide-react"
+import { href } from "@/core/routes/route-registry"
 import { Button } from "@/shared/components/ui/button"
 import type { TeamDetail } from "../schemas/team-detail-schema"
-import { buildInviteUrl } from "../utils/create-team"
-import type { Permission } from "../utils/team-permissions"
+import { buildInviteUrl, inviteDeadlineLabel } from "../utils/create-team"
+import { InviteArt } from "./invite-art"
 
-const REASON_ID = "team-invite-reason"
+type Props = { team: TeamDetail; token: string; minMembers: number; registrationEnd: string | null | undefined }
 
-type Props = { team: TeamDetail; regenerate: Permission; onRegenerate: () => void }
-
-/** Convite para o dono e o monitor: link, QR Code, compartilhar e gerar outro. */
-export function TeamInvitePanel({ team, regenerate, onRegenerate }: Props) {
+/** Convite compacto da sala: a arte, o link e a porta para a página Chamar o time. */
+export function TeamInvitePanel({ team, token, minMembers, registrationEnd }: Props) {
     const [copied, setCopied] = useState(false)
-    if (!team.invite_token) return null
-
-    const url = buildInviteUrl(window.location.origin, team.invite_token)
-    const canShare = typeof navigator.share === "function"
-    const blocked = regenerate.state === "blocked"
+    const url = buildInviteUrl(window.location.origin, token)
 
     function copy() {
         navigator.clipboard.writeText(url).then(
@@ -28,48 +23,35 @@ export function TeamInvitePanel({ team, regenerate, onRegenerate }: Props) {
         )
     }
 
-    function share() {
-        navigator.share({ title: `Entre na ${team.name}`, url }).catch(() => undefined)
-    }
-
     return (
-        <section aria-labelledby="team-invite-title" className="flex flex-col gap-5 rounded-2xl bg-card p-7">
-            <div className="flex flex-col gap-1">
-                <h2 id="team-invite-title" className="type-h2">
-                    Convite
-                </h2>
-                <p className="text-muted-foreground">Quem abrir o link ou ler o QR Code pode entrar na equipe.</p>
+        <section aria-labelledby="team-invite-title" className="flex flex-col gap-5 rounded-2xl bg-card p-6">
+            <h2 id="team-invite-title" className="type-h2">
+                Convite
+            </h2>
+            <div className="flex justify-center">
+                <InviteArt
+                    size="compact"
+                    teamName={team.name}
+                    modalityName={team.modality_name ?? ""}
+                    memberNames={team.members.map((member) => member.name)}
+                    minMembers={minMembers}
+                    deadline={inviteDeadlineLabel(registrationEnd)}
+                />
             </div>
-            {/* Os módulos usam a cor do fundo da página sobre uma placa clara, que dá a margem silenciosa do QR Code. */}
-            <div className="mx-auto w-fit rounded-xl bg-foreground p-3 text-background">
-                <QRCodeSVG value={url} size={176} fgColor="currentColor" bgColor="transparent" title={`QR Code do convite da ${team.name}`} />
-            </div>
-            <div className="flex items-center gap-3 rounded-[0.875rem] border border-border bg-background py-3 pr-3 pl-4 max-sm:flex-col max-sm:items-stretch">
-                <span className="min-w-0 flex-1 truncate text-sm font-semibold text-text-secondary">{url}</span>
-                <Button type="button" onClick={copy}>
-                    {copied ? <Check aria-hidden /> : <Copy aria-hidden />} {copied ? "Copiado" : "Copiar link"}
+            <div className="flex items-center gap-2 rounded-[0.875rem] border border-border bg-background py-2 pr-2 pl-3.5">
+                <span className="min-w-0 flex-1 truncate text-[0.8125rem] font-semibold text-text-secondary">{url.replace(/^https?:\/\//, "")}</span>
+                <Button type="button" variant="secondary" size="icon-sm" className="rounded-full" aria-label="Copiar link" onClick={copy}>
+                    {copied ? <Check aria-hidden /> : <Copy aria-hidden />}
                 </Button>
             </div>
             <span role="status" className="sr-only">
                 {copied ? "Link do convite copiado." : ""}
             </span>
-            <div className="flex flex-wrap gap-2">
-                {canShare && (
-                    <Button type="button" variant="secondary" onClick={share}>
-                        <Share2 aria-hidden /> Compartilhar
-                    </Button>
-                )}
-                {regenerate.state !== "hidden" && (
-                    <Button type="button" variant="secondary" disabled={blocked} aria-describedby={blocked ? REASON_ID : undefined} onClick={onRegenerate}>
-                        <RefreshCw aria-hidden /> Gerar novo convite
-                    </Button>
-                )}
-            </div>
-            {blocked && (
-                <p id={REASON_ID} className="type-small text-muted-foreground">
-                    {regenerate.reason}
-                </p>
-            )}
+            <Button asChild variant="secondary">
+                <Link href={href("teamCall", { id: team.team_id })}>
+                    <QrCode aria-hidden /> QR, story e mensagem
+                </Link>
+            </Button>
         </section>
     )
 }

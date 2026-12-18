@@ -2,25 +2,27 @@
 
 import { useState } from "react"
 import Link from "next/link"
-import { CalendarClock, DoorOpen, LockKeyhole, Trash2 } from "lucide-react"
+import { LockKeyhole } from "lucide-react"
 import { href } from "@/core/routes/route-registry"
 import { useModalities } from "@/features/modality"
 import { useActiveSeason, useRegistrationOpen } from "@/features/season"
 import { useAuth } from "@/features/auth/contexts/auth-context"
-import { Page } from "@/shared/components/page"
+import { Page, pageClass } from "@/shared/components/page"
 import { ErrorState, ListSkeleton } from "@/shared/components/request-states"
-import { Badge } from "@/shared/components/ui/badge"
 import { Button } from "@/shared/components/ui/button"
 import { Empty, EmptyDescription, EmptyTitle } from "@/shared/components/ui/empty"
-import { TEAM_STATUS_LABELS, TEAM_STATUS_VARIANTS } from "../constants"
 import { useTeam } from "../hooks/use-team"
 import type { TeamDetail } from "../schemas/team-detail-schema"
 import type { TeamAction } from "../utils/team-action"
-import { nextMatchWhen } from "../utils/team-detail"
 import { getTeamLoadErrorKind } from "../utils/team-error"
-import { getDeletePermission, getInvitePermission, getLeavePermission, type Permission, type TeamViewer } from "../utils/team-permissions"
+import { getDeletePermission, getInvitePermission, getLeavePermission, isOwner, type TeamViewer } from "../utils/team-permissions"
+import { getSubmitPermission } from "../utils/team-submission"
+import { buildActivity, getRoomPhase } from "../utils/team-room"
 import { TeamActionDialog } from "./team-action-dialog"
+import { TeamActivity } from "./team-activity"
 import { TeamInvitePanel } from "./team-invite-panel"
+import { TeamProgress } from "./team-progress"
+import { TeamRoomHeader } from "./team-room-header"
 import { TeamMembersList } from "./team-members-list"
 import { TeamSubmissionPanel } from "./team-submission-panel"
 import { TeamSubmitDialog } from "./team-submit-dialog"
@@ -43,91 +45,59 @@ function NoAccess() {
     )
 }
 
-function NextMatch({ team }: { team: TeamDetail }) {
-    if (!team.next_match) return null
-    const { match_id, opponent_name, scheduled_date } = team.next_match
-    return (
-        <section aria-labelledby="team-next-match" className="flex flex-wrap items-center gap-4 rounded-2xl bg-card p-6">
-            <span className="grid size-12 place-items-center rounded-full bg-muted">
-                <CalendarClock className="size-5" aria-hidden />
-            </span>
-            <div className="min-w-45 flex-1">
-                <h2 id="team-next-match" className="type-overline text-muted-foreground">
-                    Próximo jogo
-                </h2>
-                <p className="type-h3">{opponent_name ? `Contra ${opponent_name}` : "Adversário a definir"}</p>
-                <p className="type-small font-semibold text-muted-foreground">{nextMatchWhen(scheduled_date)}</p>
-            </div>
-            <Button asChild variant="secondary">
-                <Link href={href("match", { id: match_id })}>Ver partida</Link>
-            </Button>
-        </section>
-    )
-}
-
-type LeaveOrDeleteProps = { permission: Permission; label: string; icon: React.ReactNode; danger?: boolean; reasonId: string; onClick: () => void }
-
-function LeaveOrDelete({ permission, label, icon, danger, reasonId, onClick }: LeaveOrDeleteProps) {
-    if (permission.state === "hidden") return null
-    const blocked = permission.state === "blocked"
-    return (
-        <div className="flex flex-col items-start gap-1.5">
-            <Button type="button" variant={danger ? "danger-ghost" : "secondary"} disabled={blocked} aria-describedby={blocked ? reasonId : undefined} onClick={onClick}>
-                {icon} {label}
-            </Button>
-            {blocked && (
-                <p id={reasonId} className="type-small max-w-96 text-muted-foreground">
-                    {permission.reason}
-                </p>
-            )}
-        </div>
-    )
-}
-
 function TeamDetailContent({ team, viewer }: { team: TeamDetail; viewer: TeamViewer }) {
     const [action, setAction] = useState<TeamAction | null>(null)
     const [submitting, setSubmitting] = useState(false)
+    const [now] = useState(() => new Date())
     const season = useActiveSeason()
     const modalities = useModalities()
     const seasonOpen = useRegistrationOpen(season.data)
     // Sem a temporada carregada não dá para afirmar que fechou: o backend valida o envio de qualquer forma.
     const registrationOpen = !season.isSuccess || seasonOpen
     const rule = modalities.data?.find((modality) => modality.modality_id === team.modality_id)
+    const phase = getRoomPhase(team, rule)
     const leave = getLeavePermission(team, viewer)
     const remove = getDeletePermission(team, viewer)
     const invite = getInvitePermission(team, viewer)
-    const subtitle = [team.modality_name, team.season_name].filter(Boolean).join(" · ")
+    const submit = getSubmitPermission(team, viewer, rule, registrationOpen)
+    const building = phase === "building" || phase === "closed"
+    const registrationEnd = season.data?.registration_end_date
 
     return (
-        <Page title={team.name} subtitle={subtitle || undefined} back={BACK} badge={<Badge variant={TEAM_STATUS_VARIANTS[team.status]}>{TEAM_STATUS_LABELS[team.status]}</Badge>}>
-            <NextMatch team={team} />
-            <TeamSubmissionPanel
+        <div className={pageClass}>
+            <TeamRoomHeader
                 team={team}
-                viewer={viewer}
-                rule={rule}
-                registrationOpen={registrationOpen}
+                phase={phase}
+                canInvite={invite.state !== "hidden"}
+                submit={submit}
+                leave={leave}
+                remove={remove}
                 onSubmit={() => setSubmitting(true)}
-                onReturnToDraft={() => setAction({ kind: "returnToDraft" })}
+                onLeave={() => setAction({ kind: "leave" })}
+                onDelete={() => setAction({ kind: "delete" })}
             />
-            <div className="flex flex-wrap items-start gap-8">
-                <div className="min-w-0 flex-[1_1_30rem]">
-                    <TeamMembersList team={team} viewer={viewer} onAction={setAction} />
+            <div className="flex flex-wrap items-start gap-6">
+                <div className="flex min-w-0 flex-[2_1_32.5rem] flex-col gap-6">
+                    {building && rule && <TeamProgress team={team} rule={rule} phase={phase} deadline={registrationEnd} owner={isOwner(team, viewer)} now={now} />}
+                    {!building && (
+                        <TeamSubmissionPanel
+                            team={team}
+                            viewer={viewer}
+                            onReturnToDraft={() => setAction({ kind: "returnToDraft" })}
+                        />
+                    )}
+                    <TeamMembersList team={team} viewer={viewer} now={now} onAction={setAction} />
                 </div>
-                {invite.state !== "hidden" && (
-                    <div className="min-w-0 flex-[0_1_26rem]">
-                        <TeamInvitePanel key={team.invite_token} team={team} regenerate={invite} onRegenerate={() => setAction({ kind: "regenerate" })} />
-                    </div>
-                )}
+                <div className="flex max-w-90 min-w-0 flex-[1_1_18.75rem] flex-col gap-6">
+                    {building && invite.state !== "hidden" && team.invite_token && (
+                        <TeamInvitePanel key={team.invite_token} team={team} token={team.invite_token} minMembers={rule?.min_members ?? team.members.length} registrationEnd={registrationEnd} />
+                    )}
+                    <TeamActivity items={buildActivity(team, viewer.userId, now)} />
+                </div>
             </div>
-            {(leave.state !== "hidden" || remove.state !== "hidden") && (
-                <div className="flex flex-wrap items-start gap-4">
-                    <LeaveOrDelete permission={leave} label="Sair da equipe" icon={<DoorOpen aria-hidden />} reasonId="team-leave-reason" onClick={() => setAction({ kind: "leave" })} />
-                    <LeaveOrDelete permission={remove} label="Excluir equipe" icon={<Trash2 aria-hidden />} danger reasonId="team-delete-reason" onClick={() => setAction({ kind: "delete" })} />
-                </div>
-            )}
             {submitting && <TeamSubmitDialog team={team} registrationOpen={registrationOpen} onClose={() => setSubmitting(false)} />}
-            {action && <TeamActionDialog key={action.kind} teamId={team.team_id} teamName={team.name} action={action} onClose={() => setAction(null)} />}
-        </Page>
+            {action && <TeamActionDialog key={action.kind} teamId={team.team_id} teamName={team.name} action={action} team={team} viewerId={viewer.userId} minMembers={rule?.min_members} onClose={() => setAction(null)} />}
+        </div>
     )
 }
 
