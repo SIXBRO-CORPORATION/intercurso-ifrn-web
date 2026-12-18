@@ -203,8 +203,8 @@ app/
 - As telas sem página no design continuam removidas e respondem 404: lista de modalidades, times da modalidade,
   partidas do monitor e console da partida. Já voltaram, com design próprio, as telas de gestão de
   temporadas, modalidades e chaveamento (rotas MONITOR acima).
-- No domínio `users`, o perfil só lê a sessão; a administração (`/usuarios`) cria e edita por id, sem listagem
-  nem busca (dependem do backend#82). Do protótipo, ainda não há telas de
+- No domínio `users`, o perfil só lê a sessão; a administração (`/usuarios`) lista, busca e filtra, e cria e edita
+  em diálogos. O protótipo não tem essa tela: ela segue o desenho das demais telas do monitor. Do protótipo, ainda não há telas de
   cadastro de modalidade, edição de chaveamento, detalhe/análise de equipe; os itens de menu
   correspondentes entram em `features/shell/constants/nav.ts` junto com as rotas.
 - A criação de equipe é um modo da própria `/equipes` (`create-team-view.tsx`: "Nova equipe" e, depois, "Chamar o time"), sem rota própria. O link

@@ -1,27 +1,30 @@
 "use client"
 
-import { useState, type ComponentProps } from "react"
+import { useRef, useState, type ComponentProps, type ReactNode } from "react"
 import { zodResolver } from "@hookform/resolvers/zod"
-import { useForm, useWatch } from "react-hook-form"
+import { Plus } from "lucide-react"
+import { useForm } from "react-hook-form"
 import { FormField, formFieldClass } from "@/shared/components/form-field"
+import { Page } from "@/shared/components/page"
 import { InlineError } from "@/shared/components/request-states"
 import { Alert, AlertTitle } from "@/shared/components/ui/alert"
 import { Button } from "@/shared/components/ui/button"
-import { Card } from "@/shared/components/ui/card"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogTitle } from "@/shared/components/ui/dialog"
 import { ROLE_LABELS } from "../constants"
 import { useCreateUser, useUpdateUser } from "../hooks/use-user-mutations"
 import {
   createUserFormSchema,
+  editUserFormSchema,
   STAFF_ROLES,
-  updateUserFormSchema,
   USER_ROLES,
   type CreateUserFormInput,
   type CreateUserInput,
-  type UpdateUserFormInput,
+  type EditUserFormInput,
+  type EditUserValues,
   type UpdateUserInput,
   type User,
 } from "../schemas/user-schema"
+import { userChanges } from "../utils/user-changes"
 import { parseUserError } from "../utils/user-error"
 import { UserList } from "./user-list"
 
@@ -41,19 +44,32 @@ function SelectField({ id, label, error, ...props }: ComponentProps<"select"> & 
   )
 }
 
-function Result({ error, user, verb }: { error: unknown; user?: { user_id: string; name: string }; verb: string }) {
-  if (error) return <InlineError>{parseUserError(error).message}</InlineError>
-  if (!user) return null
+/** Fechar no meio da gravação perderia o resultado dela. */
+function FormDialog({ busy, onClose, children }: { busy: boolean; onClose: () => void; children: ReactNode }) {
   return (
-    <Alert role="status">
-      <AlertTitle>
-        Usuário {user.name} {verb}. Id: {user.user_id}
-      </AlertTitle>
-    </Alert>
+    <Dialog open onOpenChange={(open) => !open && !busy && onClose()}>
+      {/* O foco volta por `UserAdminView`: sem `DialogTrigger`, o Radix o deixaria no `body`. */}
+      <DialogContent layout="form" closeDisabled={busy} onCloseAutoFocus={(event) => event.preventDefault()}>
+        {children}
+      </DialogContent>
+    </Dialog>
   )
 }
 
-function CreateUserForm() {
+function Actions({ busy, label, busyLabel, onCancel }: { busy: boolean; label: string; busyLabel: string; onCancel: () => void }) {
+  return (
+    <DialogFooter>
+      <Button type="button" variant="secondary" disabled={busy} onClick={onCancel}>
+        Cancelar
+      </Button>
+      <Button type="submit" disabled={busy}>
+        {busy ? busyLabel : label}
+      </Button>
+    </DialogFooter>
+  )
+}
+
+function CreateUserDialog({ onClose, onDone }: { onClose: () => void; onDone: (message: string) => void }) {
   const create = useCreateUser()
   const form = useForm<CreateUserFormInput, unknown, CreateUserInput>({
     resolver: zodResolver(createUserFormSchema),
@@ -61,27 +77,23 @@ function CreateUserForm() {
   })
   const server = create.isError ? parseUserError(create.error).fields : {}
   const err = (name: keyof CreateUserFormInput) => form.formState.errors[name]?.message ?? server[name]
+  const submit = form.handleSubmit(
+    (values) => create.mutate(values, { onSuccess: (user) => onDone(`${user.name} foi criado como ${ROLE_LABELS[user.role]}.`) }),
+    () => create.reset(),
+  )
 
   return (
-    <Card className="p-4">
-      <form
-        noValidate
-        aria-labelledby="create-user-title"
-        className="space-y-4"
-        onSubmit={form.handleSubmit(
-          (values) => create.mutate(values, { onSuccess: () => form.reset() }),
-          // Só o erro: o sucesso guarda o id do último criado.
-          () => create.isError && create.reset(),
-        )}
-      >
-        <h2 id="create-user-title" className="type-h3">
-          Criar usuário
-        </h2>
+    <FormDialog busy={create.isPending} onClose={onClose}>
+      <DialogTitle>Novo usuário</DialogTitle>
+      <DialogDescription>Para monitores e admins. Alunos entram pelo SUAP.</DialogDescription>
+      <form noValidate onSubmit={submit} className="flex flex-col gap-5">
         <fieldset disabled={create.isPending} className="space-y-4">
           <TextField id="new-name" label="Nome" error={err("name")} {...form.register("name")} />
           <TextField id="new-email" label="E-mail (opcional)" type="email" error={err("email")} {...form.register("email")} />
-          <TextField id="new-cpf" label="CPF" inputMode="numeric" error={err("cpf")} {...form.register("cpf")} />
-          <TextField id="new-matricula" label="Matrícula" inputMode="numeric" error={err("matricula")} {...form.register("matricula")} />
+          <div className="grid gap-4 sm:grid-cols-2">
+            <TextField id="new-cpf" label="CPF" inputMode="numeric" error={err("cpf")} {...form.register("cpf")} />
+            <TextField id="new-matricula" label="Matrícula" inputMode="numeric" error={err("matricula")} {...form.register("matricula")} />
+          </div>
           <SelectField id="new-role" label="Papel" error={err("role")} {...form.register("role")}>
             {STAFF_ROLES.map((role) => (
               <option key={role} value={role}>
@@ -90,67 +102,82 @@ function CreateUserForm() {
             ))}
           </SelectField>
         </fieldset>
-        <Result error={create.error} user={create.data} verb="criado" />
-        <div className="flex justify-end">
-          <Button type="submit" disabled={create.isPending}>
-            {create.isPending ? "Criando…" : "Criar usuário"}
-          </Button>
-        </div>
+        {create.isError && <InlineError>{parseUserError(create.error).message}</InlineError>}
+        <Actions busy={create.isPending} label="Criar usuário" busyLabel="Criando…" onCancel={onClose} />
       </form>
-    </Card>
+    </FormDialog>
   )
 }
 
-function EditUserForm({ editing }: { editing: User | null }) {
+function EditUserDialog({ user, onClose, onDone }: { user: User; onClose: () => void; onDone: (message: string) => void }) {
   const update = useUpdateUser()
   const [confirming, setConfirming] = useState<UpdateUserInput | null>(null)
-  const form = useForm<UpdateUserFormInput, unknown, UpdateUserInput>({
-    resolver: zodResolver(updateUserFormSchema),
-    defaultValues: { user_id: editing?.user_id ?? "", name: "", email: "", role: "", atleta: "", active: "" },
+  const [unchanged, setUnchanged] = useState(false)
+  const form = useForm<EditUserFormInput, unknown, EditUserValues>({
+    resolver: zodResolver(editUserFormSchema),
+    defaultValues: { name: user.name, email: user.email ?? "", role: user.role, atleta: user.atleta ? "true" : "false", active: user.active ? "true" : "false" },
   })
   const server = update.isError ? parseUserError(update.error).fields : {}
-  const err = (name: keyof UpdateUserFormInput) => form.formState.errors[name]?.message ?? server[name]
-  // O nome só aparece enquanto o campo do id é dessa pessoa; depois de salvar, vale o nome novo.
-  const id = useWatch({ control: form.control, name: "user_id" })
-  const [saved, setSaved] = useState<User | null>(null)
-  const target = [saved, editing].find((user) => user?.user_id === id)
-  // Mantém o id para uma próxima alteração no mesmo usuário.
-  const send = (values: UpdateUserInput) =>
-    update.mutate(values, {
-      onSuccess: (user) => {
-        setSaved(user)
-        form.reset({ user_id: values.user_id, name: "", email: "", role: "", atleta: "", active: "" })
-      },
-    })
+  const err = (name: keyof EditUserFormInput) => form.formState.errors[name]?.message ?? server[name]
+  const send = (input: UpdateUserInput) => update.mutate(input, { onSuccess: (saved) => onDone(`Alterações de ${saved.name} salvas.`) })
+  const submit = form.handleSubmit(
+    (values) => {
+      update.reset()
+      setUnchanged(false)
+      // O backend não apaga e-mail: campo vazio seria ignorado em silêncio.
+      if (user.email && !values.email) return form.setError("email", { message: "O e-mail não pode ser removido." })
+      const changes = userChanges(user, values)
+      setUnchanged(Object.keys(changes).length === 0)
+      if (Object.keys(changes).length === 0) return
+      const input = { user_id: user.user_id, ...changes }
+      if (changes.role) setConfirming(input)
+      else send(input)
+    },
+    () => {
+      update.reset()
+      setUnchanged(false)
+    },
+  )
   const flagSelect = (name: "atleta" | "active", label: string) => (
     <SelectField id={`edit-${name}`} label={label} error={err(name)} {...form.register(name)}>
-      <option value="">Não alterar</option>
       <option value="true">Sim</option>
       <option value="false">Não</option>
     </SelectField>
   )
 
+  if (confirming?.role) {
+    return (
+      <FormDialog busy={false} onClose={() => setConfirming(null)}>
+        <DialogTitle>Mudar o papel para {ROLE_LABELS[confirming.role]}?</DialogTitle>
+        <DialogDescription>
+          O papel define o que a pessoa pode fazer no sistema. Usuário: {user.name} (matrícula {user.matricula})
+        </DialogDescription>
+        <DialogFooter>
+          <Button variant="secondary" onClick={() => setConfirming(null)}>
+            Voltar
+          </Button>
+          <Button
+            onClick={() => {
+              send(confirming)
+              setConfirming(null)
+            }}
+          >
+            Mudar papel
+          </Button>
+        </DialogFooter>
+      </FormDialog>
+    )
+  }
+
   return (
-    <Card className="p-4">
-      <form
-        noValidate
-        aria-labelledby="edit-user-title"
-        className="space-y-4"
-        onSubmit={form.handleSubmit(
-          (values) => (values.role ? setConfirming(values) : send(values)),
-          () => update.reset(),
-        )}
-      >
-        <h2 id="edit-user-title" className="type-h3">
-          Editar usuário
-        </h2>
-        <p className="type-small text-muted-foreground">{target ? `Editando ${target.name}. Preencha só o que for mudar.` : "Preencha só o que for mudar."}</p>
+    <FormDialog busy={update.isPending} onClose={onClose}>
+      <DialogTitle>Editar {user.name}</DialogTitle>
+      <DialogDescription>Matrícula {user.matricula}</DialogDescription>
+      <form noValidate onSubmit={submit} className="flex flex-col gap-5">
         <fieldset disabled={update.isPending} className="space-y-4">
-          <TextField id="edit-id" label="Id do usuário" error={err("user_id")} {...form.register("user_id")} />
-          <TextField id="edit-name" label="Nome" autoFocus={!!editing} error={err("name")} {...form.register("name")} />
+          <TextField id="edit-name" label="Nome" error={err("name")} {...form.register("name")} />
           <TextField id="edit-email" label="E-mail" type="email" error={err("email")} {...form.register("email")} />
           <SelectField id="edit-role" label="Papel" error={err("role")} {...form.register("role")}>
-            <option value="">Não alterar</option>
             {USER_ROLES.map((role) => (
               <option key={role} value={role}>
                 {ROLE_LABELS[role]}
@@ -162,50 +189,56 @@ function EditUserForm({ editing }: { editing: User | null }) {
             {flagSelect("active", "Ativo")}
           </div>
         </fieldset>
-        <Result error={update.error} user={update.data} verb="atualizado" />
-        <div className="flex justify-end">
-          <Button type="submit" disabled={update.isPending}>
-            {update.isPending ? "Salvando…" : "Salvar alterações"}
-          </Button>
-        </div>
+        {unchanged && <InlineError>Altere ao menos um campo.</InlineError>}
+        {update.isError && <InlineError>{parseUserError(update.error).message}</InlineError>}
+        <Actions busy={update.isPending} label="Salvar alterações" busyLabel="Salvando…" onCancel={onClose} />
       </form>
-      {confirming?.role && (
-        <Dialog open onOpenChange={(open) => !open && setConfirming(null)}>
-          <DialogContent>
-            <DialogTitle>Mudar o papel para {ROLE_LABELS[confirming.role]}?</DialogTitle>
-            <DialogDescription>O papel define o que a pessoa pode fazer no sistema. Usuário: {target ? `${target.name} (matrícula ${target.matricula})` : confirming.user_id}</DialogDescription>
-            <DialogFooter>
-              <Button variant="secondary" onClick={() => setConfirming(null)}>
-                Cancelar
-              </Button>
-              <Button
-                onClick={() => {
-                  send(confirming)
-                  setConfirming(null)
-                }}
-              >
-                Mudar papel
-              </Button>
-            </DialogFooter>
-          </DialogContent>
-        </Dialog>
-      )}
-    </Card>
+    </FormDialog>
   )
 }
 
 export function UserAdminView() {
-  // `click` distingue um novo "Editar" no mesmo usuário, para o formulário voltar a receber o foco.
-  const [editing, setEditing] = useState<{ user: User; click: number } | null>(null)
+  // `"new"` abre o cadastro; um usuário, a edição dele.
+  const [open, setOpen] = useState<User | "new" | null>(null)
+  const [notice, setNotice] = useState("")
+  const opener = useRef<HTMLElement | null>(null)
+  const show = (target: User | "new") => {
+    opener.current = document.activeElement as HTMLElement | null
+    setNotice("")
+    setOpen(target)
+  }
+  const close = () => {
+    setOpen(null)
+    // Depois de o diálogo sair, para a armadilha de foco não puxá-lo de volta.
+    setTimeout(() => opener.current?.focus())
+  }
+  const done = (message: string) => {
+    setNotice(message)
+    close()
+  }
 
   return (
-    <div className="flex flex-col gap-8">
-      <UserList onEdit={(user) => setEditing((current) => ({ user, click: (current?.click ?? 0) + 1 }))} />
-      <div className="grid items-start gap-4 lg:grid-cols-2">
-        <CreateUserForm />
-        {/* Outro usuário remonta o formulário: campos limpos e o id novo. */}
-        <EditUserForm key={editing?.click} editing={editing?.user ?? null} />
+    <Page
+      title="Usuários"
+      subtitle="Quem usa o sistema. Crie monitores e admins e ajuste o papel e a situação de cada pessoa."
+      actions={
+        <Button type="button" className="h-12 px-6.5 text-base" onClick={() => show("new")}>
+          <Plus aria-hidden />
+          Novo usuário
+        </Button>
+      }
+    >
+      {/* A região existe antes do texto, para o leitor de tela anunciá-lo. */}
+      <div role="status" className="empty:hidden">
+        {notice && (
+          <Alert role="presentation">
+            <AlertTitle>{notice}</AlertTitle>
+          </Alert>
+        )}
       </div>
-    </div>
+      <UserList onEdit={show} />
+      {open === "new" && <CreateUserDialog onClose={close} onDone={done} />}
+      {open && open !== "new" && <EditUserDialog user={open} onClose={close} onDone={done} />}
+    </Page>
   )
 }
