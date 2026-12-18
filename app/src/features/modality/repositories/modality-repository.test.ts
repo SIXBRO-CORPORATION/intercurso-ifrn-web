@@ -58,7 +58,7 @@ describe("listModalities", () => {
 })
 
 describe("createModality", () => {
-  const input = { name: "Futsal", min_members: 5, max_members: 10, gender_mode: "MALE", num_periods: 2, period_durations_minutes: 20, score_type: "GOALS" } as const
+  const input = { name: "Futsal", min_members: 5, max_members: 10, gender_mode: "MALE", num_periods: 2, period_durations_minutes: 20, score_type: "GOALS", tiebreak_mode: "PENALTIES" } as const
   const created = {
     modality_id: "m1",
     name: "Futsal",
@@ -68,7 +68,7 @@ describe("createModality", () => {
     min_male_members: null,
     min_female_members: null,
     active: true,
-    configuration: { num_periods: 2, period_durations_minutes: 20, score_type: "GOALS", metadata: null },
+    configuration: { num_periods: 2, period_durations_minutes: 20, score_type: "GOALS", tiebreak_mode: "PENALTIES", metadata: null },
     message: "Modalidade cadastrada com sucesso!",
   }
 

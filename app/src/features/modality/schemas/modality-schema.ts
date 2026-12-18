@@ -3,6 +3,7 @@ import { envelopeSchema } from "@/shared/schemas/envelope-schema"
 
 export const GENDER_MODES = ["MALE", "FEMALE", "MIXED"] as const
 export const SCORE_TYPES = ["GOALS", "POINTS", "SETS"] as const
+export const TIEBREAK_MODES = ["PENALTIES", "OVERTIME", "NONE"] as const
 
 export const modalitySchema = z.object({
   modality_id: z.string(),
@@ -17,6 +18,8 @@ export const modalitySchema = z.object({
   num_periods: z.number().int().nullish(),
   period_durations_minutes: z.number().nullish(),
   score_type: z.string().nullish(),
+  tiebreak_mode: z.string().nullish(),
+  overtime_duration_minutes: z.number().int().nullish(),
   points_per_set: z.number().int().nullish(),
   final_set_points: z.number().int().nullish(),
   sets_to_win: z.number().int().nullish(),
@@ -40,6 +43,8 @@ export const createdModalityResponseSchema = envelopeSchema(
         num_periods: z.number().int(),
         period_durations_minutes: z.number().int(),
         score_type: z.enum(SCORE_TYPES),
+        tiebreak_mode: z.enum(TIEBREAK_MODES),
+        overtime_duration_minutes: z.number().int().nullish(),
         points_per_set: z.number().int().nullish(),
         final_set_points: z.number().int().nullish(),
         sets_to_win: z.number().int().nullish(),
@@ -70,6 +75,8 @@ export const createModalityFormSchema = z
     num_periods: requiredInt("Informe o número de períodos (pelo menos 1)."),
     period_durations_minutes: requiredInt("Informe a duração do período em minutos (pelo menos 1)."),
     score_type: z.enum(SCORE_TYPES, "Selecione o sistema de pontuação."),
+    tiebreak_mode: z.enum(TIEBREAK_MODES, "Selecione como desempatar."),
+    overtime_duration_minutes: optionalInt(1),
     points_per_set: optionalInt(1),
     final_set_points: optionalInt(1),
     sets_to_win: optionalInt(1),
@@ -84,6 +91,9 @@ export const createModalityFormSchema = z
         fail("min_members", "O mínimo de jogadores deve cobrir as cotas de homens e mulheres.")
       }
     }
+    if (form.score_type !== "SETS" && form.tiebreak_mode === "OVERTIME" && form.overtime_duration_minutes === undefined) {
+      fail("overtime_duration_minutes", "Informe os minutos da prorrogação.")
+    }
     if (form.score_type === "SETS") {
       if (form.points_per_set === undefined) fail("points_per_set", "Informe os pontos por set.")
       if (form.final_set_points === undefined) fail("final_set_points", "Informe os pontos do set final.")
@@ -91,8 +101,11 @@ export const createModalityFormSchema = z
     }
   })
   // Só envia o que se aplica: cotas só no misto, config de sets só em SETS (o backend rejeita cotas fora do misto).
-  .transform(({ min_male_members, min_female_members, points_per_set, final_set_points, sets_to_win, ...base }) => ({
+  .transform(({ min_male_members, min_female_members, points_per_set, final_set_points, sets_to_win, overtime_duration_minutes, ...base }) => ({
     ...base,
+    // Sets não empatam: o backend recusa prorrogação neles.
+    ...(base.score_type === "SETS" && { tiebreak_mode: "NONE" as const }),
+    ...(base.score_type !== "SETS" && base.tiebreak_mode === "OVERTIME" && { overtime_duration_minutes }),
     ...(base.gender_mode === "MIXED" && { min_male_members, min_female_members }),
     ...(base.score_type === "SETS" && { points_per_set, final_set_points, sets_to_win }),
   }))

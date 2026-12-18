@@ -1,3 +1,5 @@
+import { clockLimit } from "./match-card"
+import { halfName } from "./match-story"
 import { describe, expect, it } from "vitest"
 import { makeMatch } from "@/tests/match-fixtures"
 import { consolePhase, eventSentence, isLastPeriod, minuteLabel, needsTieBreak, rosterWithCards } from "./match-console"
@@ -54,5 +56,29 @@ describe("rosterWithCards", () => {
       { id: "a", name: "Ana", yellow: 1, expelled: false },
       { id: "b", name: "Bia", yellow: 0, expelled: true },
     ])
+  })
+})
+
+describe("prorrogação", () => {
+  const ended = [1, 2].map((n) => ({ event_id: String(n), event_type: "PERIOD_END", clock_seconds: 0 }))
+  const tied = (tiebreak_mode: string, score: [number, number] = [1, 1]) => ({
+    ...makeMatch({ score, setsWon: null, category: "KNOCKOUT", timeline: ended }),
+    current_period: 3,
+    modality_configuration: { num_periods: 2, tiebreak_mode },
+  })
+
+  it("só a modalidade com OVERTIME empatada ganha mais um período", () => {
+    expect(consolePhase(tied("OVERTIME"))).toBe("break")
+    expect(consolePhase(tied("OVERTIME", [2, 1]))).toBe("live")
+    expect(consolePhase(tied("PENALTIES"))).toBe("live")
+    expect(consolePhase(tied("NONE"))).toBe("live")
+  })
+
+  it("soma a duração da prorrogação no limite do relógio e dá nome ao período", () => {
+    const rule = { score_type: "POINTS", period_durations_minutes: 10, num_periods: 4, overtime_duration_minutes: 5 }
+    expect(clockLimit(rule, 4)).toBe(2400)
+    expect(clockLimit(rule, 6)).toBe(3000)
+    expect(halfName(2, 2)).toBe("2º tempo")
+    expect(halfName(5, 4)).toBe("1ª prorrogação")
   })
 })

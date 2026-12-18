@@ -8,11 +8,14 @@ const MARKS = new Set(["GOAL", "POINT", "CARD_YELLOW", "CARD_RED"])
 
 /** Linha do jogo: uma barra por período, com gols e cartões da equipe 1 em cima e da equipe 2 embaixo. */
 export function MatchProgress({ match }: { match: MatchDetail }) {
-  const { num_periods: total, period_duration_minutes: minutes, score_type } = match.modality_configuration ?? {}
+  const { num_periods: total, period_duration_minutes: minutes, overtime_duration_minutes: overtime, score_type } = match.modality_configuration ?? {}
   if (!total || !minutes) return null
 
   const { story, periods, reliable } = matchStory(match)
   const live = match.status === "IN_PROGRESS"
+  // Cada prorrogação jogada ganha sua própria barra.
+  const bars = Math.max(total, periods.length)
+  const length = (i: number) => (i < total ? minutes : (overtime ?? minutes))
   // Em esportes de muitos pontos os marcadores se sobreporiam; sobra a barra com o placar por período.
   const events = story.flatMap((row) => (row.kind === "event" && row.clock !== null && MARKS.has(row.type) && score_type === "GOALS" ? [{ ...row, clock: row.clock }] : []))
 
@@ -23,9 +26,9 @@ export function MatchProgress({ match }: { match: MatchDetail }) {
         <span className="max-sm:hidden">Linha do jogo</span>
       </div>
       <div aria-hidden className={cn("flex items-center gap-3", events.length ? "py-8.5" : "py-3")}>
-        {Array.from({ length: total }, (_, i) => {
+        {Array.from({ length: bars }, (_, i) => {
           const period = periods[i]
-          const done = !period ? 0 : period.closed || !live ? 1 : periodFraction(match.clock_seconds ?? 0, period.start, minutes)
+          const done = !period ? 0 : period.closed || !live ? 1 : periodFraction(match.clock_seconds ?? 0, period.start, length(i))
           return (
             <Fragment key={i}>
               {i > 0 && <span className="h-4.5 w-0.5 shrink-0 bg-border-strong" />}
@@ -38,7 +41,7 @@ export function MatchProgress({ match }: { match: MatchDetail }) {
                       <span
                         key={event.id}
                         className={cn("absolute flex -translate-x-1/2 items-center gap-0.5", event.side === "home" ? "bottom-3.5 flex-col" : "top-3.5 flex-col-reverse")}
-                        style={{ left: `${periodFraction(event.clock, period.start, minutes) * 100}%` }}
+                        style={{ left: `${periodFraction(event.clock, period.start, length(i)) * 100}%` }}
                       >
                         <span className="text-[0.6875rem] leading-3.5 font-extrabold text-muted-foreground tabular-nums">{Math.floor(event.clock / 60)}&apos;</span>
                         {event.type.startsWith("CARD") ? (
@@ -54,7 +57,7 @@ export function MatchProgress({ match }: { match: MatchDetail }) {
         })}
       </div>
       <div className="flex gap-3">
-        {Array.from({ length: total }, (_, i) => {
+        {Array.from({ length: bars }, (_, i) => {
           const period = periods[i]
           const name = periodName(i + 1, total)
           const current = live && period && !period.closed

@@ -76,6 +76,8 @@ const modalityConfigurationSchema = z.object({
   period_duration_minutes: z.number().nullish(),
   score_type: z.string().nullish(),
   sets_to_win: z.number().nullish(),
+  tiebreak_mode: z.string().nullish(),
+  overtime_duration_minutes: z.number().nullish(),
 })
 
 // O backend manda do mais novo para o mais antigo; o app lê em ordem cronológica.

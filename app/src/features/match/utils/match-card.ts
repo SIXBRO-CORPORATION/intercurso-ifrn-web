@@ -67,12 +67,17 @@ export function formatClockWithExtra(seconds: number | null, limit: number | nul
   return { main: formatClock(limit), extra: formatClock(total - limit) }
 }
 
-export function clockLimit(modality: Pick<Modality, "score_type" | "period_durations_minutes"> | undefined, period: number | null) {
+type ClockRule = Pick<Modality, "score_type" | "period_durations_minutes" | "num_periods" | "overtime_duration_minutes">
+
+export function clockLimit(modality: ClockRule | undefined, period: number | null) {
   if (!modality?.period_durations_minutes || modality.score_type === "SETS") return null
-  return modality.period_durations_minutes * 60 * Math.max(1, period ?? 1)
+  const played = Math.max(1, period ?? 1)
+  const { num_periods: total, overtime_duration_minutes: overtime } = modality
+  const extra = total && overtime ? Math.max(0, played - total) : 0
+  return ((played - extra) * modality.period_durations_minutes + extra * (overtime ?? 0)) * 60
 }
 
 export function matchClockLimit({ modality_configuration: config, current_period }: Pick<MatchDetail, "modality_configuration" | "current_period">) {
   if (!config) return null
-  return clockLimit({ score_type: config.score_type, period_durations_minutes: config.period_duration_minutes }, current_period)
+  return clockLimit({ ...config, period_durations_minutes: config.period_duration_minutes }, current_period)
 }

@@ -2,6 +2,7 @@ import { EVENT_TYPES } from "../constants"
 import type { MatchDetail } from "../types/match"
 import { isVolleyMatch } from "./match-card"
 import { eventSentence, minuteLabel } from "./match-console"
+import { halfName } from "./match-story"
 import { isCorrectable } from "./match-timeline"
 
 export type EventListRow = {
@@ -28,7 +29,7 @@ export function eventGroups(match: MatchDetail): EventGroup[] {
     const key = String(number)
     let group = groups.find((g) => g.key === key)
     if (!group) {
-      group = { key, label: `${number}º ${volley ? "set" : "tempo"}`, rows: [] }
+      group = { key, label: volley ? `${number}º set` : halfName(number, match.modality_configuration?.num_periods), rows: [] }
       groups.push(group)
     }
     return group

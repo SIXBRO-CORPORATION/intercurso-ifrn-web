@@ -143,7 +143,7 @@ describe("MatchConsoleView", () => {
   it("intervalo oferece começar o próximo tempo", async () => {
     const user = userEvent.setup()
     repository.runMatchAction.mockResolvedValue(football())
-    setup(football({ current_period: 1, clock_running: false, timeline: [{ event_id: "e", event_type: "PERIOD_END", clock_seconds: 1200 }] }))
+    setup(football({ current_period: 2, clock_running: false, timeline: [{ event_id: "e", event_type: "PERIOD_END", clock_seconds: 1200 }] }))
 
     await user.click(await screen.findByRole("button", { name: /Começar 2º tempo/ }))
     expect(repository.runMatchAction).toHaveBeenCalledWith("m1", "period/start")
@@ -200,5 +200,19 @@ describe("MatchConsoleView", () => {
   it("partida encerrada só leva à correção de lances", async () => {
     setup(football({ status: "FINISHED" }))
     expect((await screen.findByRole("link", { name: "Corrigir lances" })).getAttribute("href")).toBe("/partidas/m1/corrigir")
+  })
+
+  it("empate com prorrogação encerra o tempo em vez de oferecer pênaltis", async () => {
+    const user = userEvent.setup()
+    const match = football({ team1: { ...football().team1!, score: 13 }, modality_configuration: { num_periods: 2, period_duration_minutes: 20, score_type: "GOALS", tiebreak_mode: "OVERTIME", overtime_duration_minutes: 5 } })
+    repository.runMatchAction.mockResolvedValue(match)
+    setup(match)
+
+    await user.click(await screen.findByRole("button", { name: /Fim do tempo/ }))
+    expect(screen.queryByRole("button", { name: /Disputa de pênaltis/ })).toBeNull()
+    await user.click(screen.getByRole("button", { name: /Ir para a prorrogação/ }))
+
+    await vi.waitFor(() => expect(repository.runMatchAction).toHaveBeenCalledTimes(1))
+    expect(repository.runMatchAction).toHaveBeenCalledWith("m1", "period/end")
   })
 })

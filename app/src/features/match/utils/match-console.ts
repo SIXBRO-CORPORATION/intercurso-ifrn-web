@@ -10,9 +10,14 @@ export function consolePhase(match: MatchDetail): ConsolePhase {
   if (match.status === "SCHEDULED") return "pre"
   if (match.status === "FINISHED") return "finished"
   if (match.penalty_shootout_active) return "shootout"
-  if (!isVolleyMatch(match) && isPeriodEnded(match.timeline) && hasNextPeriod(match)) return "break"
+  if (!isVolleyMatch(match) && isPeriodEnded(match.timeline) && (hasNextPeriod(match) || goesToOvertime(match))) return "break"
   return "live"
 }
+
+export const tiebreakMode = (match: MatchDetail) => match.modality_configuration?.tiebreak_mode ?? "PENALTIES"
+
+/** Mata-mata empatado numa modalidade com prorrogação: ainda há período a jogar. */
+const goesToOvertime = (match: MatchDetail) => tiebreakMode(match) === "OVERTIME" && isKnockoutTie(match)
 
 /** Último período em andamento: "Fim do tempo" passa a ser o caminho para encerrar a partida. */
 export function isLastPeriod(match: MatchDetail) {
