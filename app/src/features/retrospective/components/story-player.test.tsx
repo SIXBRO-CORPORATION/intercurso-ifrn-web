@@ -22,6 +22,15 @@ describe("StoryPlayer", () => {
     expect(onClose).toHaveBeenCalled()
   })
 
+  it("ignora o Esc que o diálogo já consumiu", () => {
+    const onClose = vi.fn()
+    render(<StoryPlayer chapters={list} onClose={onClose} />)
+    const event = new KeyboardEvent("keydown", { key: "Escape", cancelable: true })
+    event.preventDefault()
+    window.dispatchEvent(event)
+    expect(onClose).not.toHaveBeenCalled()
+  })
+
   it("não troca de capítulo com um diálogo aberto", async () => {
     vi.useFakeTimers()
     render(<StoryPlayer chapters={list} onClose={() => {}} />)

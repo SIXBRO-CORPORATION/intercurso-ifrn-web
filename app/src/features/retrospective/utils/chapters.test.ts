@@ -21,6 +21,18 @@ describe("chapters", () => {
     expect(list[1].big).toBe("23")
   })
 
+  it("não inventa minuto em jogo sem relógio", () => {
+    const list = chapters(campus, { athlete: { ...athlete, moment: { ...athlete.moment, minute: 0 } }, supporter }, "FEMALE")
+    const moment = list.find((c) => c.id === "moment")!
+    expect(moment.big).toBeUndefined()
+    expect(JSON.stringify(moment)).not.toContain("0'")
+  })
+
+  it("chama de gols e pontos o total do resumo", () => {
+    const summary = chapters(campus, { athlete, supporter }, "FEMALE").at(-1)!
+    expect(summary.lines).toContain("14 gols e pontos")
+  })
+
   it("segue o gênero do SUAP nos nomes", () => {
     expect(badgeName("DECISIVE", "FEMALE")).toBe("A Decisiva")
     expect(badgeName("DECISIVE", "MALE")).toBe("O Decisivo")

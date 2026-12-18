@@ -13,6 +13,11 @@ describe("resultArt", () => {
     expect(resultArt(match)).toMatchObject({ title: "CAMPEÃ", subtitle: "Química", score: { values: ["21", "19"] } })
   })
 
+  it("leva o placar dos pênaltis para a arte", () => {
+    const art = resultArt({ ...match, team1: { ...match.team1!, score: 1, penalty_score: 4 }, team2: { ...match.team2!, score: 1, penalty_score: 3 } })
+    expect(art.footer).toBe("Pênaltis: 4 x 3")
+  })
+
   it("mostra só o resultado nos outros jogos", () => {
     expect(resultArt({ ...match, match_type: "REGULAR", winner_id: null })).toMatchObject({ title: "Fim de jogo", subtitle: "Empate" })
   })

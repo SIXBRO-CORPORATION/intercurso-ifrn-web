@@ -17,6 +17,11 @@ export function goalArt(match: MatchDetail, goal: { player: string | null; team:
   }
 }
 
+function penalties({ team1, team2 }: MatchDetail) {
+  const [a, b] = [team1?.penalty_score ?? 0, team2?.penalty_score ?? 0]
+  return a || b ? `Pênaltis: ${a} x ${b}` : undefined
+}
+
 /** Resultado; a final vira a arte de título. */
 export function resultArt(match: MatchDetail): Art {
   const volley = isVolleyMatch(match)
@@ -30,5 +35,6 @@ export function resultArt(match: MatchDetail): Art {
     band: champion ? "CAMPEÃ" : undefined,
     subtitle: winner?.name ?? "Empate",
     score: { teams: teams(match), values },
+    footer: penalties(match),
   }
 }

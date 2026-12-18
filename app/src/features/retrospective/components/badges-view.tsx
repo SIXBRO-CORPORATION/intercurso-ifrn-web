@@ -75,7 +75,7 @@ export function BadgesView() {
                     <span>{badge.current} de {badge.target}</span>
                   </p>
                   <progress className="h-2 w-full accent-live" value={badge.current} max={badge.target} aria-label={badgeName(badge.key, gender)} />
-                  <p className="type-small text-muted-foreground">{BADGE_HINTS[badge.key]} Falta {badge.target - badge.current}.</p>
+                  <p className="type-small text-muted-foreground">{BADGE_HINTS[badge.key]} {badge.target - badge.current === 1 ? "Falta" : "Faltam"} {badge.target - badge.current}.</p>
                 </Card>
               </li>
             ))}

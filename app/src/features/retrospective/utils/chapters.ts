@@ -66,14 +66,16 @@ export function chapters(campus: Campus, mine: Mine, gender: Gender): Chapter[] 
 
   const { ranking, moment } = athlete
   const games = athlete.matches.map((m) => `${m.opponent}: ${m.score}`)
-  const stats = [plural(athlete.goals, "gol", "gols"), plural(athlete.wins, "vitória", "vitórias"), plural(athlete.titles, "título", "títulos")]
+  const stats = [plural(athlete.goals, "gol ou ponto", "gols e pontos"), plural(athlete.wins, "vitória", "vitórias"), plural(athlete.titles, "título", "títulos")]
   const first = ranking.around[0]
+  // Vôlei não tem relógio: o minuto vem zerado.
+  const minute = moment?.minute ? `${moment.minute}'` : undefined
   return [
     opening(`${athlete.team}, ${athlete.modality}.`),
     { id: "games", eyebrow: "Seus jogos", title: "Você jogou", big: String(athlete.matches.length), text: `${plural(athlete.wins, "vitória", "vitórias")}.`, lines: games },
     { id: "goals", eyebrow: "Seus gols", title: "Você marcou", big: String(athlete.goals), text: "gols e pontos na temporada." },
     ...(moment
-      ? [{ id: "moment", eyebrow: "O momento", title: moment.title, big: `${moment.minute}'`, text: moment.viewers ? plural(moment.viewers, "pessoa viu ao vivo", "pessoas viram ao vivo") + " pelo app." : "O lance mais importante da sua temporada.", art: { tone: "white" as const, tag: season, title: `${moment.minute}'`, subtitle: moment.title } }]
+      ? [{ id: "moment", eyebrow: "O momento", title: moment.title, big: minute, text: moment.viewers ? plural(moment.viewers, "pessoa viu ao vivo", "pessoas viram ao vivo") + " pelo app." : "O lance mais importante da sua temporada.", art: { tone: "white" as const, tag: season, title: minute ?? "O momento", subtitle: moment.title } }]
       : []),
     ...(styleChapter ? [styleChapter] : []),
     champions,

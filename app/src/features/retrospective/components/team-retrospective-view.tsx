@@ -27,7 +27,7 @@ export function TeamRetrospectiveView({ id }: { id: string }) {
     { title: "A origem", lines: [team.created_at ? `Começou em ${DAY.format(new Date(team.created_at))}.` : "Começou com um convite.", team.members.join(", ")] },
     { title: "Os jogos", lines: team.matches.map((m) => `${m.final ? "Final: " : ""}${m.opponent}, ${m.score}`) },
     { title: "Quem marcou", lines: scorers },
-    { title: "A foto final", lines: [`${team.members.length} no time, ${team.wins} vitórias${team.champion ? " e 1 taça" : ""}.`] },
+    { title: "A foto final", lines: [`${team.members.length} no time, ${team.wins} ${team.wins === 1 ? "vitória" : "vitórias"}${team.champion ? " e 1 taça" : ""}.`] },
   ]
 
   return (
@@ -43,7 +43,7 @@ export function TeamRetrospectiveView({ id }: { id: string }) {
         {parts.map((part) => (
           <Card key={part.title} className="space-y-2 p-5">
             <h2 className="type-h3">{part.title}</h2>
-            {part.lines.length ? part.lines.map((line) => <p key={line}>{line}</p>) : <p className="text-muted-foreground">Sem registro.</p>}
+            {part.lines.length ? part.lines.map((line, position) => <p key={`${position}-${line}`}>{line}</p>) : <p className="text-muted-foreground">Sem registro.</p>}
           </Card>
         ))}
       </div>

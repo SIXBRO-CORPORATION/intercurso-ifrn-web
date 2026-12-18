@@ -19,7 +19,7 @@ export function StoryPlayer({ chapters, onClose }: { chapters: Chapter[]; onClos
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       // Diálogo aberto por cima cuida das próprias teclas.
-      if (document.querySelector("[role=dialog]")) return
+      if (event.defaultPrevented || document.querySelector("[role=dialog]")) return
       if (event.key === "ArrowRight") move(1)
       else if (event.key === "ArrowLeft") move(-1)
       else if (event.key === "Escape") onClose()
@@ -56,8 +56,8 @@ export function StoryPlayer({ chapters, onClose }: { chapters: Chapter[]; onClos
         <p className="text-muted-foreground">{chapter.text}</p>
         {chapter.lines && (
           <ul className="space-y-1 font-semibold">
-            {chapter.lines.map((line) => (
-              <li key={line}>{line}</li>
+            {chapter.lines.map((line, position) => (
+              <li key={`${position}-${line}`}>{line}</li>
             ))}
           </ul>
         )}
