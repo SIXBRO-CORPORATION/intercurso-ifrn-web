@@ -4,13 +4,16 @@ import { Flag, Pause, Play } from "lucide-react"
 import { Button } from "@/shared/components/ui/button"
 import type { MatchDetail } from "../types/match"
 import { matchClockLimit } from "../utils/match-card"
+import { halfName } from "../utils/match-story"
 import { ConsoleCard, Kbd } from "./console-parts"
 import { LiveClock } from "./live-clock"
 
 function periodCaption(match: MatchDetail) {
   const total = match.modality_configuration?.num_periods
-  const minutes = match.modality_configuration?.period_duration_minutes
-  const current = `${match.current_period ?? 1}º tempo`
+  const period = match.current_period ?? 1
+  const overtime = !!total && period > total
+  const minutes = overtime ? match.modality_configuration?.overtime_duration_minutes : match.modality_configuration?.period_duration_minutes
+  const current = halfName(period, total)
   return minutes ? `${current}, de ${String(minutes).padStart(2, "0")}:00` : total ? `${current}, de ${total}` : current
 }
 

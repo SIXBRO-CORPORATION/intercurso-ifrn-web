@@ -291,6 +291,9 @@ function Console({ match }: { match: MatchDetail }) {
         onShootout={async () => {
           if (await runAll(endPeriodFirst(["penalty-shootout/start"]))) setDialog(null)
         }}
+        onOvertime={async () => {
+          if (await runAll(endPeriodFirst([]))) setDialog(null)
+        }}
       />
       <UndoDialog match={match} eventId={dialog === "undo" ? undoId : null} busy={correct.isPending} error={error} onClose={() => setDialog(null)} onConfirm={() => undoId && undo(undoId)} />
 

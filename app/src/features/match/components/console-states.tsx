@@ -8,6 +8,7 @@ import type { MatchDetail } from "../types/match"
 import { setSuggestion } from "../utils/match-sets"
 import { kickResults, penaltyKicks, penaltyWinner } from "../utils/match-penalties"
 import { formatClock } from "../utils/match-card"
+import { halfName } from "../utils/match-story"
 import { ConsoleCard, Kbd, SectionLabel } from "./console-parts"
 import { SetsTable } from "./match-progress"
 
@@ -16,7 +17,10 @@ type BreakProps = { match: MatchDetail; busy: boolean; onStartPeriod: () => void
 /** Intervalo: placar parado e o botão que começa o próximo tempo. */
 export function ConsoleBreak({ match, busy, onStartPeriod }: BreakProps) {
   const { team1, team2 } = match
-  const next = (match.current_period ?? 1) + 1
+  // No intervalo o backend já avançou current_period para o que vai começar.
+  const number = match.current_period ?? 2
+  const total = match.modality_configuration?.num_periods
+  const next = halfName(number, total)
   return (
     <ConsoleCard className="flex flex-col items-center gap-5 p-8 text-center">
       <span className="rounded-md bg-warning-soft px-2.5 py-1 text-xs font-extrabold tracking-wider text-warning">INTERVALO</span>
@@ -27,9 +31,9 @@ export function ConsoleBreak({ match, busy, onStartPeriod }: BreakProps) {
         {team1?.name} e {team2?.name}, {formatClock(match.clock_seconds)} jogados.
       </p>
       <Button type="button" size="lg" disabled={busy} onClick={onStartPeriod} className="h-16 w-full max-w-md rounded-2xl text-lg">
-        Começar {next}º tempo <Kbd>Espaço</Kbd>
+        Começar {next} <Kbd>Espaço</Kbd>
       </Button>
-      <p className="type-small max-w-md text-muted-foreground">A torcida vê &quot;Intervalo&quot; desde que você marcou o fim do tempo. O relógio do {next}º tempo começa no clique.</p>
+      <p className="type-small max-w-md text-muted-foreground">A torcida vê &quot;Intervalo&quot; desde que você marcou o fim do tempo. O relógio {total && number > total ? "da" : "do"} {next} começa no clique.</p>
     </ConsoleCard>
   )
 }

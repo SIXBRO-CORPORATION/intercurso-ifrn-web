@@ -44,7 +44,10 @@ function SetDots({ team, toWin }: { team: MatchTeam; toWin: number }) {
 }
 
 function shortPeriod({ current_period: period, modality_configuration: config }: MatchDetail) {
-  return period ? `${period}º${config?.num_periods === 2 ? "T" : "P"}` : null
+  if (!period) return null
+  const total = config?.num_periods
+  if (total && period > total) return `${period - total}ª PR`
+  return `${period}º${total === 2 ? "T" : "P"}`
 }
 
 function LiveStatus({ match, connected }: { match: MatchDetail; connected: boolean }) {

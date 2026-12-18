@@ -12,13 +12,14 @@ import { InlineError } from "@/shared/components/request-states"
 import { Button } from "@/shared/components/ui/button"
 import { GENDER_MODE_LABELS } from "../constants"
 import { useCreateModality } from "../hooks/use-modality-mutations"
-import { createModalityFormSchema, GENDER_MODES, SCORE_TYPES, type CreateModalityForm, type CreateModalityFormInput } from "../schemas/modality-schema"
+import { createModalityFormSchema, GENDER_MODES, SCORE_TYPES, TIEBREAK_MODES, type CreateModalityForm, type CreateModalityFormInput } from "../schemas/modality-schema"
 import { parseModalityError } from "../utils/modality-error"
 import { getStudentRuleSentence } from "../utils/modality-rules"
 
 type Name = Path<CreateModalityFormInput>
 
 const SCORE_LABELS = { GOALS: "Gols", POINTS: "Pontos", SETS: "Sets" } as const
+const TIEBREAK_LABELS = { PENALTIES: "Pênaltis", OVERTIME: "Prorrogação", NONE: "Nenhum" } as const
 const numberClass =
   "h-9 w-14 rounded-[0.625rem] bg-background px-2.5 text-center text-base font-extrabold tabular-nums outline-none focus-visible:ring-2 focus-visible:ring-ring aria-invalid:ring-2 aria-invalid:ring-danger-text disabled:text-faint"
 const segmentClass =
@@ -67,6 +68,8 @@ export function CreateModalityForm() {
       num_periods: "2",
       period_durations_minutes: "",
       score_type: "GOALS",
+      tiebreak_mode: "PENALTIES",
+      overtime_duration_minutes: "",
       points_per_set: "",
       final_set_points: "",
       sets_to_win: "",
@@ -160,7 +163,7 @@ export function CreateModalityForm() {
 
         <Section
           title="Como se joga"
-          errors={[err("score_type"), err("num_periods"), err("period_durations_minutes"), err("points_per_set"), err("final_set_points"), err("sets_to_win")]}
+          errors={[err("score_type"), err("num_periods"), err("period_durations_minutes"), err("points_per_set"), err("final_set_points"), err("sets_to_win"), err("tiebreak_mode"), err("overtime_duration_minutes")]}
         >
           <div className="flex min-h-16 flex-wrap items-center justify-between gap-4 px-4.5 py-2.5">
             <span id="modality-score-label" className="type-body font-bold">
@@ -204,6 +207,32 @@ export function CreateModalityForm() {
             {number("period_durations_minutes", "Minutos de cada tempo")}
             <span className="type-small text-muted-foreground">min</span>
           </Row>
+          {values.score_type !== "SETS" && (
+            <>
+              <div className="flex min-h-16 flex-wrap items-center justify-between gap-4 border-t border-border px-4.5 py-2.5">
+                <span className="flex flex-col gap-0.5">
+                  <span id="modality-tiebreak-label" className="type-body font-bold">
+                    Empate no mata-mata
+                  </span>
+                  <span className="type-small text-muted-foreground">Nenhum: o desempate é em quadra e entra como ponto</span>
+                </span>
+                <div role="radiogroup" aria-labelledby="modality-tiebreak-label" className="inline-flex rounded-full bg-card p-1">
+                  {TIEBREAK_MODES.map((mode) => (
+                    <label key={mode} className={segmentClass}>
+                      <input type="radio" value={mode} disabled={pending} className="sr-only" {...form.register("tiebreak_mode")} />
+                      {TIEBREAK_LABELS[mode]}
+                    </label>
+                  ))}
+                </div>
+              </div>
+              {values.tiebreak_mode === "OVERTIME" && (
+                <Row label="Cada prorrogação" hint="Repete até desempatar">
+                  {number("overtime_duration_minutes", "Minutos de cada prorrogação")}
+                  <span className="type-small text-muted-foreground">min</span>
+                </Row>
+              )}
+            </>
+          )}
           {values.score_type === "SETS" && (
             <>
               <Row label="Pontos por set">{number("points_per_set", "Pontos por set")}</Row>

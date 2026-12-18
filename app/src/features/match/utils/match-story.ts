@@ -24,7 +24,13 @@ const SCORING = new Set(["GOAL", "POINT"])
 
 /** "2º tempo" quando o jogo tem dois; "2º período" nos demais. */
 export function periodName(period: number, total: number | null | undefined) {
+  if (total && period > total) return `${period - total}ª prorrogação`
   return `${period}º ${total === 2 ? "tempo" : "período"}`
+}
+
+/** Como a mesa chama o período: "2º tempo" e, além do regulamento, "1ª prorrogação". */
+export function halfName(period: number, total: number | null | undefined) {
+  return total && period > total ? periodName(period, total) : `${period}º tempo`
 }
 
 export const scoreLabel = ([a, b]: Score) => `${a} x ${b}`
@@ -53,7 +59,7 @@ export function matchStory(match: MatchDetail) {
     else if (type === "PERIOD_END") {
       period.closed = true
       const last = total ? period.number >= total : false
-      marker(id, `${last ? `Fim do ${periodName(period.number, total)}` : "Intervalo"}, ${scoreLabel(score)}`)
+      marker(id, `${last ? `Fim ${total && period.number > total ? "da" : "do"} ${periodName(period.number, total)}` : "Intervalo"}, ${scoreLabel(score)}`)
     } else if (type === "PERIOD_START") {
       // O primeiro período já é aberto pelo início do jogo.
       if (!period.closed) continue

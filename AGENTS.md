@@ -249,6 +249,6 @@ app/
   `DELETE event/:event_id`). Iniciar e encerrar pedem segurar o botão (`hold-button.tsx`); gol, cartão e pênalti têm o aviso "Desfazer" por 5 s e Ctrl Z abre a confirmação; ambos apagam pelo `event_id` do lance mostrado, não pelo "último". O impacto de apagar
   um lance (placar antes e depois, vencedora, 2º amarelo com expulsão, set já fechado) é calculado na UI em `utils/event-impact.ts`; depois de apagar, o `correction_alert` do backend aparece na tela.
   Lacunas com o backend, deixadas de fora: motivo da correção (o `DELETE` não recebe motivo) e o histórico de correções; tarefas no Hoje e aviso à torcida; fila offline do lance; mesa atribuída a um monitor,
-  "Passar a mesa" e "pessoas seguem este jogo"; prorrogação (só há disputa de pênaltis); local ("Ginásio"); "avança à semi" no encerramento. O vencedor (`winner_id`) não muda sozinho ao apagar um lance de partida
+  "Passar a mesa" e "pessoas seguem este jogo"; local ("Ginásio"); "avança à semi" no encerramento. O desempate do mata-mata segue `tiebreak_mode` da modalidade (pênaltis, prorrogação repetida até desempatar ou ponto em quadra). O vencedor (`winner_id`) não muda sozinho ao apagar um lance de partida
   encerrada: o aviso manda conferir o chaveamento. "Corrigir" um lance é apagar e lançar de novo; não há edição.
 - Não há MSW nem Playwright instalados.

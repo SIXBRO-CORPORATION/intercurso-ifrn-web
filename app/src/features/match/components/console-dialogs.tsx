@@ -6,8 +6,9 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogTitle } f
 import type { MatchDetail } from "../types/match"
 import { eventImpact } from "../utils/event-impact"
 import { eventRow } from "../utils/event-row"
-import { minuteLabel } from "../utils/match-console"
+import { minuteLabel, tiebreakMode } from "../utils/match-console"
 import { finishResult } from "../utils/match-finish"
+import { halfName } from "../utils/match-story"
 
 import { HoldButton } from "./hold-button"
 import { Kbd } from "./console-parts"
@@ -39,7 +40,7 @@ export function FinishDialog({ match, open, busy, error, onClose, onFinish }: Fi
               {result.team1.name} <span className="tabular-nums">{result.score1} x {result.score2}</span> {result.team2.name}
             </p>
             <p className="type-small text-muted-foreground">
-              {result.winner ? `${result.winner.name} vence.` : "Sem vencedora definida."} {match.current_period ? `${match.current_period}º tempo. ` : ""}
+              {result.winner ? `${result.winner.name} vence.` : "Sem vencedora definida."} {match.current_period ? `${halfName(match.current_period, match.modality_configuration?.num_periods)}. ` : ""}
               {tally(match.timeline)}.
             </p>
           </div>
@@ -62,11 +63,18 @@ export function FinishDialog({ match, open, busy, error, onClose, onFinish }: Fi
   )
 }
 
-type TieProps = { match: MatchDetail; open: boolean; busy: boolean; error?: string | null; onClose: () => void; onShootout: () => void }
+type TieProps = { match: MatchDetail; open: boolean; busy: boolean; error?: string | null; onClose: () => void; onShootout: () => void; onOvertime: () => void }
 
-/** Mata-mata empatado: a única saída implementada é a disputa de pênaltis. */
-export function TieDialog({ match, open, busy, error, onClose, onShootout }: TieProps) {
+const TIE_HINTS: Record<string, string> = {
+  PENALTIES: "Pênaltis transformam a mesa em duas colunas de cobranças, a mesma grade que a torcida vê.",
+  OVERTIME: "Esta modalidade joga prorrogação, quantas vezes for preciso até desempatar.",
+  NONE: "Esta modalidade desempata em quadra: volte ao jogo e lance o ponto.",
+}
+
+/** Mata-mata empatado: a saída depende da regra de desempate da modalidade. */
+export function TieDialog({ match, open, busy, error, onClose, onShootout, onOvertime }: TieProps) {
   const { team1, team2 } = match
+  const mode = tiebreakMode(match)
   return (
     <Dialog open={open} onOpenChange={(next) => !next && !busy && onClose()}>
       <DialogContent layout="form" closeDisabled={busy}>
@@ -75,11 +83,18 @@ export function TieDialog({ match, open, busy, error, onClose, onShootout }: Tie
         </DialogTitle>
         <DialogDescription>Mata-mata precisa de vencedor. Como vai ser decidido?</DialogDescription>
         {error && <p role="alert" className="rounded-lg bg-danger-soft px-4 py-3 text-danger-text">{error}</p>}
-        <p className="type-small text-muted-foreground">Pênaltis transformam a mesa em duas colunas de cobranças, a mesma grade que a torcida vê.</p>
+        <p className="type-small text-muted-foreground">{TIE_HINTS[mode]}</p>
         <DialogFooter>
-          <Button type="button" size="lg" disabled={busy} onClick={onShootout}>
-            Disputa de pênaltis
-          </Button>
+          {mode === "PENALTIES" && (
+            <Button type="button" size="lg" disabled={busy} onClick={onShootout}>
+              Disputa de pênaltis
+            </Button>
+          )}
+          {mode === "OVERTIME" && (
+            <Button type="button" size="lg" disabled={busy} onClick={onOvertime}>
+              Ir para a prorrogação
+            </Button>
+          )}
           <Button type="button" variant="secondary" onClick={onClose} disabled={busy}>
             Voltar ao jogo
           </Button>

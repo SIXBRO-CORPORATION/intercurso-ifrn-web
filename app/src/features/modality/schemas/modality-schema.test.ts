@@ -16,6 +16,8 @@ const valid = {
   num_periods: "2",
   period_durations_minutes: "20",
   score_type: "GOALS",
+  tiebreak_mode: "PENALTIES",
+  overtime_duration_minutes: "",
   points_per_set: "",
   final_set_points: "",
   sets_to_win: "",
@@ -37,7 +39,16 @@ describe("createModalityFormSchema", () => {
       num_periods: 2,
       period_durations_minutes: 20,
       score_type: "GOALS",
+      tiebreak_mode: "PENALTIES",
     })
+  })
+
+  it("só envia a duração na prorrogação, e sets não têm desempate", () => {
+    expect(issues({ tiebreak_mode: "OVERTIME" })).toHaveProperty("overtime_duration_minutes")
+    expect(createModalityFormSchema.parse({ ...valid, tiebreak_mode: "OVERTIME", overtime_duration_minutes: "5" })).toMatchObject({ overtime_duration_minutes: 5 })
+    const sets = createModalityFormSchema.parse({ ...valid, tiebreak_mode: "OVERTIME", score_type: "SETS", points_per_set: "25", final_set_points: "15", sets_to_win: "2" })
+    expect(sets.tiebreak_mode).toBe("NONE")
+    expect(sets).not.toHaveProperty("overtime_duration_minutes")
   })
 
   it("exige nome, tamanhos e configuração da partida", () => {
@@ -118,7 +129,7 @@ describe("respostas do backend", () => {
       min_male_members: null,
       min_female_members: null,
       active: true,
-      configuration: { num_periods: 2, period_durations_minutes: 20, score_type: "GOALS", metadata: null },
+      configuration: { num_periods: 2, period_durations_minutes: 20, score_type: "GOALS", tiebreak_mode: "PENALTIES", metadata: null },
       message: "Modalidade cadastrada com sucesso!",
     }
     expect(createdModalityResponseSchema.parse({ data }).data.modality_id).toBe("m1")
