@@ -124,7 +124,7 @@ Fonte da verdade é `route-registry.ts`; esta tabela é só atalho. Ao mexer em 
 | `season` | temporadas, período de inscrição | `index.ts` | `hooks/use-active-season.ts`, `utils/registration-state.ts`, `utils/create-season.ts` |
 | `shell` | layout autenticado, navegação (menu do aluno e, nas rotas MONITOR, o do monitor), perfil | — | `components/app-shell.tsx`, `constants/nav.ts` |
 | `team` | equipes, criação (nova equipe e convite), convite | `index.ts` | `components/create-team-view.tsx`, `hooks/use-create-team.ts`, `repositories/team-repository.ts` |
-| `users` | dados do próprio usuário (sessão); criação e edição pelo admin | `index.ts` | `hooks/use-my-profile.ts`, `utils/profile-fields.ts`, `repositories/user-repository.ts` |
+| `users` | dados do próprio usuário (sessão); listagem, busca, criação e edição pelo admin | `index.ts` | `hooks/use-my-profile.ts`, `utils/profile-fields.ts`, `repositories/user-repository.ts` |
 
 Infra e utilidades transversais:
 
@@ -197,8 +197,7 @@ app/
 - Pastas com apenas `.gitkeep` são reservadas e sem código: `core/http`, `core/errors`, `config`,
   `constants`, `infrastructure/http`, `shared/hooks`, `shared/models`, `shared/types`, `styles`,
   `app/api`.
-- No domínio `users`, o perfil só lê a sessão; a administração (`/usuarios`) cria e edita por id, sem listagem
-  nem busca (dependem do backend#82). Do protótipo, ainda não há telas de
+- No domínio `users`, o perfil só lê a sessão; a administração (`/usuarios`) lista, busca, cria e edita. Do protótipo, ainda não há telas de
   cadastro de modalidade, edição de chaveamento, detalhe/análise de equipe e convite; os itens de menu
   correspondentes entram em `features/shell/constants/nav.ts` junto com as rotas.
 - A criação de equipe é um modo da própria `/equipes` (`create-team-view.tsx`: "Nova equipe" e, depois, "Chamar o time"), sem rota própria. O link

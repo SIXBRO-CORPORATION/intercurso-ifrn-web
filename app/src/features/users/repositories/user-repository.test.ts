@@ -1,7 +1,7 @@
 import { AxiosError, type InternalAxiosRequestConfig } from "axios"
 import { beforeEach, describe, expect, it } from "vitest"
 import { api } from "@/lib/axios"
-import { createUser, updateUser } from "./user-repository"
+import { createUser, listUsers, updateUser } from "./user-repository"
 
 // Formato de UserResponse do backend.
 const user = {
@@ -46,5 +46,28 @@ describe("user repository", () => {
     await expect(updateUser({ user_id: "u1" })).rejects.toThrow()
     status = 400
     await expect(createUser({ name: "a", cpf: "1", matricula: "1", role: "ADMIN" })).rejects.toThrow()
+  })
+})
+
+describe("listUsers", () => {
+  const signal = new AbortController().signal
+  const page = { items: [user], total: 21, page: 2, size: 20 }
+
+  it("envia só os filtros preenchidos, com a busca aparada", async () => {
+    reply = { data: page }
+    const result = await listUsers({ q: "  maria ", role: "MONITOR", active: "false", atleta: "", page: 2 }, signal)
+    expect(calls[0].url).toBe("/api/user/")
+    expect(calls[0].params).toEqual({ q: "maria", role: "MONITOR", active: "false", page: 2, size: 20 })
+    expect(calls[0].signal).toBe(signal)
+    expect(result.total).toBe(21)
+    expect(result.items[0].matricula).toBe("20231011")
+  })
+
+  it("rejeita resposta inválida e repassa erro HTTP", async () => {
+    const filters = { q: "", role: "", active: "", atleta: "", page: 1 } as const
+    reply = { data: { ...page, total: "21" } }
+    await expect(listUsers(filters, signal)).rejects.toThrow()
+    status = 403
+    await expect(listUsers(filters, signal)).rejects.toThrow()
   })
 })
