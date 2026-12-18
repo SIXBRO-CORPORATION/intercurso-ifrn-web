@@ -58,7 +58,7 @@ describe("AppShell", () => {
     renderShell()
 
     const monitorNav = within(screen.getByRole("navigation", { name: "Navegação do monitor" }))
-    expect(monitorNav.getAllByRole("link").map((link) => link.textContent)).toEqual(["Inscrições", "Chaves", "Temporada", "Modalidades"])
+    expect(monitorNav.getAllByRole("link").map((link) => link.textContent)).toEqual(["Hoje", "Inscrições", "Chaves", "Temporada", "Modalidades"])
     expect(monitorNav.getByRole("link", { name: "Temporada" }).getAttribute("aria-current")).toBe("page")
     expect(screen.getByText("MONITOR")).toBeTruthy()
     expect(screen.getAllByRole("link", { name: /Ver como aluno/ })[0].getAttribute("href")).toBe("/partidas")

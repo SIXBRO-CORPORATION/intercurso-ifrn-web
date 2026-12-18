@@ -101,6 +101,7 @@ Padrões de nome (dentro de `app/src/features/<f>/`):
 | `matches` | `/partidas` | público | `(public)/partidas` | `match/components/match-list-view.tsx` |
 | `match` | `/partidas/:id` | público | `(public)/partidas/[id]` | `match/components/match-detail-view.tsx` |
 | `bracket` | `/chaveamento` | público | `(public)/chaveamento` | `bracket/components/bracket-view.tsx` |
+| `monitorMatches` | `/hoje` | MONITOR | `(dashboard)/hoje` | `match/components/monitor-match-list-view.tsx` ("Hoje": partidas da temporada ativa por dia, modalidade e situação; cada linha abre a partida) |
 | `createBracket` | `/chaveamento/novo` | MONITOR | `(dashboard)/chaveamento/novo` | `bracket/components/create-bracket-view.tsx` ("Chaves": modalidades e, depois, o formato) |
 | `manageModalities` | `/modalidades/gerenciar` | MONITOR | `(dashboard)/modalidades/gerenciar` | `modality/components/modality-admin-view.tsx` |
 | `createModality` | `/modalidades/nova` | MONITOR | `(dashboard)/modalidades/nova` | `modality/components/create-modality-form.tsx` |
@@ -229,8 +230,12 @@ app/
   `intercurso.app/c/…` do design ainda não têm dado ou endpoint. O `invite_token` só chega ao dono e ao monitor, então o convite não aparece para integrantes.
 - A barra lateral do aluno tem Jogos, Tabela, Atividade e Você, mais a seção "Minhas equipes" (cada equipe abre a sala). Início e Modalidades (catálogo do
   aluno), do design, não têm rota nem tela.
-- Nas rotas de acesso MONITOR, o `AppShell` troca para o menu do monitor (`MONITOR_NAV`: Inscrições, Chaves, Temporada,
-  Modalidades, selo MONITOR e "Ver como aluno"). Hoje, do design, ainda não tem tela nem item.
+- Nas rotas de acesso MONITOR, o `AppShell` troca para o menu do monitor (`MONITOR_NAV`: Hoje, Inscrições, Chaves, Temporada,
+  Modalidades, selo MONITOR e "Ver como aluno").
+- Hoje (`/hoje`, fluxo M1 do design, `monitor-match-list-view.tsx`): ao vivo, "A seguir" (card da próxima), "Depois" e "Encerradas", com o painel "Seu dia". Os filtros
+  de dia, modalidade e situação (na URL) não existem no design e seguem o padrão da lista pública. Cada linha e o botão "Abrir a mesa" levam à partida pública
+  (`/partidas/:id`), porque o console da partida (mesa) ainda não tem rota nem tela. Lacunas com o backend: local ("Ginásio"), times aprovados e nº de atletas,
+  mesa/monitor atribuído a cada partida ("na sua mesa") e o aviso "Antes das 14:00" (atleta suspensa, partidas sem horário) não vêm na partida e ficaram de fora.
 - Inscrições (fluxo M3 do design): a fila (`useReviewQueue`) lista as equipes da temporada ativa e busca o detalhe de cada enviada, porque a lista não traz
   doações nem gênero. "Prontas" e "travadas" vêm de `utils/team-review.ts` (integrantes, doações e cota de gênero da modalidade mista). Lacunas com o backend:
   frequência SUAP e matrícula (colunas e linha do checklist do design), `donation_confirmed_by/at` no `TeamMemberResponse`, `can_approve`/`approve_blocked_reason`
