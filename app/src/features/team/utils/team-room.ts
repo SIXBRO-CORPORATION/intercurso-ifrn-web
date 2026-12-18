@@ -136,3 +136,19 @@ export function daysLeftLabel(value: string | null | undefined, now: Date) {
     if (days < 1) return null
     return days === 1 ? "falta 1 dia" : `faltam ${days} dias`
 }
+
+/** "sex", "sáb": três letras do dia da semana. */
+const weekday = (date: Date) => format(date, "EEEE", { locale: ptBR }).slice(0, 3)
+
+/** "sex, 12 dez, 23:59": prazo curto para o subtítulo do monitor. */
+export function shortDeadlineLabel(value: string | null | undefined) {
+    const date = toDate(value)
+    if (!date) return null
+    return `${weekday(date)}, ${format(date, "d MMM, HH:mm", { locale: ptBR }).replaceAll(".", "")}`
+}
+
+/** "ter, 9 dez": dia do envio da equipe. */
+export function shortDayLabel(value: string | null | undefined) {
+    const date = toDate(value)
+    return date ? `${weekday(date)}, ${format(date, "d MMM", { locale: ptBR }).replaceAll(".", "")}` : null
+}

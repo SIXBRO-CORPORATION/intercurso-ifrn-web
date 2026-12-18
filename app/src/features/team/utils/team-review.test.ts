@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest"
 import type { TeamDetail } from "../schemas/team-detail-schema"
+import { shortDayLabel, shortDeadlineLabel } from "./team-room"
 import { getApproveBlockReason, getChecklist, getDonationCount, getQueueEntry, getQuotaProblem } from "./team-review"
 
 const member = (id: string, name: string, gender: string, has_donated = true) => ({ user_id: id, name, photo: null, has_donated, joined_at: null, gender })
@@ -66,5 +67,13 @@ describe("getChecklist e getApproveBlockReason", () => {
 
     it("sem a modalidade, só as doações contam", () => {
         expect(getChecklist(makeTeam([member("a", "A", "MALE")]), null).map((item) => item.key)).toEqual(["donations"])
+    })
+})
+
+describe("rótulos de data", () => {
+    it("abrevia o dia da semana em três letras", () => {
+        expect(shortDeadlineLabel("2026-12-11T23:59:00")).toBe("sex, 11 dez, 23:59")
+        expect(shortDayLabel("2026-12-09T10:00:00")).toBe("qua, 9 dez")
+        expect(shortDayLabel(null)).toBeNull()
     })
 })
