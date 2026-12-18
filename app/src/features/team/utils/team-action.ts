@@ -54,9 +54,9 @@ export function getActionCopy(action: TeamAction, teamName: string, owner?: Pick
             }
         case "returnToDraft":
             return {
-                title: "Voltar a equipe para rascunho?",
-                description: "A equipe sai da análise e o convite volta a funcionar. Para entrar no campeonato, você precisa enviar de novo.",
-                confirm: "Voltar para rascunho",
+                title: "Reabrir o time?",
+                description: "O link de convite volta a funcionar. Ajuste quem precisar e inscreva de novo: as doações voltam a pendente e são confirmadas outra vez.",
+                confirm: "Reabrir o time",
                 danger: false,
             }
     }

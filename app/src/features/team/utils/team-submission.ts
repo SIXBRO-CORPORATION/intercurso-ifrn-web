@@ -62,9 +62,9 @@ export function getSubmitPermission(team: TeamDetail, viewer: TeamViewer, rule: 
     return reason ? { state: "blocked", reason } : { state: "allowed" }
 }
 
-/** Voltar ao rascunho: só o dono, com a equipe em análise, e se o backend não disse que não. */
+/** Reabrir o time: só o dono, com a equipe em análise ou com ajuste pedido, e se o backend não disse que não. */
 export function getReturnToDraftPermission(team: Pick<TeamDetail, "status" | "owner_id" | "can_return_to_draft">, viewer: TeamViewer): Permission {
-    if (team.status !== "SUBMITTED" || !isOwner(team, viewer) || team.can_return_to_draft === false) return { state: "hidden" }
+    if ((team.status !== "SUBMITTED" && team.status !== "REJECTED") || !isOwner(team, viewer) || team.can_return_to_draft === false) return { state: "hidden" }
     return { state: "allowed" }
 }
 
@@ -91,3 +91,12 @@ export const SUBMIT_CONSEQUENCES = [
     { title: "Cada uma faz a doação", description: "1 kg de alimento não perecível." },
     { title: "A organização aprova", description: "Com as doações e a frequência mínima de todas em dia." },
 ] as const
+
+/** Quem ainda não doou, na ordem da equipe. */
+export const getPendingDonors = (team: Pick<TeamDetail, "members">) => team.members.filter((member) => !member.has_donated)
+
+/** "Julia, Marina e Sofia"; sem ninguém, nada. */
+export function joinNames(names: string[]) {
+    if (names.length < 2) return names[0] ?? ""
+    return `${names.slice(0, -1).join(", ")} e ${names[names.length - 1]}`
+}

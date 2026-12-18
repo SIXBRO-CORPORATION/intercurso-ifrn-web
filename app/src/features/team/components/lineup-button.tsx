@@ -10,7 +10,7 @@ import { Button } from "@/shared/components/ui/button"
 import { getTeamRoster } from "../repositories/team-repository"
 import type { TeamSummary } from "../schemas/team-schema"
 
-export function LineupButton({ team }: { team: TeamSummary }) {
+export function LineupButton({ team }: { team: Pick<TeamSummary, "team_id" | "modality_name"> }) {
   const [open, setOpen] = useState(false)
   const roster = useQuery({ queryKey: ["teams", "roster", team.team_id], queryFn: ({ signal }) => getTeamRoster(team.team_id, signal), enabled: open })
 
