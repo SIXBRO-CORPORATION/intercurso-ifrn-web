@@ -69,8 +69,9 @@ describe("arte do convite", () => {
     })
 
     it("monta a mensagem com o que falta", () => {
-        expect(inviteMessage("Química", "Handebol feminino", 2)).toBe("Bora fechar o handebol feminino da Química? Faltam 2. Entra pelo link:")
-        expect(inviteMessage("Química", "Vôlei", 0)).toBe("Bora fechar o vôlei da Química? Entra pelo link:")
+        expect(inviteMessage("Química", "Handebol feminino", 2, "sexta")).toBe("Bora fechar o handebol da Química? Faltam 2 e as inscrições vão até sexta. Entra pelo link 👇")
+        expect(inviteMessage("Química", "Vôlei misto", 2)).toBe("Bora fechar o vôlei da Química? Faltam 2. Entra pelo link 👇")
+        expect(inviteMessage("Química", "Vôlei", 0)).toBe("Bora fechar o vôlei da Química? Entra pelo link 👇")
     })
 })
 
