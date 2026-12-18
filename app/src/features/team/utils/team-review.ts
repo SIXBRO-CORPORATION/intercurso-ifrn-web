@@ -71,3 +71,19 @@ export function getQueueEntry(team: TeamDetail, rule: ReviewRule): QueueEntry {
     if (team.can_approve === false) return { kind: "blocked", text: team.approve_blocked_reason || "Aprovação bloqueada" }
     return { kind: "ready" }
 }
+
+/** Motivos prontos do pedido de ajuste: o rótulo vira chip e o texto preenche a mensagem. */
+export const REJECT_PRESETS = [
+    { label: "Frequência abaixo de 75%", message: "Há integrante com frequência abaixo de 75%. Substitua ou aguarde a atualização do SUAP." },
+    { label: "Doação não entregue", message: "Há doações não entregues. Confirme com a organização e reenvie." },
+    { label: "Cota de gênero", message: "A equipe não cumpre a cota de gênero da modalidade. Ajuste os integrantes e reenvie." },
+    { label: "Nome inadequado", message: "O nome da equipe é inadequado. Escolha outro e reenvie." },
+] as const
+
+/** Erro de campo do motivo, ou null quando está dentro de 1 a 500 caracteres. */
+export function getRejectReasonError(reason: string) {
+    const length = reason.trim().length
+    if (length === 0) return "Escreva o motivo para a equipe saber o que ajustar."
+    if (length > REJECT_REASON_MAX) return `Use no máximo ${REJECT_REASON_MAX} caracteres.`
+    return null
+}
