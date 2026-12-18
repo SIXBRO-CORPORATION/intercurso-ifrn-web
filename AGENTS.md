@@ -113,7 +113,8 @@ Padrões de nome (dentro de `app/src/features/<f>/`):
 | `badges` | `/conquistas` | USER | `(dashboard)/conquistas` | `retrospective/components/badges-view.tsx` |
 | `myTeams` | `/equipes` | USER | `(dashboard)/equipes` | `team/components/my-teams-view.tsx` |
 | `createTeam` | `/equipes/nova` | USER | `(dashboard)/equipes/nova` | `team/components/new-team-view.tsx` (carrega temporada e equipes; monta `create-team-view.tsx`: "Nova equipe" e, depois, "Chamar o time") |
-| `team` | `/equipes/:id` | USER | `(dashboard)/equipes/[id]` | `team/components/team-detail-view.tsx` (jogadores, capitão, remoção, saída, exclusão e convite com QR Code) |
+| `team` | `/equipes/:id` | USER | `(dashboard)/equipes/[id]` | `team/components/team-detail-view.tsx` (sala da equipe: montando, fechado, em análise, aprovada, ajuste) |
+| `teamCall` | `/equipes/:id/convite` | USER | `(dashboard)/equipes/[id]/convite` | `team/components/team-call-view.tsx` ("Chamar o time": arte, mensagem, link, story, QR e novo convite) |
 | `teamInvite` | `/convite/:token` | USER | `(dashboard)/convite/[token]` | `team/components/team-invite-view.tsx` (visitante vai ao login e volta ao convite) |
 | `profile` | `/perfil` | USER | `(dashboard)/perfil` | `shell/components/profile-view.tsx` |
 | `activity` | `/atividade` | USER | `(dashboard)/atividade` | `notifications/components/activity-view.tsx` |
@@ -209,13 +210,19 @@ app/
   em diálogos. O protótipo não tem essa tela: ela segue o desenho das demais telas do monitor. Do protótipo, ainda não há telas de
   cadastro de modalidade, edição de chaveamento, detalhe/análise de equipe; os itens de menu
   correspondentes entram em `features/shell/constants/nav.ts` junto com as rotas.
-- A criação de equipe tem rota própria, `/equipes/nova` (`new-team-view.tsx` monta `create-team-view.tsx`: "Nova equipe" e, depois, "Chamar o time"); o botão "Criar equipe" de `/equipes` leva a ela. O link
-  de convite gerado por `buildInviteUrl` (`href("teamInvite", { token })`, `/convite/:token`) abre
-  `team-invite-view.tsx`; ainda não há página da equipe, então "ir para a equipe" leva a `/equipes`. Cada linha de "Minhas equipes" abre `/equipes/:id` (`team-detail-view.tsx`); as ações de gestão por papel e status ficam em `utils/team-permissions.ts`.
-- O envio da equipe para análise (`PATCH /api/team/:id/submit`) e o retorno ao rascunho (`/return-to-draft`) vivem na tela
-  da equipe (`team-submission-panel.tsx`, `team-submit-dialog.tsx`). O bloqueio é calculado em `utils/team-submission.ts` com a
-  regra da modalidade, o gênero dos integrantes e o período de inscrições; `can_submit`, `submit_blocked_reason`,
+- A criação de equipe tem rota própria, `/equipes/nova` (`new-team-view.tsx` monta `create-team-view.tsx`: "Nova equipe"); ao criar, vai para
+  "Chamar o time" (`/equipes/:id/convite`, reabrível pela sala). O link de convite (`buildInviteUrl`, `/convite/:token`) abre `team-invite-view.tsx`.
+  A sala (`team-detail-view.tsx`) segue o design: `team-room-header`, `team-progress`, `team-members-list` (menu por integrante), `team-invite-panel`
+  (convite compacto), `team-activity` e, depois da inscrição, `team-review-panels` (doações, aprovada, ajuste). Regras puras em `utils/team-room.ts`.
+- O envio da equipe (`PATCH /api/team/:id/submit`) parte do botão "Inscrever equipe" da sala (`team-submit-dialog.tsx`). O bloqueio é calculado em
+  `utils/team-submission.ts` com a regra da modalidade, o gênero dos integrantes e o período de inscrições; `can_submit`, `submit_blocked_reason`,
   `rejection_reason` e `can_return_to_draft` do detalhe são opcionais e complementam a regra local (nomes a confirmar com o backend).
+- "Montando" e "Fechado" não existem na API: o rascunho vira "Fechado" na UI quando atinge o mínimo da modalidade (`getRoomPhase`). `REJECTED` aparece
+  como "Precisa de ajuste" e "Reabrir o time" usa `PATCH /api/team/:id/return-to-draft` (a confirmar com o backend para o status REJECTED).
+- A atividade da sala é derivada de `joined_at`; a API não traz troca de capitã. Frequência (SUAP), prazo da doação, "Lembrar quem falta" e o link curto
+  `intercurso.app/c/…` do design ainda não têm dado ou endpoint. O `invite_token` só chega ao dono e ao monitor, então o convite não aparece para integrantes.
+- A barra lateral do aluno tem Jogos, Tabela, Atividade e Você, mais a seção "Minhas equipes" (cada equipe abre a sala). Início e Modalidades (catálogo do
+  aluno), do design, não têm rota nem tela.
 - Nas rotas de acesso MONITOR, o `AppShell` troca para o menu do monitor (`MONITOR_NAV`: Chaves, Temporada,
   Modalidades, selo MONITOR e "Ver como aluno"). Hoje e Inscrições, do design, ainda não têm tela nem item.
 - Não há MSW nem Playwright instalados.
