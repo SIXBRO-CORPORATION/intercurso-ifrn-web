@@ -4,6 +4,8 @@ import { useState } from "react"
 import Link from "next/link"
 import { CalendarClock, DoorOpen, LockKeyhole, Trash2 } from "lucide-react"
 import { href } from "@/core/routes/route-registry"
+import { useModalities } from "@/features/modality"
+import { useActiveSeason, useRegistrationOpen } from "@/features/season"
 import { useAuth } from "@/features/auth/contexts/auth-context"
 import { Page } from "@/shared/components/page"
 import { ErrorState, ListSkeleton } from "@/shared/components/request-states"
@@ -20,6 +22,8 @@ import { getDeletePermission, getInvitePermission, getLeavePermission, type Perm
 import { TeamActionDialog } from "./team-action-dialog"
 import { TeamInvitePanel } from "./team-invite-panel"
 import { TeamMembersList } from "./team-members-list"
+import { TeamSubmissionPanel } from "./team-submission-panel"
+import { TeamSubmitDialog } from "./team-submit-dialog"
 
 const BACK = { label: "Minhas equipes", href: href("myTeams") }
 const LOADING_LABEL = "Carregando a equipe…"
@@ -82,6 +86,13 @@ function LeaveOrDelete({ permission, label, icon, danger, reasonId, onClick }: L
 
 function TeamDetailContent({ team, viewer }: { team: TeamDetail; viewer: TeamViewer }) {
     const [action, setAction] = useState<TeamAction | null>(null)
+    const [submitting, setSubmitting] = useState(false)
+    const season = useActiveSeason()
+    const modalities = useModalities()
+    const seasonOpen = useRegistrationOpen(season.data)
+    // Sem a temporada carregada não dá para afirmar que fechou: o backend valida o envio de qualquer forma.
+    const registrationOpen = !season.isSuccess || seasonOpen
+    const rule = modalities.data?.find((modality) => modality.modality_id === team.modality_id)
     const leave = getLeavePermission(team, viewer)
     const remove = getDeletePermission(team, viewer)
     const invite = getInvitePermission(team, viewer)
@@ -90,6 +101,14 @@ function TeamDetailContent({ team, viewer }: { team: TeamDetail; viewer: TeamVie
     return (
         <Page title={team.name} subtitle={subtitle || undefined} back={BACK} badge={<Badge variant={TEAM_STATUS_VARIANTS[team.status]}>{TEAM_STATUS_LABELS[team.status]}</Badge>}>
             <NextMatch team={team} />
+            <TeamSubmissionPanel
+                team={team}
+                viewer={viewer}
+                rule={rule}
+                registrationOpen={registrationOpen}
+                onSubmit={() => setSubmitting(true)}
+                onReturnToDraft={() => setAction({ kind: "returnToDraft" })}
+            />
             <div className="flex flex-wrap items-start gap-8">
                 <div className="min-w-0 flex-[1_1_30rem]">
                     <TeamMembersList team={team} viewer={viewer} onAction={setAction} />
@@ -106,6 +125,7 @@ function TeamDetailContent({ team, viewer }: { team: TeamDetail; viewer: TeamVie
                     <LeaveOrDelete permission={remove} label="Excluir equipe" icon={<Trash2 aria-hidden />} danger reasonId="team-delete-reason" onClick={() => setAction({ kind: "delete" })} />
                 </div>
             )}
+            {submitting && <TeamSubmitDialog team={team} registrationOpen={registrationOpen} onClose={() => setSubmitting(false)} />}
             {action && <TeamActionDialog key={action.kind} teamId={team.team_id} teamName={team.name} action={action} onClose={() => setAction(null)} />}
         </Page>
     )

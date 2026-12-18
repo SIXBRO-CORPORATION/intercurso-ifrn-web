@@ -9,6 +9,8 @@ export const teamMemberSchema = z.object({
     /** Doação do integrante; ausente é tratado como pendente. */
     has_donated: z.boolean().nullish().transform((value) => value ?? false),
     joined_at: z.string().nullish(),
+    /** "MALE" ou "FEMALE"; a regra da modalidade mista conta por aqui. */
+    gender: z.string().nullish(),
 })
 
 export const teamNextMatchSchema = z.object({
@@ -30,6 +32,14 @@ export const teamDetailSchema = z.object({
     captain_id: z.string().nullish(),
     max_members: z.number().int().nullish(),
     invite_token: z.string().nullish(),
+    submitted_at: z.string().nullish(),
+    /** Motivo informado pelo monitor ao rejeitar; só faz sentido com `status` REJECTED. */
+    rejection_reason: z.string().nullish(),
+    /** O backend diz se a equipe pode ser submetida e, se não, por quê. Ausente = decide a regra local. */
+    can_submit: z.boolean().nullish(),
+    submit_blocked_reason: z.string().nullish(),
+    /** Ausente = o dono pode tentar; o backend recusa com mensagem se não puder. */
+    can_return_to_draft: z.boolean().nullish(),
     next_match: teamNextMatchSchema.nullish(),
     members: z.array(teamMemberSchema).nullish().transform((value) => value ?? []),
 })

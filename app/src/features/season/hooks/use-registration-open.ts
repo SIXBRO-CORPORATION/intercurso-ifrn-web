@@ -10,7 +10,10 @@ export function useRegistrationOpen(season: Season | null | undefined) {
   const [open, setOpen] = useState(() => getRegistrationState(season, new Date()).open)
 
   useEffect(() => {
-    const id = setInterval(() => setOpen(getRegistrationState(season, new Date()).open), CHECK_INTERVAL_MS)
+    // Roda já ao receber a temporada: sem isso, o valor do primeiro render (sem temporada) valeria até o 1º intervalo.
+    const check = () => setOpen(getRegistrationState(season, new Date()).open)
+    check()
+    const id = setInterval(check, CHECK_INTERVAL_MS)
     return () => clearInterval(id)
   }, [season])
 
