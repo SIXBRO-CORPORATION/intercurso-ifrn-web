@@ -29,7 +29,7 @@ Regras para criar e estilizar componentes. Estrutura de pastas em `ARCHITECTURE.
 | `aliases.lib` / `hooks` | `@/lib` / `@/shared/hooks` |
 | `aliases.utils` | `@/lib/utils` |
 
-Divergências conhecidas (atenção ao usar a CLI):
+Atenção ao usar a CLI:
 
 - O helper `cn` é `export { cn } from "cn"` em `src/lib/utils.ts` (pacote npm `cn`). Importar sempre de
   `@/lib/utils`, inclusive nos componentes gerados pela CLI (`aliases.utils` já aponta para lá).
