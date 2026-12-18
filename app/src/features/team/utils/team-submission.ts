@@ -84,3 +84,10 @@ export const SUBMITTED_NEXT_STEPS = [
     "O monitor analisa a equipe e aprova ou rejeita.",
     "Aprovada, a equipe entra no campeonato.",
 ] as const
+
+/** O que muda ao inscrever. O prazo da doação não vem da API, por isso não entra no texto. */
+export const SUBMIT_CONSEQUENCES = [
+    { title: "O time fica fechado", description: "O link de convite para de funcionar e ninguém entra nem sai." },
+    { title: "Cada uma faz a doação", description: "1 kg de alimento não perecível." },
+    { title: "A organização aprova", description: "Com as doações e a frequência mínima de todas em dia." },
+] as const
