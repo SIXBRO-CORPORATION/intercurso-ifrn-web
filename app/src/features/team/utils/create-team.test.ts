@@ -5,8 +5,11 @@ import {
     inviteDeadlineLabel,
     inviteMessage,
     membersInsideLabel,
+    modalityOptionLabel,
+    nameConflictMessage,
     missingMembers,
     parseCreateTeamError,
+    suggestTeamName,
     validateTeamPhoto,
 } from "./create-team"
 
@@ -68,5 +71,42 @@ describe("arte do convite", () => {
     it("monta a mensagem com o que falta", () => {
         expect(inviteMessage("Química", "Handebol feminino", 2)).toBe("Bora fechar o handebol feminino da Química? Faltam 2. Entra pelo link:")
         expect(inviteMessage("Química", "Vôlei", 0)).toBe("Bora fechar o vôlei da Química? Entra pelo link:")
+    })
+})
+
+describe("modalityOptionLabel", () => {
+    const handball = { min_members: 7, max_members: 14, gender_mode: "FEMALE" }
+
+    it("mostra o tamanho e quantas equipes já existem", () => {
+        expect(modalityOptionLabel(handball, 3)).toBe("7 a 14 atletas, 3 equipes até agora")
+        expect(modalityOptionLabel(handball, 1)).toBe("7 a 14 atletas, 1 equipe até agora")
+    })
+
+    it("sem a contagem, mostra só o tamanho", () => {
+        expect(modalityOptionLabel(handball, null)).toBe("7 a 14 atletas")
+    })
+
+    it("na mista, mostra o mínimo por gênero em vez da contagem", () => {
+        const mixed = { min_members: 5, max_members: 10, gender_mode: "MIXED", min_male_members: 2, min_female_members: 2 }
+        expect(modalityOptionLabel(mixed, 4)).toBe("5 a 10, mínimo 2 de cada gênero")
+        expect(modalityOptionLabel({ ...mixed, min_male_members: 3, min_female_members: 1 }, 4)).toBe("5 a 10, mínimo 3 homens e 1 mulher")
+    })
+})
+
+describe("nameConflictMessage", () => {
+    it("avisa e sugere a próxima variação livre", () => {
+        expect(nameConflictMessage("Química", "Handebol feminino", ["Química", "Informática"])).toBe("Já existe uma Química no handebol feminino. Que tal Química B?")
+        expect(nameConflictMessage(" química ", "Handebol feminino", ["Química", "Química B"])).toBe("Já existe uma química no handebol feminino. Que tal química C?")
+    })
+
+    it("nome livre ou vazio não gera aviso", () => {
+        expect(nameConflictMessage("Química B", "Handebol feminino", ["Química"])).toBeNull()
+        expect(nameConflictMessage("  ", "Handebol feminino", ["Química"])).toBeNull()
+    })
+})
+
+describe("suggestTeamName", () => {
+    it("pula as letras já usadas", () => {
+        expect(suggestTeamName("Química", ["Química B", "Química C"])).toBe("Química D")
     })
 })
