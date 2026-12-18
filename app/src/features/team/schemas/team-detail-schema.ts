@@ -11,6 +11,9 @@ export const teamMemberSchema = z.object({
     joined_at: z.string().nullish(),
     /** "MALE" ou "FEMALE"; a regra da modalidade mista conta por aqui. */
     gender: z.string().nullish(),
+    /** Quem confirmou a doação e quando. O backend grava, mas o `TeamMemberResponse` ainda não devolve: tratado como opcional. */
+    donation_confirmed_by: z.string().nullish(),
+    donation_confirmed_at: z.string().nullish(),
 })
 
 export const teamNextMatchSchema = z.object({
@@ -40,6 +43,9 @@ export const teamDetailSchema = z.object({
     submit_blocked_reason: z.string().nullish(),
     /** Ausente = o dono pode tentar; o backend recusa com mensagem se não puder. */
     can_return_to_draft: z.boolean().nullish(),
+    /** Para o monitor: o backend diz se dá para aprovar e, se não, por quê. Ausente = decide a regra local. */
+    can_approve: z.boolean().nullish(),
+    approve_blocked_reason: z.string().nullish(),
     next_match: teamNextMatchSchema.nullish(),
     members: z.array(teamMemberSchema).nullish().transform((value) => value ?? []),
 })
