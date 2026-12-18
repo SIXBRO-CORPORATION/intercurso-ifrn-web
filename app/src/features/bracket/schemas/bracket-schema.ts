@@ -31,6 +31,12 @@ export const bracketMatchSchema = z.object({
   status: z.enum(["SCHEDULED", "IN_PROGRESS", "FINISHED"]),
   round_name: z.string().nullish(),
   round_order: z.number().int().nullish(),
+  team1_score: z.number().int().nullish(),
+  team2_score: z.number().int().nullish(),
+  team1_penalty_score: z.number().int().nullish(),
+  team2_penalty_score: z.number().int().nullish(),
+  winner_id: z.string().nullish(),
+  next_match_id: z.string().nullish(),
 })
 
 const groupTeamSchema = z.object({
@@ -43,6 +49,9 @@ const groupTeamSchema = z.object({
   goals_for: z.number().int(),
   goals_against: z.number().int(),
   goals_difference: z.number().int(),
+  best_position: z.number().int().nullish(),
+  worst_position: z.number().int().nullish(),
+  tiebreak_criterion: z.string().nullish(),
 })
 
 const groupSchema = z.object({

@@ -11,6 +11,8 @@ const changes = vi.hoisted(() => ({ resortBracket: vi.fn(), drawKnockoutStage: v
 const auth = vi.hoisted(() => ({ role: "USER" as string | undefined }))
 vi.mock("@/features/auth/contexts/auth-context", () => ({ useAuth: () => ({ user: auth.role ? { role: auth.role } : null }) }))
 vi.mock("@/features/season", () => ({ useActiveSeason }))
+const myTeams = vi.hoisted(() => ({ data: [] as { team_id: string }[] }))
+vi.mock("@/features/team", () => ({ useTeams: () => myTeams }))
 vi.mock("../repositories/bracket-repository", () => ({ listBrackets, getBracket, ...changes }))
 
 const summary = (id: string, name: string) => ({ bracket_id: id, modality_name: name })
@@ -37,6 +39,8 @@ const renderView = (initialId?: string) =>
 
 beforeEach(() => {
   auth.role = "USER"
+  myTeams.data = []
+  localStorage.clear()
   useActiveSeason.mockReset()
   listBrackets.mockReset()
   getBracket.mockReset()
@@ -92,6 +96,65 @@ describe("BracketView", () => {
     expect(screen.queryByRole("button", { name: "Sortear de novo" })).toBeNull()
     expect(screen.queryByRole("button", { name: /Editar/ })).toBeNull()
     expect(screen.queryByRole("link", { name: /Criar chaveamento/ })).toBeNull()
+  })
+
+  describe("situação na tabela", () => {
+    const row = (team_id: string, name: string, extra = {}) => ({ team_id, team_name: name, points: 6, wins: 2, draws: 0, losses: 0, ...extra })
+    const drawn = {
+      ...detail,
+      groups: [{ group_id: "g1", name: "Grupo A", teams: [row("t1", "Info A", { tiebreak_criterion: "HEAD_TO_HEAD" }), row("t2", "Edifícios")] }],
+      matches: [{ ...detail.matches[0], team2_id: "t2", team2_name: "Edifícios" }],
+    }
+
+    beforeEach(() => listBrackets.mockResolvedValue([summary("b1", "Futsal")]))
+
+    it("explica o desempate com o critério e a ordem completa", async () => {
+      getBracket.mockResolvedValue({ ...drawn, matches: [] })
+      renderView()
+      await userEvent.click(await screen.findByRole("button", { name: "Por que Info A ficou à frente" }))
+      const dialog = within(screen.getByRole("dialog"))
+      expect(dialog.getByText("Decidiu: Confronto direto")).toBeTruthy()
+      expect(dialog.getAllByRole("listitem")).toHaveLength(8)
+    })
+
+    it("não fala em desempate antes de as equipes jogarem", async () => {
+      const unplayed = { points: 0, wins: 0, tiebreak_criterion: "DRAW_LOTS" }
+      getBracket.mockResolvedValue({ ...drawn, matches: [], groups: [{ ...drawn.groups[0], teams: [row("t1", "Info A", unplayed), row("t2", "Edifícios", unplayed)] }] })
+      renderView()
+      expect(await screen.findByRole("rowheader", { name: /Info A/ })).toBeTruthy()
+      expect(screen.queryByRole("button", { name: /ficou à frente/ })).toBeNull()
+    })
+
+    it("concorda a fase no plural no aviso de eliminação", async () => {
+      myTeams.data = [{ team_id: "t2" }]
+      const lost = { ...drawn.matches[0], round_name: "Quartas de final", status: "FINISHED", winner_id: "t1" }
+      getBracket.mockResolvedValue({ ...drawn, matches: [lost] })
+      renderView()
+      expect(await screen.findByRole("heading", { name: "Edifícios parou nas Quartas de final" })).toBeTruthy()
+    })
+
+    it("revela o sorteio um a um e lembra na visita seguinte", async () => {
+      getBracket.mockResolvedValue(drawn)
+      const { unmount } = renderView()
+      expect(await screen.findByText("A sortear")).toBeTruthy()
+      expect(screen.queryByRole("link", { name: /Info A.*Edifícios/ })).toBeNull()
+      await userEvent.click(screen.getByRole("button", { name: "Revelar o primeiro" }))
+      await userEvent.click(screen.getByRole("button", { name: "Ver a chave" }))
+      expect(screen.getByRole("link", { name: /Info A.*Edifícios/ })).toBeTruthy()
+      unmount()
+      renderView()
+      expect(await screen.findByRole("link", { name: /Info A.*Edifícios/ })).toBeTruthy()
+      expect(screen.queryByRole("button", { name: "Revelar o primeiro" })).toBeNull()
+    })
+
+    it("avisa a equipe eliminada e mostra a campeã quando termina", async () => {
+      myTeams.data = [{ team_id: "t2" }]
+      const final = { ...drawn.matches[0], match_type: "FINAL", status: "FINISHED", team1_score: 2, team2_score: 1, winner_id: "t1" }
+      getBracket.mockResolvedValue({ ...drawn, matches: [final] })
+      renderView()
+      expect(await screen.findByRole("heading", { name: "Edifícios parou na Final" })).toBeTruthy()
+      expect(screen.getByRole("heading", { name: "Campeã: Info A" })).toBeTruthy()
+    })
   })
 
   describe("monitor", () => {

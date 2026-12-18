@@ -27,3 +27,15 @@ export const CONFIGURATION_LABELS: Record<string, string> = {
   classified_per_group: "Classificados por grupo",
   has_third_place: "Disputa de 3º lugar",
 }
+
+/** Critérios do Art. 28, na ordem em que o backend os aplica. */
+export const TIEBREAK_CRITERIA = {
+  HEAD_TO_HEAD: "Confronto direto",
+  WINS: "Mais vitórias",
+  HEAD_TO_HEAD_GOAL_DIFFERENCE: "Saldo entre as empatadas",
+  HEAD_TO_HEAD_GOAL_AVERAGE: "Média entre as empatadas",
+  GOALS_AGAINST: "Menos sofridos",
+  GOAL_DIFFERENCE: "Saldo geral",
+  GOAL_AVERAGE: "Média geral",
+  DRAW_LOTS: "Sorteio",
+} as const
