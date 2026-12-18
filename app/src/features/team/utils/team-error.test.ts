@@ -12,6 +12,12 @@ describe("getTeamLoadErrorKind", () => {
         expect(getTeamLoadErrorKind(failure(500))).toBe("retry")
         expect(getTeamLoadErrorKind(new Error("rede"))).toBe("retry")
     })
+
+    it("entende os 400 de regra de negócio do detalhe da equipe", () => {
+        expect(getTeamLoadErrorKind(failure(400, { error: "Você não tem permissão para visualizar este time" }))).toBe("forbidden")
+        expect(getTeamLoadErrorKind(failure(400, { error: "Time não encontrado" }))).toBe("not_found")
+        expect(getTeamLoadErrorKind(failure(400, { error: "Outro motivo" }))).toBe("retry")
+    })
 })
 
 describe("parseTeamActionError", () => {

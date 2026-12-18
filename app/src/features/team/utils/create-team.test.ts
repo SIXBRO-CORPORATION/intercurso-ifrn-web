@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest"
 import {
     buildInviteUrl,
     inviteDeadlineLabel,
+    isTeamNameTakenError,
     inviteMessage,
     membersInsideLabel,
     modalityOptionLabel,
@@ -109,5 +110,13 @@ describe("nameConflictMessage", () => {
 describe("suggestTeamName", () => {
     it("pula as letras já usadas", () => {
         expect(suggestTeamName("Química", ["Química B", "Química C"])).toBe("Química D")
+    })
+})
+
+describe("isTeamNameTakenError", () => {
+    it("reconhece a recusa de nome repetido do backend", () => {
+        expect(isTeamNameTakenError(httpError(400, { error: "Já existe uma equipe com este nome nesta modalidade, nesta temporada. Escolha outro nome." }))).toBe(true)
+        expect(isTeamNameTakenError(httpError(400, { error: "Outro erro" }))).toBe(false)
+        expect(isTeamNameTakenError(httpError(409, { error: "Já existe uma equipe com este nome" }))).toBe(false)
     })
 })

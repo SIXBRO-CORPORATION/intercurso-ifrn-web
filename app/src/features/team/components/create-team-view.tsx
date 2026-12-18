@@ -14,8 +14,7 @@ import { Alert, AlertDescription, AlertTitle } from "@/shared/components/ui/aler
 import { Button } from "@/shared/components/ui/button"
 import { useCreateTeam } from "../hooks/use-create-team"
 import { createTeamFormSchema, type CreateTeamForm, type TeamSummary } from "../schemas/team-schema"
-import { useTeams } from "../hooks/use-teams"
-import { nameConflictMessage, parseCreateTeamError, validateTeamPhoto } from "../utils/create-team"
+import { isTeamNameTakenError, nameConflictMessage, parseCreateTeamError, validateTeamPhoto } from "../utils/create-team"
 import { CREATE_TEAM_FORM_ID, CreateTeamDetailsStep } from "./create-team-details-step"
 import { CreateTeamModalityStep } from "./create-team-modality-step"
 
@@ -46,7 +45,6 @@ export function CreateTeamView({ season, myTeams, onClose }: Props) {
     const registrationOpen = useRegistrationOpen(season)
     const form = useForm<CreateTeamForm>({ resolver: zodResolver(createTeamFormSchema), defaultValues: { name: "" } })
 
-    const seasonTeams = useTeams({ seasonId: season.season_id })
     const typedName = useWatch({ control: form.control, name: "name" })
     const [modality, setModality] = useState<Modality | null>(null)
     const [photo, setPhoto] = useState<Photo | null>(null)
@@ -71,9 +69,9 @@ export function CreateTeamView({ season, myTeams, onClose }: Props) {
         setPhoto({ file, url: URL.createObjectURL(file) })
     }
 
-    const nameConflict = modality
-        ? nameConflictMessage(typedName ?? "", modality.name, (seasonTeams.data ?? []).filter((team) => team.modality_id === modality.modality_id).map((team) => team.name))
-        : null
+    // A lista de equipes só traz as do próprio aluno, então o nome repetido vem da recusa do backend.
+    const takenName = create.isError && isTeamNameTakenError(create.error) ? create.variables.name : null
+    const nameConflict = modality && takenName && takenName.trim().toLowerCase() === (typedName ?? "").trim().toLowerCase() ? nameConflictMessage(takenName, modality.name, [takenName]) : null
 
     function submit({ name }: CreateTeamForm) {
         if (!modality || !registrationOpen || nameConflict) return
@@ -99,7 +97,6 @@ export function CreateTeamView({ season, myTeams, onClose }: Props) {
                         selectedId={modality?.modality_id ?? null}
                         myTeams={myTeams}
                         gender={user?.gender}
-                        seasonTeams={seasonTeams.data}
                         disabled={pending}
                         onSelect={setModality}
                     />

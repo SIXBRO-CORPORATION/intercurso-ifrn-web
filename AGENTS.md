@@ -219,6 +219,9 @@ app/
   `rejection_reason` e `can_return_to_draft` do detalhe são opcionais e complementam a regra local (nomes a confirmar com o backend).
 - "Montando" e "Fechado" não existem na API: o rascunho vira "Fechado" na UI quando atinge o mínimo da modalidade (`getRoomPhase`). `REJECTED` aparece
   como "Precisa de ajuste" e "Reabrir o time" usa `PATCH /api/team/:id/return-to-draft` (a confirmar com o backend para o status REJECTED).
+- `GET /api/team` devolve ao aluno só as equipes dele, então a contagem "N equipes até agora" e a checagem prévia de nome repetido não são possíveis: o nome repetido
+  vem da recusa 400 do backend (`isTeamNameTakenError`). O detalhe da equipe responde 400 (não 403/404) para "Time não encontrado" e "sem permissão"; monitor e admin
+  não veem equipes em rascunho. `getTeamLoadErrorKind` trata esses 400.
 - A atividade da sala é derivada de `joined_at`; a API não traz troca de capitã. Frequência (SUAP), prazo da doação, "Lembrar quem falta" e o link curto
   `intercurso.app/c/…` do design ainda não têm dado ou endpoint. O `invite_token` só chega ao dono e ao monitor, então o convite não aparece para integrantes.
 - A barra lateral do aluno tem Jogos, Tabela, Atividade e Você, mais a seção "Minhas equipes" (cada equipe abre a sala). Início e Modalidades (catálogo do
