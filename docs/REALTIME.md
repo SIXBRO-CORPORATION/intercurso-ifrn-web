@@ -155,7 +155,7 @@ Regras:
 - Como o payload traz o snapshot da partida, a feature pode gravar `match` direto no cache em vez
   de só invalidar. Regra complexa fica em `utils`/`services` da feature, não no hook.
 - Canal `season` com eventos de muitas partidas: agrupar a invalidação com atraso curto
-  (`use-matches-live.ts`: debounce de 500ms, `schema: z.unknown()` pois o payload é ignorado).
+  (`use-matches-live.ts`: agrupa os eventos e espera um tempo aleatório de 0,5 a 3s antes de refazer as consultas, `schema: z.unknown()` pois o payload é ignorado).
 - Reconcilie sempre em `onReconnect`: eventos perdidos nunca são reenviados.
 - Os callbacks são fixados na conexão. Quando uma dependência muda, o `useEffect` desconecta e
   conecta de novo.

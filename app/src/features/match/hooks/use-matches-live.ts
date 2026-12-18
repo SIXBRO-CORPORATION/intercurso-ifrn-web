@@ -7,7 +7,8 @@ import type { RealtimeStatus } from "@/core/realtime/types"
 import { connectRealtime } from "@/infrastructure/realtime/realtime-client"
 import { MATCH_EVENT_NAMES } from "../constants"
 
-const REFRESH_DELAY_MS = 500
+// Espalha as consultas: todos os aparelhos recebem o evento no mesmo instante.
+const refreshDelay = () => 500 + Math.random() * 2500
 const STALE_AFTER_MS = 40_000
 
 export function useMatchesLive(seasonId: string) {
@@ -21,7 +22,7 @@ export function useMatchesLive(seasonId: string) {
       timer = setTimeout(() => {
         timer = undefined
         void queryClient.invalidateQueries({ queryKey: ["matches"] })
-      }, REFRESH_DELAY_MS)
+      }, refreshDelay())
     }
 
     const disconnect = connectRealtime({
