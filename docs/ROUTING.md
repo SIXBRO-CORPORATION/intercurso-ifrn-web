@@ -73,6 +73,7 @@ desconhecido vindo do backend é tratado como `USER`. `"public"` não exige sess
 | `myTeams` | `/equipes` | USER | `(dashboard)` |
 | `createTeam` | `/equipes/nova` | USER | `(dashboard)` |
 | `team` | `/equipes/:id` | USER | `(dashboard)` |
+| `teamCall` | `/equipes/:id/convite` | USER | `(dashboard)` |
 | `teamInvite` | `/convite/:token` | USER | `(dashboard)` |
 | `profile` | `/perfil` | USER | `(dashboard)` |
 
