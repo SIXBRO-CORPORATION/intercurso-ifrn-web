@@ -20,6 +20,8 @@ type Props = {
     photoError: string | null
     /** Recusa do servidor (ex.: nome já usado), exibida junto do nome. */
     submitError: string | null
+    /** Aviso de nome já usado na modalidade, com a sugestão de outro. */
+    nameConflict?: string | null
     disabled: boolean
     onPhotoSelect: (file: File | undefined) => void
     onPhotoRemove: () => void
@@ -36,10 +38,10 @@ function CameraPlus() {
     )
 }
 
-export function CreateTeamDetailsStep({ form, modality, photoUrl, photoError, submitError, disabled, onPhotoSelect, onPhotoRemove, onSubmit }: Props) {
+export function CreateTeamDetailsStep({ form, modality, photoUrl, photoError, submitError, nameConflict, disabled, onPhotoSelect, onPhotoRemove, onSubmit }: Props) {
     const fileInput = useRef<HTMLInputElement>(null)
     const name = useWatch({ control: form.control, name: "name" }).trim()
-    const error = form.formState.errors.name?.message ?? submitError
+    const error = form.formState.errors.name?.message ?? nameConflict ?? submitError
 
     return (
         <form id={CREATE_TEAM_FORM_ID} onSubmit={form.handleSubmit(onSubmit)} noValidate className="flex flex-col gap-5">
@@ -76,7 +78,7 @@ export function CreateTeamDetailsStep({ form, modality, photoUrl, photoError, su
                     }}
                 />
                 <div className="flex flex-col items-start gap-2">
-                    <span className="type-small text-muted-foreground">Opcional. PNG, JPG ou WEBP até 5 MB.</span>
+                    <span className="type-small text-muted-foreground">Opcional. Dá para trocar depois. JPG ou PNG até 5 MB.</span>
                     {photoError && (
                         <span role="alert" className="type-small font-semibold text-danger-text">
                             {photoError}

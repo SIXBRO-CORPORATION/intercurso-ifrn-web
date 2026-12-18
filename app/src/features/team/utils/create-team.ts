@@ -46,3 +46,40 @@ export function inviteMessage(teamName: string, modalityName: string, missing: n
     const need = missing > 0 ? ` Faltam ${missing}.` : ""
     return `Bora fechar o ${modalityName.toLowerCase()} da ${teamName}?${need} Entra pelo link:`
 }
+
+type ModalityRule = { min_members: number; max_members: number; gender_mode: string; min_male_members?: number | null; min_female_members?: number | null }
+
+const plural = (count: number, singular: string, pluralForm: string) => `${count} ${count === 1 ? singular : pluralForm}`
+
+/** "7 a 14 atletas, 3 equipes até agora"; na mista, "5 a 10, mínimo 2 de cada gênero". */
+export function modalityOptionLabel(rule: ModalityRule, teamsCount: number | null) {
+    const size = rule.min_members === rule.max_members ? `${rule.max_members}` : `${rule.min_members} a ${rule.max_members}`
+    if (rule.gender_mode === "MIXED") {
+        const male = rule.min_male_members ?? 0
+        const female = rule.min_female_members ?? 0
+        if (male && male === female) return `${size}, mínimo ${male} de cada gênero`
+        const parts = [male && plural(male, "homem", "homens"), female && plural(female, "mulher", "mulheres")].filter(Boolean)
+        return parts.length ? `${size}, mínimo ${parts.join(" e ")}` : size
+    }
+    const athletes = `${size} atletas`
+    return teamsCount === null ? athletes : `${athletes}, ${plural(teamsCount, "equipe", "equipes")} até agora`
+}
+
+const normalizeName = (name: string) => name.trim().replace(/\s+/g, " ").toLocaleLowerCase("pt-BR")
+
+/** Próxima variação livre do nome: "Química B", depois "Química C" e assim por diante. */
+export function suggestTeamName(name: string, takenNames: string[]) {
+    const taken = new Set(takenNames.map(normalizeName))
+    for (let code = 66; code <= 90; code++) {
+        const candidate = `${name.trim()} ${String.fromCharCode(code)}`
+        if (!taken.has(normalizeName(candidate))) return candidate
+    }
+    return null
+}
+
+/** "Já existe uma Química no handebol feminino. Que tal Química B?"; null quando o nome está livre. */
+export function nameConflictMessage(name: string, modalityName: string, takenNames: string[]) {
+    if (!normalizeName(name) || !takenNames.some((taken) => normalizeName(taken) === normalizeName(name))) return null
+    const suggestion = suggestTeamName(name, takenNames)
+    return `Já existe uma ${name.trim()} no ${modalityName.toLocaleLowerCase("pt-BR")}.${suggestion ? ` Que tal ${suggestion}?` : ""}`
+}

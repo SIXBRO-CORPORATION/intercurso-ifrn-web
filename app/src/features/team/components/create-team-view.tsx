@@ -3,7 +3,7 @@
 import { useState, type ReactNode } from "react"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { Clock, LoaderCircle } from "lucide-react"
-import { useForm } from "react-hook-form"
+import { useForm, useWatch } from "react-hook-form"
 import { useAuth } from "@/features/auth/contexts/auth-context"
 import type { Modality } from "@/features/modality"
 import { useRegistrationOpen, type Season } from "@/features/season"
@@ -12,7 +12,8 @@ import { Alert, AlertDescription, AlertTitle } from "@/shared/components/ui/aler
 import { Button } from "@/shared/components/ui/button"
 import { useCreateTeam } from "../hooks/use-create-team"
 import { createTeamFormSchema, type CreatedTeam, type CreateTeamForm, type TeamSummary } from "../schemas/team-schema"
-import { parseCreateTeamError, validateTeamPhoto } from "../utils/create-team"
+import { useTeams } from "../hooks/use-teams"
+import { nameConflictMessage, parseCreateTeamError, validateTeamPhoto } from "../utils/create-team"
 import { CREATE_TEAM_FORM_ID, CreateTeamDetailsStep } from "./create-team-details-step"
 import { CreateTeamInviteStep } from "./create-team-invite-step"
 import { CreateTeamModalityStep } from "./create-team-modality-step"
@@ -20,7 +21,7 @@ import { CreateTeamModalityStep } from "./create-team-modality-step"
 type Photo = { file: File; url: string }
 type Props = { season: Season; myTeams: TeamSummary[]; onClose: () => void }
 
-const BACK_LABEL = "Minhas equipes"
+const BACK_LABEL = "Você"
 
 function StepCard({ number, title, className, children }: { number: number; title: string; className: string; children: ReactNode }) {
     return (
@@ -43,6 +44,8 @@ export function CreateTeamView({ season, myTeams, onClose }: Props) {
     const registrationOpen = useRegistrationOpen(season)
     const form = useForm<CreateTeamForm>({ resolver: zodResolver(createTeamFormSchema), defaultValues: { name: "" } })
 
+    const seasonTeams = useTeams({ seasonId: season.season_id })
+    const typedName = useWatch({ control: form.control, name: "name" })
     const [modality, setModality] = useState<Modality | null>(null)
     const [photo, setPhoto] = useState<Photo | null>(null)
     const [photoError, setPhotoError] = useState<string | null>(null)
@@ -67,8 +70,12 @@ export function CreateTeamView({ season, myTeams, onClose }: Props) {
         setPhoto({ file, url: URL.createObjectURL(file) })
     }
 
+    const nameConflict = modality
+        ? nameConflictMessage(typedName ?? "", modality.name, (seasonTeams.data ?? []).filter((team) => team.modality_id === modality.modality_id).map((team) => team.name))
+        : null
+
     function submit({ name }: CreateTeamForm) {
-        if (!modality || !registrationOpen) return
+        if (!modality || !registrationOpen || nameConflict) return
         create.mutate({ name, modalityId: modality.modality_id, photo: photo?.file }, { onSuccess: setCreated })
     }
 
@@ -99,6 +106,7 @@ export function CreateTeamView({ season, myTeams, onClose }: Props) {
                         selectedId={modality?.modality_id ?? null}
                         myTeams={myTeams}
                         gender={user?.gender}
+                        seasonTeams={seasonTeams.data}
                         disabled={pending}
                         onSelect={setModality}
                     />
@@ -110,6 +118,7 @@ export function CreateTeamView({ season, myTeams, onClose }: Props) {
                         photoUrl={photo?.url ?? null}
                         photoError={photoError}
                         submitError={create.isError ? parseCreateTeamError(create.error) : null}
+                        nameConflict={nameConflict}
                         disabled={pending}
                         onPhotoSelect={selectPhoto}
                         onPhotoRemove={() => {
@@ -129,7 +138,7 @@ export function CreateTeamView({ season, myTeams, onClose }: Props) {
                 ) : (
                     <>
                         <span className="type-small text-faint">Você vira o responsável e já pode chamar o time.</span>
-                        <Button type="submit" form={CREATE_TEAM_FORM_ID} size="lg" className="px-8" disabled={!modality || !registrationOpen}>
+                        <Button type="submit" form={CREATE_TEAM_FORM_ID} size="lg" className="px-8" disabled={!modality || !registrationOpen || !!nameConflict}>
                             Criar equipe
                         </Button>
                     </>

@@ -4,8 +4,6 @@ import { Check } from "lucide-react"
 import { cn } from "@/lib/utils"
 import {
     getGenderModeLabel,
-    getGenderRequirements,
-    getTeamSizeLabel,
     isGenderCompatible,
     ModalityIcon,
     useModalities,
@@ -14,6 +12,7 @@ import {
 import { EmptyState, ErrorState } from "@/shared/components/request-states"
 import { Skeleton } from "@/shared/components/ui/skeleton"
 import type { TeamSummary } from "../schemas/team-schema"
+import { modalityOptionLabel } from "../utils/create-team"
 
 type Props = {
     seasonId?: string
@@ -21,6 +20,8 @@ type Props = {
     /** Equipes do usuário na temporada: a modalidade de cada uma fica indisponível. */
     myTeams: TeamSummary[]
     gender: "MALE" | "FEMALE" | null | undefined
+    /** Equipes da temporada, para contar quantas já existem em cada modalidade; sem elas, a contagem some. */
+    seasonTeams?: TeamSummary[]
     disabled?: boolean
     onSelect: (modality: Modality) => void
 }
@@ -32,11 +33,8 @@ function getBlockReason(modality: Modality, myTeams: TeamSummary[], gender: Prop
     return null
 }
 
-function describe(modality: Modality) {
-    return [getTeamSizeLabel(modality), ...getGenderRequirements(modality)].join(", ")
-}
 
-export function CreateTeamModalityStep({ seasonId, selectedId, myTeams, gender, disabled, onSelect }: Props) {
+export function CreateTeamModalityStep({ seasonId, selectedId, myTeams, gender, seasonTeams, disabled, onSelect }: Props) {
     const modalities = useModalities(seasonId)
 
     if (modalities.isPending) {
@@ -87,7 +85,7 @@ export function CreateTeamModalityStep({ seasonId, selectedId, myTeams, gender, 
                         <ModalityIcon name={modality.name} />
                         <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                             <span className="truncate text-base leading-5 font-extrabold">{modality.name}</span>
-                            <span className={cn("type-small font-semibold", !reason && "text-muted-foreground")}>{reason ?? describe(modality)}</span>
+                            <span className={cn("type-small font-semibold", !reason && "text-muted-foreground")}>{reason ?? modalityOptionLabel(modality, seasonTeams ? seasonTeams.filter((team) => team.modality_id === modality.modality_id).length : null)}</span>
                         </span>
                         {reason ? (
                             <span className="text-xs font-bold">Indisponível</span>

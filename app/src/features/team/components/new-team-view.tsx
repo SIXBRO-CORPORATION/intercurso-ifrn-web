@@ -8,7 +8,7 @@ import { EmptyState, ErrorState, ListSkeleton } from "@/shared/components/reques
 import { useTeams } from "../hooks/use-teams"
 import { CreateTeamView } from "./create-team-view"
 
-const BACK = { label: "Minhas equipes", href: href("myTeams") }
+const BACK = { label: "Você", href: href("profile") }
 
 /** Página `/equipes/nova`: carrega a temporada ativa e as equipes do usuário e monta a criação. */
 export function NewTeamView() {
@@ -39,5 +39,5 @@ export function NewTeamView() {
         )
     }
 
-    return <CreateTeamView season={season.data} myTeams={teams.data ?? []} onClose={() => router.push(href("myTeams"))} />
+    return <CreateTeamView season={season.data} myTeams={teams.data ?? []} onClose={() => router.push(href("profile"))} />
 }
