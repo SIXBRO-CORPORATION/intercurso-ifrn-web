@@ -99,7 +99,7 @@ export function UndoDialog({ match, eventId, busy, error, onClose, onConfirm }: 
   return (
     <Dialog open={!!eventId} onOpenChange={(next) => !next && !busy && onClose()}>
       <DialogContent layout="form" closeDisabled={busy}>
-        <DialogTitle>{row ? `Desfazer ${row.noun} ${row.who ? `de ${row.who} ` : ""}aos ${minuteLabel(event!.clock_seconds)}?` : "Desfazer o último lance?"}</DialogTitle>
+        <DialogTitle>{row ? `Desfazer ${row.noun} ${row.who ? `de ${row.who} ` : ""}aos ${minuteLabel(event!.clock_seconds)}?` : "Desfazer este lance?"}</DialogTitle>
         {impact?.kind === "delete" && impact.scoring && (
           <p className="rounded-2xl bg-muted p-5 text-lg font-extrabold tabular-nums">
             <span className="mr-3 text-sm font-bold text-muted-foreground">{impact.scoring.label}</span>

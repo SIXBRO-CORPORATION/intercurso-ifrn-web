@@ -1,5 +1,5 @@
 import { EVENT_TYPES } from "../constants"
-import type { MatchDetail } from "../types/match"
+import type { MatchDetail, MatchEventAction } from "../types/match"
 import { formatClock, isVolleyMatch } from "./match-card"
 
 // Espelha NON_CORRECTABLE_EVENT_TYPES do backend (_correction_shared.py).
@@ -11,6 +11,14 @@ export const isCorrectable = (event: { event_type: string }) => !NON_CORRECTABLE
 export function lastCorrectableEvent(timeline: MatchDetail["timeline"]) {
   const time = (e: MatchDetail["timeline"][number]) => Date.parse(e.created_at ?? "") || 0
   return timeline.filter(isCorrectable).reduce<MatchDetail["timeline"][number] | undefined>((a, b) => (!a || time(b) >= time(a) ? b : a), undefined)
+}
+
+const REGISTERED_TYPES = { GOAL: ["GOAL", "POINT"], YELLOW: ["CARD_YELLOW"], RED: ["CARD_RED"] }
+
+// shortcut: o backend não devolve o id criado; se outro monitor lançar o mesmo tipo para a mesma atleta durante o envio, pega o mais novo.
+export function registeredEventId(before: MatchDetail["timeline"], after: MatchDetail["timeline"], { kind, player_id }: MatchEventAction) {
+  const known = new Set(before.map((e) => e.event_id))
+  return after.findLast((e) => !known.has(e.event_id) && e.player_id === player_id && REGISTERED_TYPES[kind].includes(e.event_type))?.event_id
 }
 
 export const rowSummary = ({ label, player, clock }: { label: string; player: string | null; clock: string | null }) =>

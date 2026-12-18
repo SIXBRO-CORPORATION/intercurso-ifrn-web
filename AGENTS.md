@@ -246,7 +246,7 @@ app/
   busca só por nome e equipe (sem matrícula), "Confirmadas hoje" conta só o que foi confirmado nesta tela e não há Desfazer (sem endpoint). O contador do menu
   e "Lembrar as 5 do prazo" não foram implementados.
 - Mesa e Corrigir lances (fluxos M1 e M2 do design, issues #112 e #113): usam só os endpoints existentes (`/api/match/:id/{start,goal,card,clock/*,period/*,set/end,penalty-shootout/*,finish}`,
-  `POST event/undo` e `DELETE event/:event_id`). Iniciar e encerrar pedem segurar o botão (`hold-button.tsx`); gol, cartão e pênalti têm o aviso "Desfazer" por 5 s e Ctrl Z abre a confirmação. O impacto de apagar
+  `DELETE event/:event_id`). Iniciar e encerrar pedem segurar o botão (`hold-button.tsx`); gol, cartão e pênalti têm o aviso "Desfazer" por 5 s e Ctrl Z abre a confirmação; ambos apagam pelo `event_id` do lance mostrado, não pelo "último". O impacto de apagar
   um lance (placar antes e depois, vencedora, 2º amarelo com expulsão, set já fechado) é calculado na UI em `utils/event-impact.ts`; depois de apagar, o `correction_alert` do backend aparece na tela.
   Lacunas com o backend, deixadas de fora: motivo da correção (o `DELETE` não recebe motivo) e o histórico de correções; tarefas no Hoje e aviso à torcida; fila offline do lance; mesa atribuída a um monitor,
   "Passar a mesa" e "pessoas seguem este jogo"; prorrogação (só há disputa de pênaltis); local ("Ginásio"); "avança à semi" no encerramento. O vencedor (`winner_id`) não muda sozinho ao apagar um lance de partida

@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
-import { render, screen, within } from "@testing-library/react"
+import { act, render, screen, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { AxiosError } from "axios"
 import { beforeEach, describe, expect, it, vi } from "vitest"
@@ -7,7 +7,7 @@ import { makeMatch } from "@/tests/match-fixtures"
 import type { MatchDetail } from "../types/match"
 import { MatchCorrectionsView } from "./match-corrections-view"
 
-const repository = vi.hoisted(() => ({ getMatch: vi.fn(), deleteEvent: vi.fn(), undoLastEvent: vi.fn() }))
+const repository = vi.hoisted(() => ({ getMatch: vi.fn(), deleteEvent: vi.fn() }))
 vi.mock("../repositories/match-repository", () => repository)
 
 const ev = (event_id: string, event_type: string, clock_seconds: number, extra: object = {}) => ({ event_id, event_type, clock_seconds, ...extra })
@@ -36,11 +36,13 @@ const axiosError = (error: string) => Object.assign(new AxiosError("fail"), { re
 
 function setup(match: MatchDetail | null = finished()) {
   repository.getMatch.mockResolvedValue(match)
-  return render(
-    <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+  render(
+    <QueryClientProvider client={client}>
       <MatchCorrectionsView id="m1" />
     </QueryClientProvider>,
   )
+  return client
 }
 
 beforeEach(() => Object.values(repository).forEach((fn) => fn.mockReset()))
@@ -106,6 +108,17 @@ describe("MatchCorrectionsView", () => {
     await user.click(await screen.findByRole("button", { name: /Gol de Larissa/ }))
     await user.click(screen.getByRole("button", { name: "Apagar gol" }))
     expect((await screen.findByRole("alert")).textContent).toContain("já havia sido corrigido")
+  })
+
+  it("mantém os lances quando a atualização em segundo plano falha", async () => {
+    const client = setup()
+    await screen.findByRole("button", { name: /Gol de Larissa/ })
+    repository.getMatch.mockRejectedValue(axiosError("x"))
+    await act(() => client.refetchQueries())
+    // o TanStack Query avisa os observadores no próximo tick
+    await act(() => new Promise((resolve) => setTimeout(resolve, 20)))
+    expect(client.getQueryState(["match", "m1"])?.status).toBe("error")
+    expect(screen.getByRole("button", { name: /Gol de Larissa/ })).toBeTruthy()
   })
 
   it("partida agendada não tem o que corrigir", async () => {

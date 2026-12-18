@@ -20,7 +20,7 @@ import { scoreActionLabel, isVolleyMatch } from "../utils/match-card"
 import { consolePhase, isLastPeriod, needsTieBreak, teamCards } from "../utils/match-console"
 import { matchWinner } from "../utils/match-sets"
 import { hasShootout } from "../utils/match-penalties"
-import { lastCorrectableEvent, isPeriodEnded } from "../utils/match-timeline"
+import { lastCorrectableEvent, isPeriodEnded, registeredEventId } from "../utils/match-timeline"
 import { parseMatchActionError } from "../utils/match-action-error"
 import { parseRegisterEventError } from "../utils/register-event-error"
 import { parseStartError, type StartFailure } from "../utils/start-match-error"
@@ -37,7 +37,7 @@ import { ConsoleTeamPanel } from "./console-team-panel"
 type DialogName = "finish" | "tie" | "undo" | null
 
 /** Aviso com "Desfazer" que fica na tela por alguns segundos depois de cada lance. */
-type Toast = { id: number; text: string; until: number }
+type Toast = { id: number; eventId?: string; text: string; until: number }
 const UNDO_WINDOW_MS = 5000
 
 function ConsoleSkeleton() {
@@ -54,7 +54,7 @@ function ConsoleSkeleton() {
   )
 }
 
-function UndoToast({ toast, busy, onUndo }: { toast: Toast; busy: boolean; onUndo: () => void }) {
+function UndoToast({ toast, busy, onUndo }: { toast: Toast; busy: boolean; onUndo?: () => void }) {
   const [now, setNow] = useState(() => Date.now())
   useEffect(() => {
     const timer = setInterval(() => setNow(Date.now()), 250)
@@ -65,10 +65,12 @@ function UndoToast({ toast, busy, onUndo }: { toast: Toast; busy: boolean; onUnd
   return (
     <div role="status" className="fixed inset-x-4 bottom-20 z-30 mx-auto flex max-w-lg items-center gap-4 rounded-2xl border border-border-strong bg-popover px-5 py-3.5 shadow-lg rail:bottom-8">
       <span className="min-w-0 flex-1 font-bold">{toast.text}</span>
-      <Button type="button" variant="secondary" size="sm" disabled={busy} onClick={onUndo}>
-        <Undo2 aria-hidden />
-        Desfazer {left} s
-      </Button>
+      {onUndo && (
+        <Button type="button" variant="secondary" size="sm" disabled={busy} onClick={onUndo}>
+          <Undo2 aria-hidden />
+          Desfazer {left} s
+        </Button>
+      )}
     </div>
   )
 }
@@ -86,6 +88,7 @@ function Console({ match }: { match: MatchDetail }) {
 
   const [intent, setIntent] = useState<PickIntent | null>(null)
   const [dialog, setDialog] = useState<DialogName>(null)
+  const [undoId, setUndoId] = useState<string | null>(null)
   const [toast, setToast] = useState<Toast | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [startError, setStartError] = useState<StartFailure | null>(null)
@@ -131,6 +134,7 @@ function Console({ match }: { match: MatchDetail }) {
       onSuccess: (updated) =>
         setToast({
           id: Date.now(),
+          eventId: registeredEventId(match.timeline, updated.timeline, event),
           text: `${kind} ${event.kind === "GOAL" ? "de" : "para"} ${who}, ${updated.team1?.score ?? 0} x ${updated.team2?.score ?? 0}`,
           until: Date.now() + UNDO_WINDOW_MS,
         }),
@@ -138,9 +142,9 @@ function Console({ match }: { match: MatchDetail }) {
     })
   }
 
-  const undo = () => {
+  const undo = (eventId: string) => {
     setError(null)
-    correct.mutate(null, {
+    correct.mutate(eventId, {
       onSuccess: () => {
         setToast(null)
         setDialog(null)
@@ -166,26 +170,24 @@ function Console({ match }: { match: MatchDetail }) {
         event.preventDefault()
         if (lastEvent) {
           setError(null)
+          setUndoId(lastEvent.event_id)
           setDialog("undo")
         }
         return
       }
       if (event.ctrlKey || event.metaKey || event.altKey) return
       const key = event.key.toLowerCase()
+      const space = key === " " && (phase === "break" || (!volley && !target.closest("button, a")))
+      if (space) event.preventDefault()
+      if (event.repeat) return
       if (phase === "break") {
-        if (key === " ") {
-          event.preventDefault()
-          run("period/start")
-        }
+        if (space && !busy) run("period/start")
         return
       }
       if (key === "1" || key === "2") setIntent({ kind: "score", side: key === "1" ? 0 : 1 })
       else if (key === "c" && !volley) setIntent({ kind: "card", side: null })
-      else if (key === "f" && !volley) endPeriodOrFinish()
-      else if (key === " " && !volley && !target.closest("button, a")) {
-        event.preventDefault()
-        toggleClock()
-      }
+      else if (key === "f" && !volley && !busy) endPeriodOrFinish()
+      else if (space && !busy) toggleClock()
     }
     window.addEventListener("keydown", onKey)
     return () => window.removeEventListener("keydown", onKey)
@@ -290,9 +292,9 @@ function Console({ match }: { match: MatchDetail }) {
           if (await runAll(endPeriodFirst(["penalty-shootout/start"]))) setDialog(null)
         }}
       />
-      <UndoDialog match={match} eventId={dialog === "undo" ? (lastEvent?.event_id ?? null) : null} busy={correct.isPending} error={error} onClose={() => setDialog(null)} onConfirm={undo} />
+      <UndoDialog match={match} eventId={dialog === "undo" ? undoId : null} busy={correct.isPending} error={error} onClose={() => setDialog(null)} onConfirm={() => undoId && undo(undoId)} />
 
-      {toast && <UndoToast key={toast.id} toast={toast} busy={correct.isPending} onUndo={undo} />}
+      {toast && <UndoToast key={toast.id} toast={toast} busy={correct.isPending} onUndo={toast.eventId ? () => undo(toast.eventId!) : undefined} />}
     </div>
   )
 }
@@ -301,7 +303,7 @@ function Console({ match }: { match: MatchDetail }) {
 export function MatchConsoleView({ id }: { id: string }) {
   const query = useMatch(id)
   if (query.isPending) return <ConsoleSkeleton />
-  if (query.isError) return <ErrorState title="Não foi possível carregar a partida" description="Tente de novo em instantes." onRetry={() => void query.refetch()} />
+  if (query.isError && !query.data) return <ErrorState title="Não foi possível carregar a partida" description="Tente de novo em instantes." onRetry={() => void query.refetch()} />
   if (!query.data) return <EmptyState title="Partida não encontrada" description="Confira o endereço ou volte ao Hoje." />
   return <Console match={query.data} />
 }

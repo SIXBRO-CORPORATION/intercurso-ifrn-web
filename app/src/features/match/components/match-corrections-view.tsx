@@ -295,7 +295,7 @@ export function MatchCorrectionsView({ id }: { id: string }) {
     >
       {query.isPending ? (
         <CorrectionsSkeleton />
-      ) : query.isError ? (
+      ) : query.isError && !match ? (
         <ErrorState title="Não foi possível carregar a partida" description="Tente de novo em instantes." onRetry={() => void query.refetch()} />
       ) : !match ? (
         <EmptyState title="Partida não encontrada" description="Confira o endereço ou volte ao Hoje." />

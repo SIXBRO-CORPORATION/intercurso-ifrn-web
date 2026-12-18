@@ -10,16 +10,20 @@ export function currentSetNumber({ sets }: Pick<MatchDetail, "sets">) {
   return sets.length + 1
 }
 
-export function setTarget(match: SetsMatch) {
+export function setTarget(match: SetsMatch, number = currentSetNumber(match)) {
   const toWin = match.modality_configuration?.sets_to_win
-  return toWin && currentSetNumber(match) === toWin * 2 - 1 ? DECIDING_SET_POINTS : SET_POINTS
+  return toWin && number === toWin * 2 - 1 ? DECIDING_SET_POINTS : SET_POINTS
+}
+
+export function isSetWon(a: number, b: number, target: number) {
+  return Math.max(a, b) >= target && Math.abs(a - b) >= MIN_LEAD
 }
 
 export function setSuggestion(match: SetsMatch) {
   const { team1, team2 } = match
   if (!team1 || !team2) return null
   const [winner, loser] = team1.score >= team2.score ? [team1, team2] : [team2, team1]
-  if (winner.score < setTarget(match) || winner.score - loser.score < MIN_LEAD) return null
+  if (!isSetWon(winner.score, loser.score, setTarget(match))) return null
   return { winner, loser, number: currentSetNumber(match) }
 }
 

@@ -81,3 +81,11 @@ describe("matchLiveEventSchema", () => {
     expect(() => matchLiveEventSchema.parse({ match: { ...snapshot, status: "XYZ" } })).toThrow()
   })
 })
+
+describe("linha do tempo", () => {
+  it("vira cronológica mesmo vindo do mais novo para o mais antigo", () => {
+    const ev = (event_id: string, micro: string) => ({ event_id, event_type: "GOAL", clock_seconds: 0, created_at: `2026-12-18T10:00:00.${micro}` })
+    const timeline = matchDetailSchema.shape.timeline.parse([ev("c", "200000"), ev("b", "000002"), ev("a", "000001")])
+    expect(timeline.map((e) => e.event_id)).toEqual(["a", "b", "c"])
+  })
+})

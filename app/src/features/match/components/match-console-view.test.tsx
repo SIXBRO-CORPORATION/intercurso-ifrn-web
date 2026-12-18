@@ -12,7 +12,6 @@ const repository = vi.hoisted(() => ({
   startMatch: vi.fn(),
   registerEvent: vi.fn(),
   registerPenaltyKick: vi.fn(),
-  undoLastEvent: vi.fn(),
   deleteEvent: vi.fn(),
   runMatchAction: vi.fn(),
 }))
@@ -40,11 +39,13 @@ const axiosError = (status: number, error: string) => Object.assign(new AxiosErr
 
 function setup(match: MatchDetail | null) {
   repository.getMatch.mockResolvedValue(match)
-  return render(
-    <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+  render(
+    <QueryClientProvider client={client}>
       <MatchConsoleView id="m1" />
     </QueryClientProvider>,
   )
+  return client
 }
 
 beforeEach(() => Object.values(repository).forEach((fn) => fn.mockReset()))
@@ -74,9 +75,10 @@ describe("MatchConsoleView", () => {
 
   it("lança um gol em dois passos e deixa desfazer", async () => {
     const user = userEvent.setup()
-    const after = football({ team1: { ...football().team1!, score: 16 } })
+    const goal = (event_id: string, player_id: string) => ({ event_id, event_type: "GOAL", clock_seconds: 755, team_id: "t1", player_id })
+    const after = football({ team1: { ...football().team1!, score: 16 }, timeline: [goal("mine", "p1"), goal("other", "p2")] })
     repository.registerEvent.mockResolvedValue(after)
-    repository.undoLastEvent.mockResolvedValue(football())
+    repository.deleteEvent.mockResolvedValue(football())
     setup(football())
 
     await user.click(await screen.findByRole("button", { name: /Gol da Falcões/ }))
@@ -89,7 +91,7 @@ describe("MatchConsoleView", () => {
     expect(toast.textContent).toContain("Gol de Larissa Medeiros, 16 x 13")
 
     await user.click(within(toast).getByRole("button", { name: /Desfazer/ }))
-    expect(repository.undoLastEvent).toHaveBeenCalledWith("m1")
+    expect(repository.deleteEvent).toHaveBeenCalledWith("m1", "mine")
   })
 
   it("aceita o número da atleta no teclado e não deixa escolher quem foi expulsa", async () => {
@@ -145,6 +147,49 @@ describe("MatchConsoleView", () => {
 
     await user.click(await screen.findByRole("button", { name: /Começar 2º tempo/ }))
     expect(repository.runMatchAction).toHaveBeenCalledWith("m1", "period/start")
+  })
+
+  it("Ctrl Z apaga o lance mostrado, mesmo que chegue outro depois", async () => {
+    const user = userEvent.setup()
+    const goal = (event_id: string) => ({ event_id, event_type: "GOAL", clock_seconds: 700, team_id: "t1", player_id: "p1" })
+    repository.deleteEvent.mockResolvedValue(football())
+    const client = setup(football({ timeline: [goal("shown")] }))
+    await screen.findByRole("button", { name: /Gol da Falcões/ })
+
+    await user.keyboard("{Control>}z{/Control}")
+    const dialog = within(await screen.findByRole("dialog"))
+    act(() => void client.setQueryData(["match", "m1"], football({ timeline: [goal("shown"), goal("newer")] })))
+    await user.click(dialog.getByRole("button", { name: /Desfazer/ }))
+    expect(repository.deleteEvent).toHaveBeenCalledWith("m1", "shown")
+  })
+
+  it("ignora tecla repetida e Espaço ou F com envio em andamento", async () => {
+    repository.runMatchAction.mockReturnValue(new Promise(() => {}))
+    setup(football())
+    await screen.findByRole("button", { name: /Gol da Falcões/ })
+
+    fireEvent.keyDown(document.body, { key: " ", repeat: true })
+    fireEvent.keyDown(document.body, { key: "1", repeat: true })
+    expect(repository.runMatchAction).not.toHaveBeenCalled()
+    expect(screen.queryByRole("dialog")).toBeNull()
+
+    fireEvent.keyDown(document.body, { key: " " })
+    await vi.waitFor(() => expect((screen.getByRole("button", { name: "Pausar" }) as HTMLButtonElement).disabled).toBe(true))
+    fireEvent.keyDown(document.body, { key: " " })
+    fireEvent.keyDown(document.body, { key: "f" })
+    expect(repository.runMatchAction).toHaveBeenCalledTimes(1)
+  })
+
+  it("mantém a mesa quando a atualização em segundo plano falha", async () => {
+    const client = setup(football())
+    await screen.findByRole("button", { name: /Gol da Falcões/ })
+    repository.getMatch.mockRejectedValue(axiosError(500, "x"))
+    await act(() => client.refetchQueries())
+    // o TanStack Query avisa os observadores no próximo tick
+    await act(() => new Promise((resolve) => setTimeout(resolve, 20)))
+    expect(client.getQueryState(["match", "m1"])?.status).toBe("error")
+    expect(screen.getByRole("button", { name: /Gol da Falcões/ })).toBeTruthy()
+    expect(screen.queryByText("Não foi possível carregar a partida")).toBeNull()
   })
 
   it("trata partida inexistente e erro de carregamento", async () => {

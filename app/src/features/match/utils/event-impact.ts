@@ -1,5 +1,6 @@
 import type { MatchDetail } from "../types/match"
 import { isVolleyMatch } from "./match-card"
+import { isSetWon, setTarget } from "./match-sets"
 import { isCorrectable } from "./match-timeline"
 
 type Event = MatchDetail["timeline"][number]
@@ -73,7 +74,7 @@ export function eventImpact(match: MatchDetail, eventId: string): EventImpact | 
       const before: [number, number] = closed ? [closed.team1_points, closed.team2_points] : [team1.score, team2.score]
       const after = bump(before, side)
       scoring = { label: `${setNumber}º set`, before, after }
-      setReopens = !!closed && Math.max(...after) < 25
+      setReopens = !!closed && !isSetWon(...after, setTarget(match, setNumber))
       winnerBefore = winnerBy(match)
       winnerAfter = winnerBefore
     } else {

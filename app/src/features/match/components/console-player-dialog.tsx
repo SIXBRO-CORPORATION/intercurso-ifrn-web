@@ -85,8 +85,10 @@ export function ConsolePlayerDialog({ match, intent, onClose, onSubmit }: Props)
   const roster = side == null ? [] : rosterOf(match, side)
 
   const onKeyDown = (event: React.KeyboardEvent) => {
+    // Enter segurado repetiria o clique no botão focado.
+    if (event.repeat && event.key === "Enter") event.preventDefault()
     const index = Number(event.key) - 1
-    if (!Number.isInteger(index) || index < 0) return
+    if (event.repeat || !Number.isInteger(index) || index < 0) return
     if (side == null) {
       if (index < 2) setCardSide(index as Side)
       return

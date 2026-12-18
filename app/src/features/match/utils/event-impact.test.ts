@@ -32,6 +32,17 @@ describe("eventImpact", () => {
     expect(eventImpact(match, "a")).toMatchObject({ scoring: { label: "1º set", before: [25, 22], after: [24, 22] }, setReopens: true })
   })
 
+  it.each([
+    { set: 1, points: [26, 24], team: "t1", reopens: true },
+    { set: 5, points: [15, 10], team: "t2", reopens: false },
+    { set: 5, points: [15, 13], team: "t1", reopens: true },
+  ])("no vôlei, set $set em $points: reabre = $reopens", ({ set, points, team, reopens }) => {
+    const sets = finishedSets(set).map((s) => ({ ...s, team1_points: points[0], team2_points: points[1] }))
+    const ends = Array.from({ length: set - 1 }, (_, n) => ev(`end${n}`, "SET_END"))
+    const match = makeMatch({ sets, timeline: [...ends, ev("a", "POINT", { team_id: team })] })
+    expect(eventImpact(match, "a")).toMatchObject({ setReopens: reopens })
+  })
+
   it("pênalti convertido muda só os pênaltis", () => {
     const match = makeMatch({ setsWon: null, status: "FINISHED", score: [2, 2], penalty: [4, 3], timeline: [ev("k", "PENALTY_GOAL", { team_id: "t1" })] })
     expect(eventImpact(match, "k")).toMatchObject({ scoring: { label: "Pênaltis", before: [4, 3], after: [3, 3] }, winner: { after: null, changes: true } })

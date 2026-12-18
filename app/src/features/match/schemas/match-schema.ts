@@ -76,13 +76,22 @@ const modalityConfigurationSchema = z.object({
   sets_to_win: z.number().nullish(),
 })
 
+// O backend manda do mais novo para o mais antigo; o app lê em ordem cronológica.
+// Compara o texto para não perder os microssegundos (cartão e expulsão saem quase juntos).
+const timelineSchema = z.array(matchEventSchema).transform((events) =>
+  events.sort((a, b) => {
+    const [x, y] = [a.created_at ?? "", b.created_at ?? ""]
+    return x < y ? -1 : x > y ? 1 : 0
+  }),
+)
+
 export const matchDetailSchema = matchSchema.extend({
   penalty_shootout_active: z.boolean().default(false),
   modality_configuration: modalityConfigurationSchema.nullish(),
   sets: z.array(matchSetSchema),
   team1_players: z.array(matchPlayerSchema),
   team2_players: z.array(matchPlayerSchema),
-  timeline: z.array(matchEventSchema),
+  timeline: timelineSchema,
   reactivated_player_id: z.string().nullish(),
   correction_alert: correctionAlertSchema.nullish(),
 })
