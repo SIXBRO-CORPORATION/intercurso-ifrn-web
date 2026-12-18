@@ -42,9 +42,14 @@ export function inviteDeadlineLabel(value: string | null | undefined) {
     return `Até ${weekday}, ${format(date, "d MMM", { locale: ptBR }).replace(".", "")}`
 }
 
-export function inviteMessage(teamName: string, modalityName: string, missing: number) {
-    const need = missing > 0 ? ` Faltam ${missing}.` : ""
-    return `Bora fechar o ${modalityName.toLowerCase()} da ${teamName}?${need} Entra pelo link:`
+/** "handebol" para "Handebol feminino": o esporte sem o recorte de gênero. */
+const sportOf = (modalityName: string) => modalityName.replace(/\s+(feminino|masculino|misto)$/i, "").toLocaleLowerCase("pt-BR")
+
+/** "Bora fechar o handebol da Química? Faltam 2 e as inscrições vão até sexta. Entra pelo link 👇" */
+export function inviteMessage(teamName: string, modalityName: string, missing: number, deadlineWeekday?: string | null) {
+    const parts = [missing > 0 && `Faltam ${missing}`, deadlineWeekday && `as inscrições vão até ${deadlineWeekday}`].filter(Boolean)
+    const details = parts.length ? ` ${parts.join(" e ")}.` : ""
+    return `Bora fechar o ${sportOf(modalityName)} da ${teamName}?${details} Entra pelo link 👇`
 }
 
 type ModalityRule = { min_members: number; max_members: number; gender_mode: string; min_male_members?: number | null; min_female_members?: number | null }

@@ -20,6 +20,7 @@ export const ROUTES = {
   myTeams: { path: "/equipes", access: { minRole: "USER" } },
   createTeam: { path: "/equipes/nova", access: { minRole: "USER" } },
   team: { path: "/equipes/:id", access: { minRole: "USER" } },
+  teamCall: { path: "/equipes/:id/convite", access: { minRole: "USER" } },
   teamInvite: { path: "/convite/:token", access: { minRole: "USER" } },
   profile: { path: "/perfil", access: { minRole: "USER" } },
   activity: { path: "/atividade", access: { minRole: "USER" } },

@@ -1,9 +1,11 @@
 "use client"
 
 import { useState, type ReactNode } from "react"
+import { useRouter } from "next/navigation"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { Clock, LoaderCircle } from "lucide-react"
 import { useForm, useWatch } from "react-hook-form"
+import { href } from "@/core/routes/route-registry"
 import { useAuth } from "@/features/auth/contexts/auth-context"
 import type { Modality } from "@/features/modality"
 import { useRegistrationOpen, type Season } from "@/features/season"
@@ -11,11 +13,10 @@ import { Page } from "@/shared/components/page"
 import { Alert, AlertDescription, AlertTitle } from "@/shared/components/ui/alert"
 import { Button } from "@/shared/components/ui/button"
 import { useCreateTeam } from "../hooks/use-create-team"
-import { createTeamFormSchema, type CreatedTeam, type CreateTeamForm, type TeamSummary } from "../schemas/team-schema"
+import { createTeamFormSchema, type CreateTeamForm, type TeamSummary } from "../schemas/team-schema"
 import { useTeams } from "../hooks/use-teams"
 import { nameConflictMessage, parseCreateTeamError, validateTeamPhoto } from "../utils/create-team"
 import { CREATE_TEAM_FORM_ID, CreateTeamDetailsStep } from "./create-team-details-step"
-import { CreateTeamInviteStep } from "./create-team-invite-step"
 import { CreateTeamModalityStep } from "./create-team-modality-step"
 
 type Photo = { file: File; url: string }
@@ -40,6 +41,7 @@ function StepCard({ number, title, className, children }: { number: number; titl
 /** Nova equipe em uma página só: modalidade ao lado de nome e foto; depois de criada, o convite. */
 export function CreateTeamView({ season, myTeams, onClose }: Props) {
     const { user } = useAuth()
+    const router = useRouter()
     const create = useCreateTeam()
     const registrationOpen = useRegistrationOpen(season)
     const form = useForm<CreateTeamForm>({ resolver: zodResolver(createTeamFormSchema), defaultValues: { name: "" } })
@@ -49,7 +51,6 @@ export function CreateTeamView({ season, myTeams, onClose }: Props) {
     const [modality, setModality] = useState<Modality | null>(null)
     const [photo, setPhoto] = useState<Photo | null>(null)
     const [photoError, setPhotoError] = useState<string | null>(null)
-    const [created, setCreated] = useState<CreatedTeam | null>(null)
 
     function discardPhoto() {
         if (photo) URL.revokeObjectURL(photo.url)
@@ -76,15 +77,7 @@ export function CreateTeamView({ season, myTeams, onClose }: Props) {
 
     function submit({ name }: CreateTeamForm) {
         if (!modality || !registrationOpen || nameConflict) return
-        create.mutate({ name, modalityId: modality.modality_id, photo: photo?.file }, { onSuccess: setCreated })
-    }
-
-    if (created && modality) {
-        return (
-            <Page title="Chamar o time" back={{ label: BACK_LABEL, onClick: close }}>
-                <CreateTeamInviteStep team={created} modality={modality} ownerName={user?.name} registrationEnd={season.registration_end_date} />
-            </Page>
-        )
+        create.mutate({ name, modalityId: modality.modality_id, photo: photo?.file }, { onSuccess: (team) => router.replace(href("teamCall", { id: team.team_id })) })
     }
 
     const pending = create.isPending
