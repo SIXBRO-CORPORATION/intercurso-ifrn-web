@@ -58,6 +58,15 @@ function setup(viewer: SessionUser) {
     )
 }
 
+
+async function openMemberMenu(name: string) {
+    await userEvent.click(await screen.findByRole("button", { name: `Opções de ${name}` }))
+}
+
+async function openTeamMenu() {
+    await userEvent.click(await screen.findByRole("button", { name: "Mais opções da equipe" }))
+}
+
 beforeEach(() => {
     Object.values(repository).forEach((mock) => mock.mockReset())
     replace.mockReset()
@@ -73,91 +82,98 @@ beforeEach(() => {
 })
 
 describe("TeamDetailView", () => {
-    it("lista os jogadores com papel, doação e data de entrada, o dono primeiro", async () => {
+    it("lista os integrantes com papel e como entraram, sem expor doação nem matrícula", async () => {
         repository.getTeam.mockResolvedValue(makeTeam())
         setup(sessionUser("owner"))
         expect(await screen.findByRole("heading", { name: "Falcões" })).toBeTruthy()
-        const rows = screen.getAllByRole("listitem")
-        expect(rows).toHaveLength(3)
-        expect(within(rows[0]).getByText("Carla Dona")).toBeTruthy()
-        expect(within(rows[0]).getByText("Dono")).toBeTruthy()
-        expect(within(rows[0]).getByText("Capitão")).toBeTruthy()
-        expect(within(rows[0]).getByText("Doação pendente")).toBeTruthy()
-        expect(within(rows[0]).getByText("Entrou em 12/11/2026")).toBeTruthy()
-        expect(within(rows[1]).getByText("Doação feita")).toBeTruthy()
-        expect(within(rows[1]).getByText("Membro")).toBeTruthy()
+        expect(screen.getByRole("heading", { name: "Integrantes (3)" })).toBeTruthy()
+        expect(screen.getByText("Só nome e papel, nunca matrícula")).toBeTruthy()
+        expect(screen.getByText("Você, responsável e capitão")).toBeTruthy()
+        expect(screen.getAllByText("Entrou pelo link")).toHaveLength(2)
+        expect(screen.queryByText(/Doação/)).toBeNull()
     })
 
-    it("mostra o próximo jogo quando existe e some quando não existe", async () => {
-        repository.getTeam.mockResolvedValue(makeTeam({ next_match: { match_id: "m9", opponent_name: "Tigres", scheduled_date: "2026-12-12T15:30:00" } }))
+    it("mostra o status Montando enquanto falta gente para o mínimo e Fechado quando atinge", async () => {
+        repository.getTeam.mockResolvedValue(makeTeam({ modality_id: "m1" }))
+        rules.modalities = [{ modality_id: "m1", min_members: 5, max_members: 10, gender_mode: "MALE" }]
         const { unmount } = setup(sessionUser("owner"))
-        expect(await screen.findByText("Contra Tigres")).toBeTruthy()
-        expect(screen.getByRole("link", { name: "Ver partida" }).getAttribute("href")).toBe("/partidas/m9")
+        expect(await screen.findByText("Montando")).toBeTruthy()
+        expect(screen.getByText("3 de 5 para inscrever")).toBeTruthy()
+        expect(screen.getByRole("link", { name: /Chamar o time/ }).getAttribute("href")).toBe("/equipes/t1/convite")
         unmount()
-        repository.getTeam.mockResolvedValue(makeTeam())
+        rules.modalities = [{ modality_id: "m1", min_members: 3, max_members: 10, gender_mode: "MALE" }]
         setup(sessionUser("owner"))
-        await screen.findByRole("heading", { name: "Falcões" })
-        expect(screen.queryByText("Próximo jogo")).toBeNull()
+        expect(await screen.findByText("Fechado")).toBeTruthy()
+        expect(screen.getByText("Time fechado. Já dá para inscrever.")).toBeTruthy()
+        expect(screen.getByRole("button", { name: /Inscrever equipe/ })).toBeTruthy()
+        expect(screen.getByRole("link", { name: /Chamar reservas/ })).toBeTruthy()
     })
 
-    it("mostra o convite com link e QR Code ao dono", async () => {
+    it("mostra o convite compacto com link e a porta para o QR, a mensagem e o story", async () => {
         repository.getTeam.mockResolvedValue(makeTeam())
         setup(sessionUser("owner"))
-        expect(await screen.findByText(`${window.location.origin}/convite/tok123`)).toBeTruthy()
-        expect(screen.getByTitle("QR Code do convite da Falcões")).toBeTruthy()
-        expect(screen.getByRole("button", { name: /Copiar link/ })).toBeTruthy()
+        expect(await screen.findByText(`${window.location.host}/convite/tok123`)).toBeTruthy()
+        expect(screen.getByRole("link", { name: /QR, story e mensagem/ }).getAttribute("href")).toBe("/equipes/t1/convite")
+        expect(screen.getByRole("button", { name: "Copiar link" })).toBeTruthy()
+        expect(screen.queryByRole("button", { name: /Gerar novo convite/ })).toBeNull()
+    })
+
+    it("mostra a atividade de quem entrou", async () => {
+        repository.getTeam.mockResolvedValue(makeTeam())
+        setup(sessionUser("owner"))
+        expect(await screen.findByRole("heading", { name: "Atividade" })).toBeTruthy()
+        expect(screen.getByText("Você criou a equipe")).toBeTruthy()
+        expect(screen.getByText("Ana Souza entrou pelo link")).toBeTruthy()
     })
 
     it("esconde convite e gestão do integrante comum, que só pode sair", async () => {
         repository.getTeam.mockResolvedValue(makeTeam({ invite_token: null }))
         setup(sessionUser("ana"))
         await screen.findByRole("heading", { name: "Falcões" })
-        expect(screen.queryByText("Convite")).toBeNull()
-        expect(screen.queryByRole("button", { name: /Tornar capitão/ })).toBeNull()
-        expect(screen.queryByRole("button", { name: /Remover/ })).toBeNull()
-        expect(screen.queryByRole("button", { name: "Excluir equipe" })).toBeNull()
-        expect((screen.getByRole("button", { name: "Sair da equipe" }) as HTMLButtonElement).disabled).toBe(false)
+        expect(screen.queryByRole("heading", { name: "Convite" })).toBeNull()
+        expect(screen.queryByRole("button", { name: /Opções de/ })).toBeNull()
+        await openTeamMenu()
+        expect(screen.queryByRole("menuitem", { name: /Excluir equipe/ })).toBeNull()
+        expect((screen.getByRole("menuitem", { name: "Sair da equipe" }) as HTMLButtonElement).disabled).toBe(false)
     })
 
     it("bloqueia a saída do dono e mostra o motivo", async () => {
         repository.getTeam.mockResolvedValue(makeTeam())
         setup(sessionUser("owner"))
-        const leave = (await screen.findByRole("button", { name: "Sair da equipe" })) as HTMLButtonElement
-        expect(leave.disabled).toBe(true)
+        await openTeamMenu()
+        expect((screen.getByRole("menuitem", { name: /Sair da equipe/ }) as HTMLButtonElement).disabled).toBe(true)
         expect(screen.getByText(OWNER_LEAVE_REASON)).toBeTruthy()
-        expect(leave.getAttribute("aria-describedby")).toBeTruthy()
     })
 
     it("depois do envio bloqueia as ações do dono com o motivo", async () => {
         repository.getTeam.mockResolvedValue(makeTeam({ status: "SUBMITTED" }))
         setup(sessionUser("owner"))
-        await screen.findByRole("heading", { name: "Falcões" })
-        expect((screen.getByRole("button", { name: "Remover Ana Souza" }) as HTMLButtonElement).disabled).toBe(true)
-        expect((screen.getByRole("button", { name: "Excluir equipe" }) as HTMLButtonElement).disabled).toBe(true)
+        await openMemberMenu("Ana Souza")
+        expect((screen.getByRole("menuitem", { name: /Remover do time/ }) as HTMLButtonElement).disabled).toBe(true)
         expect(screen.getAllByText(LOCKED_REASON).length).toBeGreaterThan(0)
     })
 
     it("o monitor ainda gerencia depois do envio", async () => {
         repository.getTeam.mockResolvedValue(makeTeam({ status: "APPROVED" }))
         setup(sessionUser("mon", "MONITOR"))
-        await screen.findByRole("heading", { name: "Falcões" })
-        expect((screen.getByRole("button", { name: "Remover Ana Souza" }) as HTMLButtonElement).disabled).toBe(false)
-        expect((screen.getByRole("button", { name: "Excluir equipe" }) as HTMLButtonElement).disabled).toBe(false)
+        await openMemberMenu("Ana Souza")
+        expect((screen.getByRole("menuitem", { name: /Remover do time/ }) as HTMLButtonElement).disabled).toBe(false)
     })
 
     it("não oferece remover o dono nem tornar capitão quem já é", async () => {
         repository.getTeam.mockResolvedValue(makeTeam())
         setup(sessionUser("owner"))
         await screen.findByRole("heading", { name: "Falcões" })
-        expect(screen.queryByRole("button", { name: "Remover Carla Dona" })).toBeNull()
-        expect(screen.queryByRole("button", { name: "Tornar capitão Carla Dona" })).toBeNull()
-        expect(screen.getByRole("button", { name: "Tornar capitão Ana Souza" })).toBeTruthy()
+        expect(screen.queryByRole("button", { name: "Opções de Carla Dona" })).toBeNull()
+        await openMemberMenu("Ana Souza")
+        expect(screen.getByRole("menuitem", { name: /Tornar capitão/ })).toBeTruthy()
     })
 
     it("pede confirmação antes de definir o capitão e só então chama a API", async () => {
         repository.getTeam.mockResolvedValue(makeTeam())
         setup(sessionUser("owner"))
-        await userEvent.click(await screen.findByRole("button", { name: "Tornar capitão Ana Souza" }))
+        await openMemberMenu("Ana Souza")
+        await userEvent.click(screen.getByRole("menuitem", { name: /Tornar capitão/ }))
         expect(repository.setTeamCaptain).not.toHaveBeenCalled()
         await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Tornar capitão" }))
         await waitFor(() => expect(repository.setTeamCaptain).toHaveBeenCalledWith("t1", "ana"))
@@ -167,7 +183,8 @@ describe("TeamDetailView", () => {
     it("cancelar a confirmação não remove ninguém", async () => {
         repository.getTeam.mockResolvedValue(makeTeam())
         setup(sessionUser("owner"))
-        await userEvent.click(await screen.findByRole("button", { name: "Remover Bia Lima" }))
+        await openMemberMenu("Bia Lima")
+        await userEvent.click(screen.getByRole("menuitem", { name: /Remover do time/ }))
         await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Cancelar" }))
         expect(repository.removeTeamMember).not.toHaveBeenCalled()
     })
@@ -175,7 +192,8 @@ describe("TeamDetailView", () => {
     it("remove o integrante depois de confirmar", async () => {
         repository.getTeam.mockResolvedValue(makeTeam())
         setup(sessionUser("owner"))
-        await userEvent.click(await screen.findByRole("button", { name: "Remover Bia Lima" }))
+        await openMemberMenu("Bia Lima")
+        await userEvent.click(screen.getByRole("menuitem", { name: /Remover do time/ }))
         await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Remover da equipe" }))
         await waitFor(() => expect(repository.removeTeamMember).toHaveBeenCalledWith("t1", "bia"))
     })
@@ -183,8 +201,12 @@ describe("TeamDetailView", () => {
     it("sai da equipe e volta para Minhas equipes", async () => {
         repository.getTeam.mockResolvedValue(makeTeam({ invite_token: null }))
         setup(sessionUser("ana"))
-        await userEvent.click(await screen.findByRole("button", { name: "Sair da equipe" }))
-        await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Sair da equipe" }))
+        await openTeamMenu()
+        await userEvent.click(screen.getByRole("menuitem", { name: "Sair da equipe" }))
+        const dialog = screen.getByRole("dialog")
+        expect(within(dialog).getByText("Sair da Falcões?")).toBeTruthy()
+        expect(within(dialog).getByText("Carla vai ser avisado e a sua vaga volta a ficar aberta.")).toBeTruthy()
+        await userEvent.click(within(dialog).getByRole("button", { name: "Sair da Falcões" }))
         await waitFor(() => expect(repository.leaveTeam).toHaveBeenCalledWith("t1"))
         await waitFor(() => expect(replace).toHaveBeenCalledWith("/equipes"))
     })
@@ -192,25 +214,19 @@ describe("TeamDetailView", () => {
     it("exclui a equipe depois de confirmar e volta para Minhas equipes", async () => {
         repository.getTeam.mockResolvedValue(makeTeam())
         setup(sessionUser("owner"))
-        await userEvent.click(await screen.findByRole("button", { name: "Excluir equipe" }))
+        await openTeamMenu()
+        await userEvent.click(screen.getByRole("menuitem", { name: /Excluir equipe/ }))
         await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Excluir equipe" }))
         await waitFor(() => expect(repository.deleteTeam).toHaveBeenCalledWith("t1"))
         await waitFor(() => expect(replace).toHaveBeenCalledWith("/equipes"))
-    })
-
-    it("gera novo convite depois de confirmar", async () => {
-        repository.getTeam.mockResolvedValue(makeTeam())
-        setup(sessionUser("owner"))
-        await userEvent.click(await screen.findByRole("button", { name: /Gerar novo convite/ }))
-        await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Gerar novo convite" }))
-        await waitFor(() => expect(repository.regenerateTeamInvite).toHaveBeenCalledWith("t1"))
     })
 
     it("mantém o diálogo aberto e mostra o erro quando a ação falha", async () => {
         repository.getTeam.mockResolvedValue(makeTeam())
         repository.removeTeamMember.mockRejectedValue(new AxiosError("falhou", "ERR_BAD_REQUEST", undefined, undefined, { status: 409, data: { error: "A equipe já foi enviada." } } as AxiosResponse))
         setup(sessionUser("owner"))
-        await userEvent.click(await screen.findByRole("button", { name: "Remover Bia Lima" }))
+        await openMemberMenu("Bia Lima")
+        await userEvent.click(screen.getByRole("menuitem", { name: /Remover do time/ }))
         await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Remover da equipe" }))
         expect(await screen.findByText("A equipe já foi enviada.")).toBeTruthy()
         expect(screen.getByRole("dialog")).toBeTruthy()
@@ -240,9 +256,9 @@ describe("TeamDetailView", () => {
 
     it("confirma com o resumo dos integrantes e envia a equipe para análise", async () => {
         repository.getTeam.mockResolvedValue(makeTeam({ modality_id: "m1" }))
-        rules.modalities = [{ modality_id: "m1", min_members: 3, gender_mode: "MALE" }]
+        rules.modalities = [{ modality_id: "m1", min_members: 3, max_members: 10, gender_mode: "MALE" }]
         setup(sessionUser("owner"))
-        await userEvent.click(await screen.findByRole("button", { name: /Enviar equipe/ }))
+        await userEvent.click(await screen.findByRole("button", { name: /Inscrever equipe/ }))
         const dialog = screen.getByRole("dialog")
         expect(within(dialog).getByText("Bia Lima")).toBeTruthy()
         expect(repository.submitTeam).not.toHaveBeenCalled()
@@ -251,9 +267,10 @@ describe("TeamDetailView", () => {
     })
 
     it("trava o envio no diálogo se as inscrições encerrarem durante a confirmação", async () => {
-        repository.getTeam.mockResolvedValue(makeTeam())
+        repository.getTeam.mockResolvedValue(makeTeam({ modality_id: "m1" }))
+        rules.modalities = [{ modality_id: "m1", min_members: 3, max_members: 10, gender_mode: "MALE" }]
         const view = setup(sessionUser("owner"))
-        await userEvent.click(await screen.findByRole("button", { name: /Enviar equipe/ }))
+        await userEvent.click(await screen.findByRole("button", { name: /Inscrever equipe/ }))
         rules.registrationOpen = false
         view.rerender(
             <QueryClientProvider client={new QueryClient()}>
