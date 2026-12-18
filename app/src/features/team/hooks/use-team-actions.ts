@@ -39,10 +39,16 @@ export function useConfirmDonation(teamId: string) {
     return useMutation({ mutationFn: (userId: string) => confirmMemberDonation(teamId, userId), onSuccess: refresh })
 }
 
-/** Balcão: a equipe muda a cada confirmação, então o par equipe/integrante vem na chamada. */
+/**
+ * Balcão: a equipe muda a cada confirmação, então o par equipe/integrante vem na chamada. Só o detalhe dela é
+ * renovado: invalidar `["teams"]` refaz uma consulta por equipe e trava a fila até todas responderem.
+ */
 export function useConfirmAnyDonation() {
-    const refresh = useRefreshTeams()
-    return useMutation({ mutationFn: ({ teamId, userId }: { teamId: string; userId: string }) => confirmMemberDonation(teamId, userId), onSuccess: refresh })
+    const queryClient = useQueryClient()
+    return useMutation({
+        mutationFn: ({ teamId, userId }: { teamId: string; userId: string }) => confirmMemberDonation(teamId, userId),
+        onSuccess: (_data, { teamId }) => queryClient.invalidateQueries({ queryKey: ["teams", "detail", teamId] }),
+    })
 }
 
 export function useApproveTeam(teamId: string) {
