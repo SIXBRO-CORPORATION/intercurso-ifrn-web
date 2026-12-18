@@ -43,6 +43,12 @@ export async function enablePush(): Promise<PushState> {
 export async function disablePush() {
   const token = stored()?.token
   if (!token) return
-  await removeDevice(token)
+  try {
+    await removeDevice(token)
+  } catch {
+    // Sem o servidor, cancela a inscrição neste navegador; se isso também falhar, o token fica para tentar de novo.
+    const registration = await navigator.serviceWorker.getRegistration("/sw.js")
+    await (await registration?.pushManager.getSubscription())?.unsubscribe()
+  }
   localStorage.removeItem(KEY)
 }
