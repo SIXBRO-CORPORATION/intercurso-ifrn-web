@@ -1,9 +1,39 @@
 "use client"
 
+import { useState } from "react"
 import { useMutation, useQueries, useQueryClient } from "@tanstack/react-query"
 import { approveTeam, getTeam } from "../repositories/team-repository"
 import type { TeamStatus } from "../schemas/team-schema"
 import { useTeams } from "./use-teams"
+
+/**
+ * Detalhe de cada equipe da lista. Só a primeira carga segura a tela: depois dela, uma equipe nova ou que falhe não
+ * tira do ar o que já está lá. `missing` conta as que ficaram sem dado.
+ */
+function useTeamDetails(teams: ReturnType<typeof useTeams>, ids: string[]) {
+    const queries = useQueries({
+        queries: ids.map((id) => ({
+            queryKey: ["teams", "detail", id],
+            queryFn: ({ signal }: { signal: AbortSignal }) => getTeam(id, signal),
+        })),
+    })
+    const [loaded, setLoaded] = useState(false)
+    const details = queries.flatMap((query) => (query.data ? [query.data] : []))
+    const missing = queries.filter((query) => query.isError && !query.data).length
+    const loading = queries.some((query) => query.isPending)
+    const nothing = missing > 0 && details.length === 0
+    if (!loaded && teams.data && !loading && !nothing) setLoaded(true)
+    return {
+        details,
+        missing,
+        pending: teams.isPending || (!loaded && loading),
+        failed: (teams.isError && !teams.data) || (!loaded && !loading && nothing),
+        refetch: () => {
+            teams.refetch()
+            queries.forEach((query) => query.refetch())
+        },
+    }
+}
 
 /**
  * Fila do monitor: as equipes da temporada (rascunho não chega ao monitor) e, para as que esperam análise, o detalhe,
@@ -12,23 +42,12 @@ import { useTeams } from "./use-teams"
 export function useReviewQueue(seasonId: string | undefined) {
     const teams = useTeams({ seasonId }, !!seasonId)
     const submitted = (teams.data ?? []).filter((team) => team.status === "SUBMITTED")
-    const details = useQueries({
-        queries: submitted.map((team) => ({
-            queryKey: ["teams", "detail", team.team_id],
-            queryFn: ({ signal }: { signal: AbortSignal }) => getTeam(team.team_id, signal),
-        })),
-    })
+    const details = useTeamDetails(teams, submitted.map((team) => team.team_id))
     const count = (status: TeamStatus) => (teams.data ?? []).filter((team) => team.status === status).length
     return {
+        ...details,
         teams,
-        details: details.flatMap((query) => (query.data ? [query.data] : [])),
-        detailsPending: details.some((query) => query.isPending),
-        detailsFailed: details.some((query) => query.isError),
         counts: { submitted: count("SUBMITTED"), approved: count("APPROVED"), rejected: count("REJECTED") },
-        refetch: () => {
-            teams.refetch()
-            details.forEach((query) => query.refetch())
-        },
     }
 }
 
@@ -55,20 +74,5 @@ export function useApproveMany() {
 export function useDonationDesk(seasonId: string | undefined) {
     const teams = useTeams({ seasonId }, !!seasonId)
     const open = (teams.data ?? []).filter((team) => team.status === "SUBMITTED" || team.status === "APPROVED")
-    const details = useQueries({
-        queries: open.map((team) => ({
-            queryKey: ["teams", "detail", team.team_id],
-            queryFn: ({ signal }: { signal: AbortSignal }) => getTeam(team.team_id, signal),
-        })),
-    })
-    return {
-        teams,
-        details: details.flatMap((query) => (query.data ? [query.data] : [])),
-        pending: teams.isPending || details.some((query) => query.isPending),
-        failed: teams.isError || details.some((query) => query.isError),
-        refetch: () => {
-            teams.refetch()
-            details.forEach((query) => query.refetch())
-        },
-    }
+    return useTeamDetails(teams, open.map((team) => team.team_id))
 }

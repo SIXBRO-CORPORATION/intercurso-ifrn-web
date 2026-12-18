@@ -18,6 +18,7 @@ import { useConfirmAnyDonation } from "../hooks/use-team-actions"
 import { useDonationDesk } from "../hooks/use-review-queue"
 import { buildPendingDonations, filterPendingDonations, moveSelection, type PendingDonation } from "../utils/donation-desk"
 import { parseTeamActionError } from "../utils/team-error"
+import { MissingTeams } from "./missing-teams"
 
 const TITLE = "Balcão de doações"
 const BACK = { label: "Inscrições", href: href("registrations") }
@@ -176,7 +177,7 @@ export function DonationDeskView() {
             </Page>
         )
     }
-    if (season.isError || desk.failed) {
+    if ((season.isError && season.data === undefined) || desk.failed) {
         return (
             <Page title={TITLE} back={BACK} backAbove>
                 <ErrorState title="Não foi possível carregar as doações." description="Verifique sua conexão e tente novamente." onRetry={() => (season.isError ? season.refetch() : desk.refetch())} />
@@ -202,6 +203,7 @@ export function DonationDeskView() {
                 </span>
             }
         >
+            <MissingTeams count={desk.missing} onRetry={desk.refetch} />
             <DeskContent items={buildPendingDonations(desk.details)} />
         </Page>
     )

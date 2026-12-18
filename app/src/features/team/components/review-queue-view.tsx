@@ -15,6 +15,7 @@ import { useModalities } from "@/features/modality"
 import { shortDeadlineLabel } from "../utils/team-room"
 import { getQueueEntry } from "../utils/team-review"
 import { ApproveManyDialog } from "./approve-many-dialog"
+import { MissingTeams } from "./missing-teams"
 import { ReviewQueueRow } from "./review-queue-row"
 
 const TITLE = "Inscrições"
@@ -43,14 +44,14 @@ export function ReviewQueueView() {
     const [modalityId, setModalityId] = useState("")
     const [approving, setApproving] = useState(false)
 
-    if (season.isPending || (season.data && (queue.teams.isPending || queue.detailsPending))) {
+    if (season.isPending || (season.data && queue.pending)) {
         return (
             <Page title={TITLE}>
                 <ListSkeleton label="Carregando as inscrições…" />
             </Page>
         )
     }
-    if (season.isError || queue.teams.isError || queue.detailsFailed) {
+    if ((season.isError && season.data === undefined) || queue.failed) {
         return (
             <Page title={TITLE}>
                 <ErrorState
@@ -90,6 +91,7 @@ export function ReviewQueueView() {
             }
             subtitle={`${end ? `Fecham ${end}. ` : ""}${sent} ${sent === 1 ? "equipe enviada" : "equipes enviadas"}.`}
         >
+            <MissingTeams count={queue.missing} onRetry={queue.refetch} />
             <Tabs value={tab} onValueChange={(value) => setTab(value as Tab)} className="flex flex-col gap-6">
                 <div className="flex flex-wrap items-center justify-between gap-4">
                     <TabsList>
