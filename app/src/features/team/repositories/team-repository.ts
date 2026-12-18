@@ -1,5 +1,5 @@
 import { TEAM_API, TEAM_INVITE_API } from "@/core/config/endpoints"
-import { api } from "@/lib/axios"
+import { api, UPLOAD_TIMEOUT_MS } from "@/lib/axios"
 import { joinTeamResponseSchema, teamInviteResponseSchema } from "../schemas/invite-schema"
 import { teamActionResponseSchema, teamDetailResponseSchema } from "../schemas/team-detail-schema"
 import { createdTeamResponseSchema, teamListSchema, teamRosterSchema, type TeamStatus } from "../schemas/team-schema"
@@ -24,7 +24,7 @@ export async function createTeam({ name, modalityId, photo }: CreateTeamInput) {
     body.append("name", name)
     body.append("modality_id", modalityId)
     if (photo) body.append("photo", photo)
-    const { data } = await api.post(TEAM_API, body)
+    const { data } = await api.post(TEAM_API, body, { timeout: UPLOAD_TIMEOUT_MS })
     return createdTeamResponseSchema.parse(data).data
 }
 

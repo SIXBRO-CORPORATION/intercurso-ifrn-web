@@ -21,6 +21,7 @@ describe("parseMatchActionError", () => {
     expect(parseMatchActionError(respond(400, {}))).toBe(GENERIC)
     expect(parseMatchActionError(respond(500, { error: "boom" }))).toBe(GENERIC)
     expect(parseMatchActionError(new AxiosError("rede"))).toBe(GENERIC)
+    expect(parseMatchActionError(new AxiosError("lento", "ECONNABORTED"))).toMatch(/Confira os lances/)
     expect(parseMatchActionError(new Error("x"))).toBe(GENERIC)
   })
 })

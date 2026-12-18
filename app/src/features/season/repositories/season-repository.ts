@@ -1,6 +1,6 @@
 import { isAxiosError } from "axios"
 import { ACTIVE_SEASON_API, MATCH_API, SEASON_API } from "@/core/config/endpoints"
-import { api } from "@/lib/axios"
+import { api, UPLOAD_TIMEOUT_MS } from "@/lib/axios"
 import {
   activeSeasonSchema,
   createdSeasonResponseSchema,
@@ -44,7 +44,7 @@ export async function createSeason(form: CreateSeasonForm & { rules_document?: F
   if (!form.open_immediately) body.append("registration_start_date", toIso(form.registration_start_date))
   body.append("registration_end_date", toIso(form.registration_end_date))
   if (form.rules_document) body.append("rules_document", form.rules_document)
-  const { data } = await api.post(SEASON_API, body)
+  const { data } = await api.post(SEASON_API, body, { timeout: UPLOAD_TIMEOUT_MS })
   return createdSeasonResponseSchema.parse(data).data
 }
 

@@ -15,9 +15,14 @@ export function setRefreshHandler(handler: RefreshHandler) {
   refreshHandler = handler
 }
 
-export const api = axios.create({ baseURL: process.env.NEXT_PUBLIC_API_URL })
+// Sem limite, um pedido preso em rede ruim deixa os botões desativados por minutos.
+const TIMEOUT_MS = 15_000
+/** Envio de arquivo leva mais que o limite padrão em rede lenta. */
+export const UPLOAD_TIMEOUT_MS = 60_000
 
-export const authHttp = axios.create({ withCredentials: true, validateStatus: () => true })
+export const api = axios.create({ baseURL: process.env.NEXT_PUBLIC_API_URL, timeout: TIMEOUT_MS })
+
+export const authHttp = axios.create({ withCredentials: true, validateStatus: () => true, timeout: TIMEOUT_MS })
 
 api.interceptors.request.use((config) => {
   const token = getAccessToken()
