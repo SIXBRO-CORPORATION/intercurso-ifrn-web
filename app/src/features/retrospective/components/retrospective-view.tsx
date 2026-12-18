@@ -30,8 +30,10 @@ export function RetrospectiveView() {
   if (!campus.data) return frame(<EmptyState title="A retrospectiva ainda não chegou." description="Ela aparece quando a temporada for encerrada." />)
 
   const data = campus.data
-  if (signedIn && mine.data && watching) {
-    return frame(<StoryPlayer chapters={chapters(data, mine.data, user?.gender ?? null)} onClose={() => setWatching(false)} />)
+  // Sem jogo disputado nem visto não há história para contar: ficam os números do campus.
+  const story = mine.data && (mine.data.athlete || mine.data.supporter.watched > 0) ? mine.data : null
+  if (signedIn && story && watching) {
+    return frame(<StoryPlayer chapters={chapters(data, story, user?.gender ?? null)} onClose={() => setWatching(false)} />)
   }
 
   const athlete = mine.data?.athlete
@@ -74,7 +76,7 @@ export function RetrospectiveView() {
       )}
       {signedIn ? (
         <div className="flex flex-wrap gap-3">
-          <Button onClick={() => (mine.data ? setWatching(true) : router.push(href("matches")))}>{mine.data ? "Rever os capítulos" : "Ver jogos"}</Button>
+          <Button onClick={() => (story ? setWatching(true) : router.push(href("matches")))}>{story ? "Rever os capítulos" : "Ver jogos"}</Button>
           {athlete && (
             <Button asChild variant="secondary">
               <Link href={href("teamRetrospective", { id: athlete.team_id })}>A retrospectiva da equipe</Link>

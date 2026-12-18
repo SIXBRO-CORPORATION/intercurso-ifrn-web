@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from "@testing-library/react"
+import { act, cleanup, render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { StoryPlayer } from "./story-player"
@@ -20,6 +20,19 @@ describe("StoryPlayer", () => {
     expect(screen.getByRole("heading", { name: "Seu 2026" })).toBeTruthy()
     await userEvent.keyboard("{Escape}")
     expect(onClose).toHaveBeenCalled()
+  })
+
+  it("não troca de capítulo com um diálogo aberto", async () => {
+    vi.useFakeTimers()
+    render(<StoryPlayer chapters={list} onClose={() => {}} />)
+    const dialog = document.body.appendChild(Object.assign(document.createElement("div"), { role: "dialog" }))
+    dialog.setAttribute("role", "dialog")
+    await act(() => vi.advanceTimersByTimeAsync(20_000))
+    expect(screen.getByRole("heading", { name: "Seu 2026" })).toBeTruthy()
+    dialog.remove()
+    await act(() => vi.advanceTimersByTimeAsync(10_000))
+    expect(screen.getByRole("heading", { name: "Resumo" })).toBeTruthy()
+    vi.useRealTimers()
   })
 
   it("pausa pelo botão", async () => {

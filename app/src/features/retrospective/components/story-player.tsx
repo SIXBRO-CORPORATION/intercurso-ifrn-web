@@ -35,8 +35,9 @@ export function StoryPlayer({ chapters, onClose }: { chapters: Chapter[]; onClos
   useEffect(() => {
     // Quem pede menos movimento avança no próprio ritmo.
     if (paused || index >= chapters.length - 1 || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return
-    const timer = setTimeout(() => move(1), DURATION)
-    return () => clearTimeout(timer)
+    // Com a arte aberta o capítulo não pode mudar por baixo.
+    const timer = setInterval(() => !document.querySelector("[role=dialog]") && move(1), DURATION)
+    return () => clearInterval(timer)
   }, [index, paused, move, chapters.length])
 
   return (
@@ -60,7 +61,7 @@ export function StoryPlayer({ chapters, onClose }: { chapters: Chapter[]; onClos
             ))}
           </ul>
         )}
-        {chapter.art && <ShareArtButton label="Compartilhar capítulo" art={chapter.art} link={href("retrospective")} filename={`retrospectiva-${chapter.id}`} />}
+        {chapter.art && <ShareArtButton key={chapter.id} label="Compartilhar capítulo" art={chapter.art} link={href("retrospective")} filename={`retrospectiva-${chapter.id}`} />}
       </div>
       <div className="flex flex-wrap items-center justify-center gap-3">
         <Button variant="secondary" size="icon" aria-label="Capítulo anterior" disabled={index === 0} onClick={() => move(-1)}>
