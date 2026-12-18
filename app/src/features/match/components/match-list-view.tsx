@@ -1,6 +1,7 @@
 "use client"
 
 import { useSearchParams } from "next/navigation"
+import { RetroHighlight } from "@/features/retrospective"
 import { useActiveSeason } from "@/features/season"
 import { pageClass } from "@/shared/components/page"
 import { EmptyState, ErrorState } from "@/shared/components/request-states"
@@ -17,6 +18,8 @@ export function MatchListView() {
   return (
     <div className={pageClass}>
       <h1 className="type-h1">Jogos</h1>
+      {/* Temporada encerrada deixa de ser a ativa: é aqui que a retrospectiva aparece. */}
+      <RetroHighlight />
       {season.isError ? (
         <ErrorState title="Não foi possível carregar a temporada." onRetry={() => season.refetch()} />
       ) : (

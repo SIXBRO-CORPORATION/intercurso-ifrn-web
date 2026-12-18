@@ -4,6 +4,8 @@ import { RotateCw, WifiOff } from "lucide-react"
 import type { RealtimeStatus } from "@/core/realtime/types"
 import { href } from "@/core/routes/route-registry"
 import { FollowMatchButton } from "@/features/notifications"
+import { useRecordMatchView } from "@/features/retrospective"
+import { ShareArtButton } from "@/features/share"
 import { cn } from "@/lib/utils"
 import { BackLink, pageClass } from "@/shared/components/page"
 import { EmptyState, ErrorState, useOnline } from "@/shared/components/request-states"
@@ -12,6 +14,7 @@ import { Skeleton } from "@/shared/components/ui/skeleton"
 import { useMatch } from "../hooks/use-match"
 import { useMatchLive } from "../hooks/use-match-live"
 import type { MatchDetail, MatchTeam } from "../types/match"
+import { resultArt } from "../utils/match-art"
 import { formatClock, isVolleyMatch, matchClockLimit, matchTitle } from "../utils/match-card"
 import { slotLabel } from "../utils/match-day"
 import { matchWinnerTeam } from "../utils/match-finish"
@@ -140,6 +143,7 @@ export function MatchDetailView({ id }: { id: string }) {
   const match = result.data
   const live = match?.status === "IN_PROGRESS"
   const connection = useMatchLive(id, live)
+  useRecordMatchView(id, live)
   const frame = cn(pageClass, "max-w-[83.5rem] gap-6 side:pt-8")
 
   if (result.isPending) return <div className={frame}><MatchSkeleton /></div>
@@ -177,6 +181,7 @@ export function MatchDetailView({ id }: { id: string }) {
               teams={[match.team1, match.team2].flatMap((team) => (team ? [{ id: team.team_id, name: team.name }] : []))}
             />
           )}
+          {match.status === "FINISHED" && <ShareArtButton label="Gerar arte" art={resultArt(match)} link={href("match", { id })} filename="resultado" />}
           <ShareButton match={match} />
         </div>
       </header>

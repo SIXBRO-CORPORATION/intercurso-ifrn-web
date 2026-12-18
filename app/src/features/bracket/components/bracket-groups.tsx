@@ -1,6 +1,8 @@
 "use client"
 
 import { useState } from "react"
+import { href } from "@/core/routes/route-registry"
+import { ShareArtButton } from "@/features/share"
 import { cn } from "@/lib/utils"
 import { Card } from "@/shared/components/ui/card"
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/shared/components/ui/dialog"
@@ -61,6 +63,16 @@ export function BracketGroups({ groups, classified, mine }: Props) {
               ))}
             </tbody>
           </table>
+          {group.teams.some(played) && (
+            <ShareArtButton
+              label={`Compartilhar classificação do ${group.name}`}
+              art={{ tone: "cream", tag: group.name, title: "Classificação", rows: group.teams.map((team, index) => `${index + 1}º ${team.team_name ?? "—"}  ${team.points} pts`) }}
+              link={href("bracket")}
+              filename="classificacao"
+            >
+              Compartilhar
+            </ShareArtButton>
+          )}
         </Card>
       ))}
       {tie && (
