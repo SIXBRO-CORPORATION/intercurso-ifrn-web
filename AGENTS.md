@@ -108,6 +108,7 @@ Padrões de nome (dentro de `app/src/features/<f>/`):
 | `seasonCreate` | `/temporadas/nova` | MONITOR | `(dashboard)/temporadas/nova` | `season/components/create-season-form.tsx` |
 | `season` | `/temporadas/:id` | MONITOR | `(dashboard)/temporadas/[id]` | `season/components/season-detail-view.tsx` (encerrar é um modo dela: `finish-season-view.tsx`) |
 | `registrations` | `/inscricoes` | MONITOR | `(dashboard)/inscricoes` | `team/components/review-queue-view.tsx` ("Inscrições": fila de equipes enviadas, prontas e travadas; aprovar em lote) |
+| `donationDesk` | `/inscricoes/balcao` | MONITOR | `(dashboard)/inscricoes/balcao` | `team/components/donation-desk-view.tsx` ("Balcão de doações": busca por nome, setas e Enter confirmam) |
 | `registration` | `/inscricoes/:id` | MONITOR | `(dashboard)/inscricoes/[id]` | `team/components/team-review-view.tsx` ("Analisar equipe": integrantes, doações, checklist, aprovar, pedir ajuste, remover) |
 | `manageUsers` | `/usuarios` | ADMIN | `(dashboard)/usuarios` | `users/components/user-admin-view.tsx` |
 | `retrospective` | `/retrospectiva` | público | `(public)/retrospectiva` | `retrospective/components/retrospective-view.tsx` |
@@ -233,6 +234,7 @@ app/
 - Inscrições (fluxo M3 do design): a fila (`useReviewQueue`) lista as equipes da temporada ativa e busca o detalhe de cada enviada, porque a lista não traz
   doações nem gênero. "Prontas" e "travadas" vêm de `utils/team-review.ts` (integrantes, doações e cota de gênero da modalidade mista). Lacunas com o backend:
   frequência SUAP e matrícula (colunas e linha do checklist do design), `donation_confirmed_by/at` no `TeamMemberResponse`, `can_approve`/`approve_blocked_reason`
-  no detalhe, nome do campo do motivo em `PATCH /reject` (hoje `reason`), rascunhos (o monitor não os vê), quem enviou a equipe. O balcão de doações
-  (`Mon-balcao*`), o contador do menu e "Lembrar as 5 do prazo" não foram implementados.
+  no detalhe, nome do campo do motivo em `PATCH /reject` (hoje `reason`), rascunhos (o monitor não os vê), quem enviou a equipe. O balcão (`donation-desk-view.tsx`) deriva as pendentes dos detalhes das equipes enviadas e aprovadas;
+  busca só por nome e equipe (sem matrícula), "Confirmadas hoje" conta só o que foi confirmado nesta tela e não há Desfazer (sem endpoint). O contador do menu
+  e "Lembrar as 5 do prazo" não foram implementados.
 - Não há MSW nem Playwright instalados.

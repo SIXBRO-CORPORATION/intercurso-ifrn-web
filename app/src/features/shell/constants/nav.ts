@@ -10,6 +10,7 @@ export const NAV: NavItem[] = [
   { key: "matches", label: "Jogos", icon: CalendarDays, mobile: true },
   { key: "bracket", label: "Tabela", icon: Trophy, mobile: true },
   { key: "activity", label: "Atividade", icon: Bell },
+  { key: "registrations", label: "Inscrições", icon: ClipboardCheck },
   { key: "manageModalities", label: "Modalidades", icon: Settings2 },
   { key: "seasons", label: "Temporadas", icon: CalendarRange },
   { key: "manageUsers", label: "Usuários", icon: Users },

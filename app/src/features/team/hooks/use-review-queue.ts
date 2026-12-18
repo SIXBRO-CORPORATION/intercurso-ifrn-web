@@ -50,3 +50,25 @@ export function useApproveMany() {
         onSettled: () => queryClient.invalidateQueries({ queryKey: ["teams"] }),
     })
 }
+
+/** Balcão: o detalhe de cada equipe enviada ou aprovada, de onde saem as doações pendentes. */
+export function useDonationDesk(seasonId: string | undefined) {
+    const teams = useTeams({ seasonId }, !!seasonId)
+    const open = (teams.data ?? []).filter((team) => team.status === "SUBMITTED" || team.status === "APPROVED")
+    const details = useQueries({
+        queries: open.map((team) => ({
+            queryKey: ["teams", "detail", team.team_id],
+            queryFn: ({ signal }: { signal: AbortSignal }) => getTeam(team.team_id, signal),
+        })),
+    })
+    return {
+        teams,
+        details: details.flatMap((query) => (query.data ? [query.data] : [])),
+        pending: teams.isPending || details.some((query) => query.isPending),
+        failed: teams.isError || details.some((query) => query.isError),
+        refetch: () => {
+            teams.refetch()
+            details.forEach((query) => query.refetch())
+        },
+    }
+}

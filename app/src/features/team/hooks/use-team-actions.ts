@@ -39,6 +39,12 @@ export function useConfirmDonation(teamId: string) {
     return useMutation({ mutationFn: (userId: string) => confirmMemberDonation(teamId, userId), onSuccess: refresh })
 }
 
+/** Balcão: a equipe muda a cada confirmação, então o par equipe/integrante vem na chamada. */
+export function useConfirmAnyDonation() {
+    const refresh = useRefreshTeams()
+    return useMutation({ mutationFn: ({ teamId, userId }: { teamId: string; userId: string }) => confirmMemberDonation(teamId, userId), onSuccess: refresh })
+}
+
 export function useApproveTeam(teamId: string) {
     const refresh = useRefreshTeams()
     return useMutation({ mutationFn: () => approveTeam(teamId), onSuccess: refresh })
