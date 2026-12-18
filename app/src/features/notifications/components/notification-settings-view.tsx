@@ -77,6 +77,7 @@ export function NotificationSettingsView() {
       <BrowserCard />
       <section className="space-y-2">
         <h2 className="type-h2">Você segue</h2>
+        {remove.isError && <InlineError>Não foi possível deixar de seguir. Tente de novo.</InlineError>}
         {follows.data.length === 0 && <p className="text-muted-foreground">Nenhum jogo ou equipe por enquanto.</p>}
         <ul className="space-y-2">
           {follows.data.map((follow) => (

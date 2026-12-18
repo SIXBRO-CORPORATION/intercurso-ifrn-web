@@ -15,12 +15,12 @@ import type { FollowChoice } from "../repositories/notification-repository"
 import { enablePush, pushState, type PushState } from "../utils/web-push"
 import { Toggle } from "./toggle"
 
-type Props = { matchId: string; label: string; teams?: { id: string; name: string }[] }
+type Props = { matchId: string; label: string; live?: boolean; teams?: { id: string; name: string }[] }
 type Step = "login" | "expired" | "permission" | "panel" | null
 
 const ALL = { notify_start: true, notify_score: true, notify_result: true }
 
-export function FollowMatchButton({ matchId, label, teams = [] }: Props) {
+export function FollowMatchButton({ matchId, label, live, teams = [] }: Props) {
   const { status } = useAuth()
   const signedIn = status === "authenticated"
   const follows = useFollows(signedIn)
@@ -30,7 +30,9 @@ export function FollowMatchButton({ matchId, label, teams = [] }: Props) {
   const [push, setPush] = useState<PushState>("default")
   const wasSignedIn = useRef(false)
 
-  const followOf = (type: "MATCH" | "TEAM", id: string) => follows.data?.find((f) => f.target_type === type && f.target_id === id)
+  // A consulta desativada guarda o cache da sessão anterior.
+  const followOf = (type: "MATCH" | "TEAM", id: string) =>
+    signedIn ? follows.data?.find((f) => f.target_type === type && f.target_id === id) : undefined
   const current = followOf("MATCH", matchId)
 
   const store = (choice: FollowChoice) =>
@@ -48,7 +50,14 @@ export function FollowMatchButton({ matchId, label, teams = [] }: Props) {
     store({ target_type: "MATCH", target_id: matchId, ...ALL })
   }
 
+  const openPanel = () => {
+    setPush(pushState())
+    setStep("panel")
+  }
+
   const start = () => {
+    // Jogo já seguido mantém as escolhas de quem segue.
+    if (current) return openPanel()
     const state = pushState()
     if (state === "default") setStep("permission")
     else follow(state)
@@ -58,9 +67,6 @@ export function FollowMatchButton({ matchId, label, teams = [] }: Props) {
     if (!signedIn) {
       savePendingFollow(matchId)
       setStep(wasSignedIn.current ? "expired" : "login")
-    } else if (current) {
-      setPush(pushState())
-      setStep("panel")
     } else start()
   }
 
@@ -69,13 +75,16 @@ export function FollowMatchButton({ matchId, label, teams = [] }: Props) {
     follow(await enablePush().catch(() => pushState()))
   }
 
+  const loading = status === "loading" || (signedIn && follows.isPending)
+  const ready = signedIn && !follows.isPending
+
   useEffect(() => {
-    if (!signedIn) return
+    if (!ready) return
     wasSignedIn.current = true
     // Fora do corpo do efeito: start() muda estado.
     if (takePendingFollow(matchId)) queueMicrotask(start)
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- retoma só quando a sessão aparece
-  }, [signedIn, matchId])
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- retoma só quando a sessão e os seguidos chegam
+  }, [ready, matchId])
 
   const cancelLogin = () => {
     takePendingFollow(matchId)
@@ -84,9 +93,9 @@ export function FollowMatchButton({ matchId, label, teams = [] }: Props) {
 
   return (
     <>
-      <Button type="button" variant={current ? "secondary" : "default"} disabled={status === "loading"} onClick={click}>
+      <Button type="button" variant={current ? "secondary" : "default"} disabled={loading} onClick={click}>
         {current ? <BellRing aria-hidden /> : <Bell aria-hidden />}
-        {current ? "Aviso ativo" : "Me avise quando começar"}
+        {current ? "Aviso ativo" : live ? "Me avise" : "Me avise quando começar"}
       </Button>
 
       {(step === "login" || step === "expired") && (
@@ -98,12 +107,12 @@ export function FollowMatchButton({ matchId, label, teams = [] }: Props) {
       )}
 
       {step === "permission" && (
-        <Dialog open onOpenChange={(open) => !open && setStep(null)}>
+        <Dialog open onOpenChange={(open) => !open && follow("default")}>
           <DialogContent>
             <DialogTitle>Receber avisos neste navegador?</DialogTitle>
             <DialogDescription>O navegador vai pedir sua permissão. Usamos só para os jogos e equipes que você seguir.</DialogDescription>
             <DialogFooter>
-              <Button variant="secondary" onClick={() => setStep(null)}>
+              <Button variant="secondary" onClick={() => follow("default")}>
                 Agora não
               </Button>
               <Button onClick={() => void allow()}>Permitir avisos</Button>
@@ -115,9 +124,9 @@ export function FollowMatchButton({ matchId, label, teams = [] }: Props) {
       {step === "panel" && (
         <Dialog open onOpenChange={(open) => !open && setStep(null)}>
           <DialogContent>
-            <DialogTitle>Você segue este jogo</DialogTitle>
+            <DialogTitle>{current ? "Você segue este jogo" : "Avisos deste jogo"}</DialogTitle>
             <DialogDescription>{PUSH_MESSAGES[push]}</DialogDescription>
-            {save.isError && <InlineError>Não foi possível salvar o aviso. Tente de novo.</InlineError>}
+            {(save.isError || remove.isError) && <InlineError>Não foi possível salvar o aviso. Tente de novo.</InlineError>}
             {current &&
               FOLLOW_CHOICES.map((choice) => (
                 <Toggle key={choice.key} label={choice.label} hint={choice.hint} checked={current[choice.key]} disabled={save.isPending} onChange={(checked) => store({ ...current, [choice.key]: checked })} />

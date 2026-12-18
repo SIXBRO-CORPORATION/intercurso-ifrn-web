@@ -21,6 +21,12 @@ COPY app/ .
 # O destino do proxy /api/* é fixado no build.
 ARG NEXT_API_URL
 ENV NEXT_API_URL=$NEXT_API_URL
+# Avisos no navegador (FCM): valores públicos, também fixados no build.
+ARG NEXT_PUBLIC_FIREBASE_API_KEY
+ARG NEXT_PUBLIC_FIREBASE_PROJECT_ID
+ARG NEXT_PUBLIC_FIREBASE_SENDER_ID
+ARG NEXT_PUBLIC_FIREBASE_APP_ID
+ARG NEXT_PUBLIC_FIREBASE_VAPID_KEY
 RUN npm run build
 
 # ---- prod: imagem final mínima (standalone) ----

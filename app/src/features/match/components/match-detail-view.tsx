@@ -172,6 +172,7 @@ export function MatchDetailView({ id }: { id: string }) {
           {match.status !== "FINISHED" && (
             <FollowMatchButton
               matchId={id}
+              live={live}
               label={`${match.team1?.name ?? "A definir"} x ${match.team2?.name ?? "A definir"}`}
               teams={[match.team1, match.team2].flatMap((team) => (team ? [{ id: team.team_id, name: team.name }] : []))}
             />
