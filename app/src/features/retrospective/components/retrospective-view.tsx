@@ -86,7 +86,7 @@ export function RetrospectiveView() {
       ) : (
         <Card className="space-y-3 p-5">
           <p className="font-semibold">Agora a sua.</p>
-          <p className="text-muted-foreground">Os jogos que você viu sem conta estão guardados neste navegador e entram na sua retrospectiva assim que você entrar.</p>
+          <p className="text-muted-foreground">Entre com a sua conta: os jogos que você assistir ao vivo passam a contar na sua retrospectiva.</p>
           <LoginButton />
         </Card>
       )}
