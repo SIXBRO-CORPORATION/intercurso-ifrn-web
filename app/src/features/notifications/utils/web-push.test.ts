@@ -50,4 +50,16 @@ describe("web push", () => {
     expect(mocks.removeDevice).toHaveBeenCalledWith("t1")
     expect(pushState()).toBe("default")
   })
+
+  it("cancela a inscrição local quando o servidor não remove o navegador", async () => {
+    await enablePush()
+    mocks.removeDevice.mockRejectedValue(new Error("offline"))
+    const unsubscribe = vi.fn(async () => true)
+    Object.assign(navigator.serviceWorker, {
+      getRegistration: async () => ({ pushManager: { getSubscription: async () => ({ unsubscribe }) } }),
+    })
+    await disablePush()
+    expect(unsubscribe).toHaveBeenCalled()
+    expect(pushState()).toBe("default")
+  })
 })
