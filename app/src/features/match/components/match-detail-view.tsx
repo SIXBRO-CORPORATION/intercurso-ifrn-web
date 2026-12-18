@@ -3,6 +3,7 @@
 import { RotateCw, WifiOff } from "lucide-react"
 import type { RealtimeStatus } from "@/core/realtime/types"
 import { href } from "@/core/routes/route-registry"
+import { FollowMatchButton } from "@/features/notifications"
 import { cn } from "@/lib/utils"
 import { BackLink, pageClass } from "@/shared/components/page"
 import { EmptyState, ErrorState, useOnline } from "@/shared/components/request-states"
@@ -167,7 +168,17 @@ export function MatchDetailView({ id }: { id: string }) {
             {matchTitle(match)}
           </h1>
         </div>
-        <ShareButton match={match} />
+        <div className="flex flex-wrap items-center gap-2">
+          {match.status !== "FINISHED" && (
+            <FollowMatchButton
+              matchId={id}
+              live={live}
+              label={`${match.team1?.name ?? "A definir"} x ${match.team2?.name ?? "A definir"}`}
+              teams={[match.team1, match.team2].flatMap((team) => (team ? [{ id: team.team_id, name: team.name }] : []))}
+            />
+          )}
+          <ShareButton match={match} />
+        </div>
       </header>
 
       {stopped && (
