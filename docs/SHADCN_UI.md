@@ -74,6 +74,7 @@ Camadas, da mais funda à mais elevada: `bg-background` (página) → `bg-popove
 | Ao vivo, sucesso | `text-live`, `bg-live`, `text-live-foreground`, `bg-live-soft`, `border-live-strong` |
 | Erro | `bg-destructive`, `bg-danger-soft`, `text-danger-text` |
 | Aviso | `bg-warning`, `bg-warning-soft`, `text-warning`, `stroke-warning-line` (traço decorativo da arte do convite) |
+| Artes para compartilhar | `--cream` (fundo das artes de classificação; lido pelo canvas em `features/share`) |
 | Súmula e escudos | `bg-card-yellow`, `bg-card-red`, `bg-crest`, `bg-crest-<curso>` |
 | Borda / foco / fundo de diálogo | `border-border`, `border-border-strong`, `ring-ring`, `bg-overlay` |
 

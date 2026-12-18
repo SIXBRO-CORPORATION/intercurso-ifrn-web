@@ -15,6 +15,7 @@ import { TEAM_STATUS_LABELS, TEAM_STATUS_VARIANTS } from "../constants"
 import { useTeams } from "../hooks/use-teams"
 import { getTeamCountLabel, getTeamRoleLabel } from "../utils/team-card"
 import { CreateTeamView } from "./create-team-view"
+import { LineupButton } from "./lineup-button"
 import { TeamRow } from "./team-row"
 
 const LOADING_LABEL = "Carregando suas equipes…"
@@ -85,6 +86,7 @@ function MyTeams({ season, registration }: { season?: Season | null; registratio
                                 team={team}
                                 detail={[team.modality_name, getTeamCountLabel(team.members_count, team.max_members)].filter(Boolean).join(", ")}
                             >
+                                {team.status === "APPROVED" && <LineupButton team={team} />}
                                 <Badge>{getTeamRoleLabel(team, user?.userId)}</Badge>
                                 <Badge variant={TEAM_STATUS_VARIANTS[team.status]}>{TEAM_STATUS_LABELS[team.status]}</Badge>
                             </TeamRow>

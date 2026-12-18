@@ -45,3 +45,6 @@ export const createdTeamResponseSchema = envelopeSchema(createdTeamSchema)
 
 export type CreateTeamForm = z.infer<typeof createTeamFormSchema>
 export type CreatedTeam = z.infer<typeof createdTeamSchema>
+
+// Só o nome: a arte nunca leva matrícula nem outro dado pessoal.
+export const teamRosterSchema = envelopeSchema(z.object({ name: z.string(), members: z.array(z.object({ name: z.string() })) }))

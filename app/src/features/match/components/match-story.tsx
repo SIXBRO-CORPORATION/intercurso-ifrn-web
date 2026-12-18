@@ -1,7 +1,10 @@
+import { href } from "@/core/routes/route-registry"
+import { ShareArtButton } from "@/features/share"
 import { cn } from "@/lib/utils"
 import { EVENT_TYPES } from "../constants"
 import type { MatchDetail } from "../types/match"
-import { matchStory, type StoryEvent } from "../utils/match-story"
+import { goalArt } from "../utils/match-art"
+import { matchStory, type Score, type StoryEvent } from "../utils/match-story"
 
 function EventMark({ type }: { type: string }) {
   if (type === "CARD_YELLOW" || type === "CARD_RED") {
@@ -11,7 +14,7 @@ function EventMark({ type }: { type: string }) {
   return <Icon className="size-5 shrink-0" aria-hidden />
 }
 
-function StoryRow({ event, newest }: { event: StoryEvent; newest: boolean }) {
+function StoryRow({ event, newest, share }: { event: StoryEvent; newest: boolean; share?: React.ReactNode }) {
   const home = event.side === "home"
   return (
     <div className={cn("relative grid min-h-10 grid-cols-[minmax(0,1fr)_3.5rem_minmax(0,1fr)] items-center rounded-md px-3 py-2.5", newest && "bg-live-soft")}>
@@ -30,6 +33,7 @@ function StoryRow({ event, newest }: { event: StoryEvent; newest: boolean }) {
           {Math.floor(event.clock / 60)}&apos;
         </span>
       )}
+      {share && <span className={cn("row-start-1 justify-self-center", home ? "col-start-3 justify-self-start" : "col-start-1 justify-self-end")}>{share}</span>}
     </div>
   )
 }
@@ -55,7 +59,15 @@ export function MatchStory({ match }: { match: MatchDetail }) {
                   <span className="rounded-full border border-border-strong bg-muted px-3 py-1 text-xs leading-4 font-bold">{row.label}</span>
                 </div>
               ) : (
-                <StoryRow event={row} newest={row.id === newest} />
+                <StoryRow
+                  event={row}
+                  newest={row.id === newest}
+                  share={
+                    "score" in row && row.score ? (
+                      <ShareArtButton iconOnly label={`Compartilhar o gol de ${row.player ?? row.team}`} art={goalArt(match, { ...row, score: row.score as Score })} link={href("match", { id: match.match_id })} filename="gol" />
+                    ) : undefined
+                  }
+                />
               )}
             </li>
           ))}
