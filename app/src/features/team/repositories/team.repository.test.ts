@@ -1,7 +1,7 @@
 import { AxiosError, type InternalAxiosRequestConfig } from "axios"
 import { beforeEach, describe, expect, it } from "vitest"
 import { api } from "@/lib/axios"
-import { createTeam, getTeamInvite, joinTeam, listTeams } from "./team-repository"
+import { createTeam, deleteTeam, getTeam, getTeamInvite, joinTeam, leaveTeam, listTeams, regenerateTeamInvite, removeTeamMember, setTeamCaptain } from "./team-repository"
 
 const team = { team_id: "t1", name: "Info", modality_id: "m1", status: "APPROVED", photo: null, members_count: 7, max_members: 10 }
 
@@ -118,5 +118,66 @@ describe("convite", () => {
         status = 409
         reply = { error: "Equipe cheia" }
         await expect(joinTeam("abc")).rejects.toThrow()
+    })
+})
+
+describe("detalhe da equipe", () => {
+    const detail = {
+        team_id: "t1",
+        name: "Falcões",
+        status: "DRAFT",
+        owner_id: "u1",
+        captain_id: "u1",
+        invite_token: "tok",
+        next_match: { match_id: "m1", scheduled_date: "2026-12-12T15:30:00Z", opponent_name: "Tigres" },
+        members: [{ user_id: "u1", name: "Ana", has_donated: true, joined_at: "2026-11-01T10:00:00Z" }, { user_id: "u2", name: "Bia" }],
+    }
+
+    it("busca a equipe e valida membros, convite e próximo jogo", async () => {
+        reply = { data: detail }
+        const team = await getTeam("t1", signal)
+        expect(calls[0].url).toBe("/api/team/t1")
+        expect(team.invite_token).toBe("tok")
+        expect(team.next_match?.opponent_name).toBe("Tigres")
+        expect(team.members[1].has_donated).toBe(false)
+    })
+
+    it("aceita equipe sem membros, sem convite e sem próximo jogo", async () => {
+        reply = { data: { team_id: "t1", name: "Falcões", status: "APPROVED", members: null } }
+        const team = await getTeam("t1", signal)
+        expect(team.members).toEqual([])
+        expect(team.invite_token).toBeUndefined()
+    })
+
+    it("rejeita resposta fora do contrato", async () => {
+        reply = { data: { ...detail, status: "OUTRO" } }
+        await expect(getTeam("t1", signal)).rejects.toThrow()
+    })
+
+    it("propaga 403 para a tela tratar o sem acesso", async () => {
+        status = 403
+        reply = { error: "sem acesso" }
+        await expect(getTeam("t1", signal)).rejects.toMatchObject({ response: { status: 403 } })
+    })
+
+    it("chama cada ação no endpoint certo", async () => {
+        reply = { data: null }
+        await setTeamCaptain("t1", "u 2")
+        await removeTeamMember("t1", "u2")
+        await leaveTeam("t1")
+        await deleteTeam("t1")
+        await regenerateTeamInvite("t1")
+        expect(calls.map((call) => [call.method, call.url])).toEqual([
+            ["patch", "/api/team/t1/members/u%202/captain"],
+            ["delete", "/api/team/t1/members/u2"],
+            ["delete", "/api/team/t1/leave"],
+            ["delete", "/api/team/t1"],
+            ["post", "/api/team/t1/invite/regenerate"],
+        ])
+    })
+
+    it("aceita resposta vazia (204) nas ações", async () => {
+        reply = ""
+        await expect(deleteTeam("t1")).resolves.toBeUndefined()
     })
 })

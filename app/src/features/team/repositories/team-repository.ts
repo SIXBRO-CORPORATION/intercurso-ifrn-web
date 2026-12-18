@@ -1,6 +1,7 @@
 import { TEAM_API, TEAM_INVITE_API } from "@/core/config/endpoints"
 import { api } from "@/lib/axios"
 import { joinTeamResponseSchema, teamInviteResponseSchema } from "../schemas/invite-schema"
+import { teamActionResponseSchema, teamDetailResponseSchema } from "../schemas/team-detail-schema"
 import { createdTeamResponseSchema, teamListSchema, teamRosterSchema, type TeamStatus } from "../schemas/team-schema"
 
 /** `mine`: só equipes das quais o usuário participa; sem ele, monitor e admin recebem todas. */
@@ -40,4 +41,36 @@ export async function getTeamInvite(token: string, signal: AbortSignal) {
 export async function joinTeam(token: string) {
     const { data } = await api.post(`${TEAM_INVITE_API}${encodeURIComponent(token)}/join`)
     joinTeamResponseSchema.parse(data)
+}
+
+export async function getTeam(teamId: string, signal: AbortSignal) {
+    const { data } = await api.get(`${TEAM_API}${encodeURIComponent(teamId)}`, { signal })
+    return teamDetailResponseSchema.parse(data).data
+}
+
+const memberUrl = (teamId: string, userId: string) => `${TEAM_API}${encodeURIComponent(teamId)}/members/${encodeURIComponent(userId)}`
+
+export async function setTeamCaptain(teamId: string, userId: string) {
+    const { data } = await api.patch(`${memberUrl(teamId, userId)}/captain`)
+    teamActionResponseSchema.parse(data)
+}
+
+export async function removeTeamMember(teamId: string, userId: string) {
+    const { data } = await api.delete(memberUrl(teamId, userId))
+    teamActionResponseSchema.parse(data)
+}
+
+export async function leaveTeam(teamId: string) {
+    const { data } = await api.delete(`${TEAM_API}${encodeURIComponent(teamId)}/leave`)
+    teamActionResponseSchema.parse(data)
+}
+
+export async function deleteTeam(teamId: string) {
+    const { data } = await api.delete(`${TEAM_API}${encodeURIComponent(teamId)}`)
+    teamActionResponseSchema.parse(data)
+}
+
+export async function regenerateTeamInvite(teamId: string) {
+    const { data } = await api.post(`${TEAM_API}${encodeURIComponent(teamId)}/invite/regenerate`)
+    teamActionResponseSchema.parse(data)
 }

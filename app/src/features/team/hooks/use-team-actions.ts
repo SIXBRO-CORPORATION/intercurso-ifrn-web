@@ -1,0 +1,40 @@
+"use client"
+
+import { useMutation, useQueryClient } from "@tanstack/react-query"
+import { deleteTeam, leaveTeam, regenerateTeamInvite, removeTeamMember, setTeamCaptain } from "../repositories/team-repository"
+
+/** Qualquer ação muda a equipe, a lista e a escalação: renova tudo que começa em `["teams"]`. */
+function useRefreshTeams() {
+    const queryClient = useQueryClient()
+    return () => queryClient.invalidateQueries({ queryKey: ["teams"] })
+}
+
+export function useSetCaptain(teamId: string) {
+    const refresh = useRefreshTeams()
+    return useMutation({ mutationFn: (userId: string) => setTeamCaptain(teamId, userId), onSuccess: refresh })
+}
+
+export function useRemoveMember(teamId: string) {
+    const refresh = useRefreshTeams()
+    return useMutation({ mutationFn: (userId: string) => removeTeamMember(teamId, userId), onSuccess: refresh })
+}
+
+export function useRegenerateInvite(teamId: string) {
+    const refresh = useRefreshTeams()
+    return useMutation({ mutationFn: () => regenerateTeamInvite(teamId), onSuccess: refresh })
+}
+
+/** Quem sai ou exclui deixa de ver a equipe: o detalhe é descartado e a tela navega para a lista. */
+function useEndMembership(teamId: string, action: (teamId: string) => Promise<void>) {
+    const queryClient = useQueryClient()
+    return useMutation({
+        mutationFn: () => action(teamId),
+        onSuccess: () => {
+            queryClient.removeQueries({ queryKey: ["teams", "detail", teamId] })
+            return queryClient.invalidateQueries({ queryKey: ["teams"] })
+        },
+    })
+}
+
+export const useLeaveTeam = (teamId: string) => useEndMembership(teamId, leaveTeam)
+export const useDeleteTeam = (teamId: string) => useEndMembership(teamId, deleteTeam)

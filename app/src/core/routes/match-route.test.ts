@@ -12,6 +12,7 @@ describe("findRoute", () => {
     expect(findRoute("/partidas/42")).toBe(ROUTES.match)
     expect(findRoute("/partidas/42/extra")).toBeUndefined()
     expect(findRoute("/convite/abc")).toBe(ROUTES.teamInvite)
+    expect(findRoute("/equipes/t1")).toBe(ROUTES.team)
   })
 
   it("ignora barra final", () => {
@@ -21,7 +22,7 @@ describe("findRoute", () => {
 
   it("não casa caminho não registrado", () => {
     expect(findRoute("/admin")).toBeUndefined()
-    expect(findRoute("/equipes/nova")).toBeUndefined()
+    expect(findRoute("/equipes/t1/extra")).toBeUndefined()
     expect(findRoute("/convite")).toBeUndefined()
     expect(findRoute("/convite/abc/extra")).toBeUndefined()
     expect(findRoute("/perfil/a/b")).toBeUndefined()

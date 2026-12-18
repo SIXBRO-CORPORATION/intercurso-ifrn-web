@@ -21,6 +21,7 @@ entra com necessidade clara e deve ser registrada aqui.
 | zod | 4 | validação de API e formulários | `schemas/` |
 | react-hook-form + @hookform/resolvers | 7 / 6 | formulários | `components/` das features |
 | date-fns | 4 | datas | utils |
+| qrcode.react | 4 | QR Code do convite da equipe | `team/components/team-invite-panel.tsx` |
 | react-day-picker | 10 | calendário | `ui/calendar`, `ui/date-picker` |
 | Vitest | 3 | testes | `*.test.ts(x)` |
 | Testing Library (`react`, `dom`, `user-event`) | — | testes de componente | `*.test.tsx` |

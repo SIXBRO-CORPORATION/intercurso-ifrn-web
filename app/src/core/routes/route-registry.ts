@@ -18,6 +18,7 @@ export const ROUTES = {
   teamRetrospective: { path: "/retrospectiva/equipes/:id", access: { minRole: "USER" } },
   badges: { path: "/conquistas", access: { minRole: "USER" } },
   myTeams: { path: "/equipes", access: { minRole: "USER" } },
+  team: { path: "/equipes/:id", access: { minRole: "USER" } },
   teamInvite: { path: "/convite/:token", access: { minRole: "USER" } },
   profile: { path: "/perfil", access: { minRole: "USER" } },
   activity: { path: "/atividade", access: { minRole: "USER" } },

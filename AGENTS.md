@@ -112,6 +112,7 @@ Padrões de nome (dentro de `app/src/features/<f>/`):
 | `teamRetrospective` | `/retrospectiva/equipes/:id` | USER | `(dashboard)/retrospectiva/equipes/[id]` | `retrospective/components/team-retrospective-view.tsx` |
 | `badges` | `/conquistas` | USER | `(dashboard)/conquistas` | `retrospective/components/badges-view.tsx` |
 | `myTeams` | `/equipes` | USER | `(dashboard)/equipes` | `team/components/my-teams-view.tsx` |
+| `team` | `/equipes/:id` | USER | `(dashboard)/equipes/[id]` | `team/components/team-detail-view.tsx` (jogadores, capitão, remoção, saída, exclusão e convite com QR Code) |
 | `teamInvite` | `/convite/:token` | USER | `(dashboard)/convite/[token]` | `team/components/team-invite-view.tsx` (visitante vai ao login e volta ao convite) |
 | `profile` | `/perfil` | USER | `(dashboard)/perfil` | `shell/components/profile-view.tsx` |
 | `activity` | `/atividade` | USER | `(dashboard)/atividade` | `notifications/components/activity-view.tsx` |
@@ -132,7 +133,7 @@ Fonte da verdade é `route-registry.ts`; esta tabela é só atalho. Ao mexer em 
 | `modality` | modalidades e regras de gênero/tamanho | `index.ts` | `hooks/use-modalities.ts`, `utils/modality-rules.ts` |
 | `season` | temporadas, período de inscrição | `index.ts` | `hooks/use-active-season.ts`, `utils/registration-state.ts`, `utils/create-season.ts` |
 | `shell` | layout autenticado, navegação (menu do aluno e, nas rotas MONITOR, o do monitor), perfil | — | `components/app-shell.tsx`, `constants/nav.ts` |
-| `team` | equipes, criação (nova equipe e convite), entrada pelo link de convite | `index.ts` | `components/create-team-view.tsx`, `components/team-invite-view.tsx`, `hooks/use-create-team.ts`, `hooks/use-join-team.ts`, `utils/invite-error.ts`, `repositories/team-repository.ts` |
+| `team` | equipes, criação (nova equipe e convite), entrada pelo link de convite | `index.ts` | `components/create-team-view.tsx`, `components/team-invite-view.tsx`, `components/team-detail-view.tsx`, `utils/team-permissions.ts`, `hooks/use-create-team.ts`, `hooks/use-join-team.ts`, `utils/invite-error.ts`, `repositories/team-repository.ts` |
 | `users` | dados do próprio usuário (sessão); listagem, busca, criação e edição pelo admin | `index.ts` | `hooks/use-my-profile.ts`, `utils/profile-fields.ts`, `repositories/user-repository.ts` |
 
 Infra e utilidades transversais:
@@ -209,7 +210,7 @@ app/
   correspondentes entram em `features/shell/constants/nav.ts` junto com as rotas.
 - A criação de equipe é um modo da própria `/equipes` (`create-team-view.tsx`: "Nova equipe" e, depois, "Chamar o time"), sem rota própria. O link
   de convite gerado por `buildInviteUrl` (`href("teamInvite", { token })`, `/convite/:token`) abre
-  `team-invite-view.tsx`; ainda não há página da equipe, então "ir para a equipe" leva a `/equipes`.
+  `team-invite-view.tsx`; ainda não há página da equipe, então "ir para a equipe" leva a `/equipes`. Cada linha de "Minhas equipes" abre `/equipes/:id` (`team-detail-view.tsx`); as ações de gestão por papel e status ficam em `utils/team-permissions.ts`.
 - Nas rotas de acesso MONITOR, o `AppShell` troca para o menu do monitor (`MONITOR_NAV`: Chaves, Temporada,
   Modalidades, selo MONITOR e "Ver como aluno"). Hoje e Inscrições, do design, ainda não têm tela nem item.
 - Não há MSW nem Playwright instalados.
