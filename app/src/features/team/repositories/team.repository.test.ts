@@ -1,7 +1,7 @@
 import { AxiosError, type InternalAxiosRequestConfig } from "axios"
 import { beforeEach, describe, expect, it } from "vitest"
 import { api } from "@/lib/axios"
-import { createTeam, listTeams } from "./team-repository"
+import { createTeam, getTeamInvite, joinTeam, listTeams } from "./team-repository"
 
 const team = { team_id: "t1", name: "Info", modality_id: "m1", status: "APPROVED", photo: null, members_count: 7, max_members: 10 }
 
@@ -82,5 +82,41 @@ describe("createTeam", () => {
     it("rejeita resposta fora do contrato", async () => {
         reply = { data: { name: "sem id" } }
         await expect(createTeam({ name: "Falcões", modalityId: "m1" })).rejects.toThrow()
+    })
+})
+
+describe("convite", () => {
+    const invite = { team_id: "t1", name: "Falcões", modality_name: "Futsal", members_count: 3, max_members: 10, owner_name: "Ana", captain_name: "Bia" }
+
+    it("busca o convite pelo token, codificado", async () => {
+        reply = { data: invite }
+        const result = await getTeamInvite("a b", signal)
+        expect(calls[0].method).toBe("get")
+        expect(calls[0].url).toBe("/api/team/invite/a%20b")
+        expect(result.name).toBe("Falcões")
+        expect(result.captain_name).toBe("Bia")
+    })
+
+    it("normaliza contagem ausente para zero", async () => {
+        reply = { data: { ...invite, members_count: null } }
+        expect((await getTeamInvite("abc", signal)).members_count).toBe(0)
+    })
+
+    it("rejeita convite fora do contrato", async () => {
+        reply = { data: { name: "sem id" } }
+        await expect(getTeamInvite("abc", signal)).rejects.toThrow()
+    })
+
+    it("entra na equipe pelo token", async () => {
+        reply = { data: { team_id: "t1" } }
+        await joinTeam("abc")
+        expect(calls[0].method).toBe("post")
+        expect(calls[0].url).toBe("/api/team/invite/abc/join")
+    })
+
+    it("repassa o bloqueio do backend ao entrar", async () => {
+        status = 409
+        reply = { error: "Equipe cheia" }
+        await expect(joinTeam("abc")).rejects.toThrow()
     })
 })
