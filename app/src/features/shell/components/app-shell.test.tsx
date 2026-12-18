@@ -34,11 +34,11 @@ describe("AppShell", () => {
     expect(screen.queryByText("Info A")).toBeNull()
   })
 
-  it("aluno ganha Minhas equipes e o link para o perfil", () => {
+  it("aluno ganha o link para o perfil", () => {
     state.auth = { status: "authenticated", user: { name: "Pedro", role: "USER" } }
     renderShell()
 
-    expect(names()).toEqual(["Jogos", "Tabela", "Atividade", "Minhas equipes", "Você"])
+    expect(names()).toEqual(["Jogos", "Tabela", "Atividade", "Você"])
     expect(screen.queryByRole("link", { name: /Entrar/ })).toBeNull()
     expect(screen.getAllByRole("link", { name: "Perfil" })[0].getAttribute("href")).toBe("/perfil")
     expect(screen.getByText("Info A")).toBeTruthy()
@@ -49,7 +49,7 @@ describe("AppShell", () => {
     const { container } = renderShell()
 
     expect(nav().queryAllByRole("link")).toHaveLength(0)
-    expect(container.querySelectorAll("nav[aria-label=Principal] > div[aria-hidden]")).toHaveLength(8)
+    expect(container.querySelectorAll("nav[aria-label=Principal] > div[aria-hidden]")).toHaveLength(7)
   })
 
   it("nas rotas do monitor, o menu vira o painel do monitor", () => {
@@ -70,14 +70,14 @@ describe("AppShell", () => {
     state.auth = { status: "authenticated", user: { name: "Maria", role: "MONITOR" } }
     renderShell()
 
-    expect(names()).toEqual(["Jogos", "Tabela", "Atividade", "Minhas equipes", "Modalidades", "Temporadas", "Você"])
+    expect(names()).toEqual(["Jogos", "Tabela", "Atividade", "Modalidades", "Temporadas", "Você"])
   })
 
   it("só o admin vê Usuários", () => {
     state.auth = { status: "authenticated", user: { name: "Ana", role: "ADMIN" } }
     renderShell()
 
-    expect(names()).toEqual(["Jogos", "Tabela", "Atividade", "Minhas equipes", "Modalidades", "Temporadas", "Usuários", "Você"])
+    expect(names()).toEqual(["Jogos", "Tabela", "Atividade", "Modalidades", "Temporadas", "Usuários", "Você"])
   })
 
   it("o painel do monitor leva o admin a Usuários", () => {

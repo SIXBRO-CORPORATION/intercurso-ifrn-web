@@ -20,7 +20,7 @@ export function SidebarTeams() {
         {teams.data.map((team) => (
           <li key={team.team_id}>
             <Link
-              href={href("myTeams")}
+              href={href("team", { id: team.team_id })}
               className="flex items-center gap-3 rounded-md px-2.5 py-2 outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-inset"
             >
               <Avatar size="sm" name={team.name} src={resolvePhotoSrc(team.photo)} />
