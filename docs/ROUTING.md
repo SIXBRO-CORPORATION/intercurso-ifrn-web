@@ -71,6 +71,7 @@ desconhecido vindo do backend é tratado como `USER`. `"public"` não exige sess
 | `season` | `/temporadas/:id` | MONITOR | `(dashboard)` |
 | `manageUsers` | `/usuarios` | ADMIN | `(dashboard)` |
 | `myTeams` | `/equipes` | USER | `(dashboard)` |
+| `team` | `/equipes/:id` | USER | `(dashboard)` |
 | `teamInvite` | `/convite/:token` | USER | `(dashboard)` |
 | `profile` | `/perfil` | USER | `(dashboard)` |
 
@@ -136,7 +137,7 @@ export const config = { matcher: ["/((?!api|_next|.*\\..*).*)"] }
   App Router, então o caminho não pode ser criado por engano.
 - O proxy **não** verifica papel nem sessão (roda no servidor, sem acesso ao estado de sessão do
   navegador). Apenas decide se o caminho existe.
-- Efeito colateral útil: `/equipes/nova` e outros caminhos de telas futuras dão 404 mesmo que alguém
+- Efeito colateral útil: `/equipes/nova/extra` e outros caminhos de telas futuras dão 404 mesmo que alguém
   crie a pasta em `app/` sem registrar.
 
 ## Controle de acesso na UI
