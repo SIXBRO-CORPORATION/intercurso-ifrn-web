@@ -104,7 +104,6 @@ registro para decidir o que cada papel vê. Código de tela não replica esse pa
 - `TEAM_INVITE_PATH` (`features/team/constants`) é um literal que aponta para uma tela não registrada
   (`/convite/:token`): o link de convite resulta em 404 até a rota existir. Ao criar a tela, registrar
   a rota e trocar o literal por `href`.
-- `app/(public)/home/.gitkeep` está reservado e vazio.
 
 ## Resolução de caminho: `findRoute`
 

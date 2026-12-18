@@ -1,6 +1,6 @@
 import * as React from "react"
 import { cva, type VariantProps } from "class-variance-authority"
-import { cn } from "cn"
+import { cn } from "@/lib/utils"
 
 const alertVariants = cva(
     "relative grid w-full grid-cols-[0_1fr] items-start gap-y-1 rounded-lg px-5 py-4 has-[>svg]:grid-cols-[1.375rem_1fr] has-[>svg]:gap-x-3.5 [&>svg]:size-5.5 [&>svg]:text-current",

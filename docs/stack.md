@@ -81,4 +81,4 @@ Diferenças relevantes frente a versões anteriores: `proxy.ts` substitui `middl
 | `NEXT_API_URL` | `next.config.ts` (servidor) | destino do rewrite de `/api/*` |
 | `NEXT_PUBLIC_API_URL` | `src/lib/axios.ts` (cliente) | `baseURL` do axios |
 
-Não ler `process.env` fora desses pontos; configuração de ambiente nova vai para `src/config/`.
+Não ler `process.env` fora desses pontos; configuração de ambiente nova vai para `src/config/` (criada junto com o primeiro arquivo).

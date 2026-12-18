@@ -154,5 +154,3 @@ Executados dentro de `app/`:
 - Alterar rota, papel ou fluxo de sessão → atualizar `ROUTING.md`/`AUTH.md` na mesma mudança.
 - Nova biblioteca → `stack.md`. Novo token ou primitivo de UI → `SHADCN_UI.md`.
 - Novo canal realtime → `REALTIME.md`. Nova regra de camada → `ARCHITECTURE.md` e `AGENTS.md`.
-- Pasta antes reservada que ganhou código → remover `.gitkeep` e ajustar o "Estado atual" do
-  `AGENTS.md`.
