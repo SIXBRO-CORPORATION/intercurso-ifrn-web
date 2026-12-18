@@ -1,20 +1,15 @@
 "use client"
 
-import { BadgeCheck, CircleX, Hourglass, Send, Undo2 } from "lucide-react"
+import { BadgeCheck, CircleX, Hourglass, Undo2 } from "lucide-react"
 import { Alert, AlertDescription, AlertTitle } from "@/shared/components/ui/alert"
 import { Button } from "@/shared/components/ui/button"
 import type { TeamDetail } from "../schemas/team-detail-schema"
-import { getDonationLabel, getDonationProgress, SUBMITTED_NEXT_STEPS, type SubmitRule, getReturnToDraftPermission, getSubmitPermission } from "../utils/team-submission"
+import { getDonationLabel, getDonationProgress, SUBMITTED_NEXT_STEPS, getReturnToDraftPermission } from "../utils/team-submission"
 import type { TeamViewer } from "../utils/team-permissions"
-
-const REASON_ID = "team-submit-reason"
 
 type Props = {
     team: TeamDetail
     viewer: TeamViewer
-    rule: SubmitRule | null | undefined
-    registrationOpen: boolean
-    onSubmit: () => void
     onReturnToDraft: () => void
 }
 
@@ -38,30 +33,10 @@ function DonationProgress({ team }: { team: TeamDetail }) {
 }
 
 /** Etapa da equipe no campeonato: o que falta para enviar, o que acontece depois e o resultado da análise. */
-export function TeamSubmissionPanel({ team, viewer, rule, registrationOpen, onSubmit, onReturnToDraft }: Props) {
-    const submit = getSubmitPermission(team, viewer, rule, registrationOpen)
+export function TeamSubmissionPanel({ team, viewer, onReturnToDraft }: Props) {
     const back = getReturnToDraftPermission(team, viewer)
 
-    if (team.status === "DRAFT") {
-        if (submit.state === "hidden") return null
-        const blocked = submit.state === "blocked"
-        return (
-            <section aria-labelledby="team-submission-title" className="flex flex-col items-start gap-3 rounded-2xl bg-card p-6">
-                <h2 id="team-submission-title" className="type-h2">
-                    Enviar para análise
-                </h2>
-                <p className="type-small text-muted-foreground">Com a equipe completa, envie para o monitor aprovar. Depois do envio, o convite é desativado.</p>
-                <Button type="button" disabled={blocked} aria-describedby={blocked ? REASON_ID : undefined} onClick={onSubmit}>
-                    <Send aria-hidden /> Enviar equipe
-                </Button>
-                {blocked && (
-                    <p id={REASON_ID} className="type-small text-warning">
-                        {submit.reason}
-                    </p>
-                )}
-            </section>
-        )
-    }
+    if (team.status === "DRAFT") return null
 
     if (team.status === "SUBMITTED") {
         return (
