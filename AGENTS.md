@@ -119,7 +119,7 @@ Fonte da verdade é `route-registry.ts`; esta tabela é só atalho. Ao mexer em 
 | --- | --- | --- | --- |
 | `auth` | login SUAP, sessão, guards | via `contexts/` e `components/` | `contexts/auth-context.tsx`, `services/auth-service.ts`, `components/auth-guard.tsx`, `components/access-gate.tsx` |
 | `match` | partidas públicas, ações do monitor (sem tela), tempo real | `index.ts` | `repositories/match-repository.ts`, `hooks/use-match-live.ts`, `hooks/use-matches-live.ts` |
-| `bracket` | chaveamento da temporada (grupos e mata-mata) | `index.ts` | `repositories/bracket-repository.ts`, `hooks/use-brackets.ts`, `utils/bracket-rounds.ts` |
+| `bracket` | chaveamento da temporada (grupos, mata-mata, vagas, sorteio e campanha) | `index.ts` | `repositories/bracket-repository.ts`, `hooks/use-brackets.ts`, `utils/bracket-rounds.ts` |
 | `modality` | modalidades e regras de gênero/tamanho | `index.ts` | `hooks/use-modalities.ts`, `utils/modality-rules.ts` |
 | `season` | temporadas, período de inscrição | `index.ts` | `hooks/use-active-season.ts`, `utils/registration-state.ts`, `utils/create-season.ts` |
 | `shell` | layout autenticado, navegação (menu do aluno e, nas rotas MONITOR, o do monitor), perfil | — | `components/app-shell.tsx`, `constants/nav.ts` |

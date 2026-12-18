@@ -10,17 +10,17 @@ import type { BracketMatch } from "../schemas/bracket-schema"
 import { matchChangeBlockReason } from "../utils/bracket-actions"
 import { formatMatchDate, matchStatusLabel } from "../utils/bracket-matches"
 
-type Props = { match: BracketMatch; onEdit?: (match: BracketMatch) => void; onDelete?: (match: BracketMatch) => void }
+type Props = { match: BracketMatch; onEdit?: (match: BracketMatch) => void; onDelete?: (match: BracketMatch) => void; highlight?: boolean }
 
 function TeamLine({ name }: { name?: string | null }) {
   return <span className={cn("truncate", !name && "text-muted-foreground")}>{name ?? "A definir"}</span>
 }
 
-export function BracketMatchCard({ match, onEdit, onDelete }: Props) {
+export function BracketMatchCard({ match, onEdit, onDelete, highlight }: Props) {
   const manage = onEdit && onDelete
   const blocked = matchChangeBlockReason(match)
   return (
-    <li className="flex flex-col rounded-lg bg-card">
+    <li className={cn("flex flex-col rounded-lg bg-card", highlight && "ring-2 ring-foreground")}>
       <Link
         href={href("match", { id: match.match_id })}
         className="flex flex-col gap-1 rounded-lg p-3 font-semibold outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring"
@@ -31,6 +31,7 @@ export function BracketMatchCard({ match, onEdit, onDelete }: Props) {
         </span>
         <TeamLine name={match.team1_name} />
         <TeamLine name={match.team2_name} />
+        {highlight && <span className="sr-only">Jogo da sua equipe</span>}
       </Link>
       {manage && (
         <div className="flex flex-wrap items-center gap-1 border-t border-border px-2 py-1">
