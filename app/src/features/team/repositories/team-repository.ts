@@ -1,6 +1,6 @@
 import { TEAM_API } from "@/core/config/endpoints"
 import { api } from "@/lib/axios"
-import { createdTeamResponseSchema, teamListSchema, type TeamStatus } from "../schemas/team-schema"
+import { createdTeamResponseSchema, teamListSchema, teamRosterSchema, type TeamStatus } from "../schemas/team-schema"
 
 /** `mine`: só equipes das quais o usuário participa; sem ele, monitor e admin recebem todas. */
 export type TeamFilters = { modalityId?: string; seasonId?: string; status?: TeamStatus; mine?: boolean }
@@ -24,4 +24,9 @@ export async function createTeam({ name, modalityId, photo }: CreateTeamInput) {
     if (photo) body.append("photo", photo)
     const { data } = await api.post(TEAM_API, body)
     return createdTeamResponseSchema.parse(data).data
+}
+
+export async function getTeamRoster(teamId: string, signal?: AbortSignal) {
+    const { data } = await api.get(`${TEAM_API}${teamId}`, { signal })
+    return teamRosterSchema.parse(data).data
 }

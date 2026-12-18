@@ -108,6 +108,9 @@ Padrões de nome (dentro de `app/src/features/<f>/`):
 | `seasonCreate` | `/temporadas/nova` | MONITOR | `(dashboard)/temporadas/nova` | `season/components/create-season-form.tsx` |
 | `season` | `/temporadas/:id` | MONITOR | `(dashboard)/temporadas/[id]` | `season/components/season-detail-view.tsx` (encerrar é um modo dela: `finish-season-view.tsx`) |
 | `manageUsers` | `/usuarios` | ADMIN | `(dashboard)/usuarios` | `users/components/user-admin-view.tsx` |
+| `retrospective` | `/retrospectiva` | público | `(public)/retrospectiva` | `retrospective/components/retrospective-view.tsx` |
+| `teamRetrospective` | `/retrospectiva/equipes/:id` | USER | `(dashboard)/retrospectiva/equipes/[id]` | `retrospective/components/team-retrospective-view.tsx` |
+| `badges` | `/conquistas` | USER | `(dashboard)/conquistas` | `retrospective/components/badges-view.tsx` |
 | `myTeams` | `/equipes` | USER | `(dashboard)/equipes` | `team/components/my-teams-view.tsx` |
 | `profile` | `/perfil` | USER | `(dashboard)/perfil` | `shell/components/profile-view.tsx` |
 | `activity` | `/atividade` | USER | `(dashboard)/atividade` | `notifications/components/activity-view.tsx` |
@@ -122,6 +125,8 @@ Fonte da verdade é `route-registry.ts`; esta tabela é só atalho. Ao mexer em 
 | `auth` | login SUAP, sessão, guards | via `contexts/` e `components/` | `contexts/auth-context.tsx`, `services/auth-service.ts`, `components/auth-guard.tsx`, `components/access-gate.tsx` |
 | `match` | partidas públicas, ações do monitor (sem tela), tempo real | `index.ts` | `repositories/match-repository.ts`, `hooks/use-match-live.ts`, `hooks/use-matches-live.ts` |
 | `bracket` | chaveamento da temporada (grupos, mata-mata, vagas, sorteio e campanha) | `index.ts` | `repositories/bracket-repository.ts`, `hooks/use-brackets.ts`, `utils/bracket-rounds.ts` |
+| `share` | artes para compartilhar (canvas): gol, resultado, escalação, classificação | `index.ts` | `components/share-dialog.tsx`, `utils/draw-art.ts` |
+| `retrospective` | retrospectiva da temporada, visualizações de jogos e conquistas | `index.ts` | `utils/chapters.ts`, `repositories/retrospective-repository.ts` |
 | `notifications` | seguir jogos e equipes, avisos no navegador (FCM) e Atividade | `index.ts` | `components/follow-match-button.tsx`, `utils/web-push.ts` |
 | `modality` | modalidades e regras de gênero/tamanho | `index.ts` | `hooks/use-modalities.ts`, `utils/modality-rules.ts` |
 | `season` | temporadas, período de inscrição | `index.ts` | `hooks/use-active-season.ts`, `utils/registration-state.ts`, `utils/create-season.ts` |

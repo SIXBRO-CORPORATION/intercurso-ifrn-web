@@ -33,6 +33,8 @@
   --warning-soft: #2b2418;
   /* Traço decorativo sobre o amarelo (arte do convite). */
   --warning-line: #e2b53a;
+  /* Fundo das artes de classificação. */
+  --cream: #f4efe2;
   --card-yellow: #f5c84b;
   --card-red: #ff453a;
   /* Escudos: uma cor por curso; sem curso reconhecido fica a neutra. */
