@@ -16,6 +16,8 @@ export const ROUTES = {
   manageUsers: { path: "/usuarios", access: { minRole: "ADMIN" } },
   myTeams: { path: "/equipes", access: { minRole: "USER" } },
   profile: { path: "/perfil", access: { minRole: "USER" } },
+  activity: { path: "/atividade", access: { minRole: "USER" } },
+  notificationSettings: { path: "/perfil/avisos", access: { minRole: "USER" } },
 } as const satisfies Record<string, RouteEntry>
 
 export type RouteKey = keyof typeof ROUTES
