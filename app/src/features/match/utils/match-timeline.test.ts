@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 import { matchDetailSchema } from "../schemas/match-schema"
-import { hasNextPeriod, isPeriodEnded, lastCorrectableEvent, playerCards, rowSummary, timelineRows } from "./match-timeline"
+import { hasNextPeriod, isPeriodEnded, lastCorrectableEvent, playerCards, timelineRows } from "./match-timeline"
 
 const base = {
   match_id: "m1", bracket_id: null, modality_id: "mod", modality_name: "Futsal", group_name: null,
@@ -129,12 +129,5 @@ describe("timelineRows: correctable", () => {
       ],
     })
     expect(timelineRows(match).map((r) => r.correctable)).toEqual([false, true])
-  })
-})
-
-describe("rowSummary", () => {
-  it("junta tipo, jogador e tempo", () => {
-    expect(rowSummary({ label: "Gol", player: "Lucas", clock: "02:05" })).toBe("Gol, Lucas, 02:05")
-    expect(rowSummary({ label: "Fim do set 1", player: null, clock: null })).toBe("Fim do set 1")
   })
 })

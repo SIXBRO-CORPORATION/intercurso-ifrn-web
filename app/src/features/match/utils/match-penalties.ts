@@ -3,8 +3,6 @@ import { isVolleyMatch } from "./match-card"
 
 const KICK_EVENTS: Record<string, boolean> = { PENALTY_GOAL: true, PENALTY_MISS: false }
 
-export const MIN_KICK_SLOTS = 5
-
 export function isTiedMatch(match: Pick<MatchDetail, "team1" | "team2">) {
   const { team1, team2 } = match
   if (!team1 || !team2 || isVolleyMatch(match)) return false
@@ -13,10 +11,6 @@ export function isTiedMatch(match: Pick<MatchDetail, "team1" | "team2">) {
 
 export function isKnockoutTie(match: Pick<MatchDetail, "team1" | "team2" | "match_category">) {
   return match.match_category === "KNOCKOUT" && isTiedMatch(match)
-}
-
-export function isGroupTie(match: Pick<MatchDetail, "team1" | "team2" | "match_category">) {
-  return match.match_category === "GROUP" && isTiedMatch(match)
 }
 
 export function hasShootout({ team1, team2 }: Pick<MatchDetail, "team1" | "team2">) {

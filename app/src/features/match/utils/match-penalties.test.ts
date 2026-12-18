@@ -1,12 +1,11 @@
 import { describe, expect, it } from "vitest"
 import { makeMatch } from "@/tests/match-fixtures"
-import { hasShootout, isGroupTie, isKnockoutTie, penaltyWinner, withPenalties } from "./match-penalties"
+import { hasShootout, isKnockoutTie, penaltyWinner, withPenalties } from "./match-penalties"
 
 describe("empates", () => {
   it("distingue mata-mata e grupos", () => {
     expect(isKnockoutTie(makeMatch({ score: [1, 1], setsWon: null, category: "KNOCKOUT" }))).toBe(true)
     expect(isKnockoutTie(makeMatch({ score: [1, 1], setsWon: null, category: "GROUP" }))).toBe(false)
-    expect(isGroupTie(makeMatch({ score: [1, 1], setsWon: null, category: "GROUP" }))).toBe(true)
   })
 
   it("não considera empate com placar diferente nem no vôlei", () => {

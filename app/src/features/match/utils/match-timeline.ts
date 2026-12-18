@@ -21,9 +21,6 @@ export function registeredEventId(before: MatchDetail["timeline"], after: MatchD
   return after.findLast((e) => !known.has(e.event_id) && e.player_id === player_id && REGISTERED_TYPES[kind].includes(e.event_type))?.event_id
 }
 
-export const rowSummary = ({ label, player, clock }: { label: string; player: string | null; clock: string | null }) =>
-  [label, player, clock].filter(Boolean).join(", ")
-
 export function timelineRows(match: MatchDetail) {
   const teams = new Map<string, string>()
   for (const t of [match.team1, match.team2]) if (t) teams.set(t.team_id, t.name)

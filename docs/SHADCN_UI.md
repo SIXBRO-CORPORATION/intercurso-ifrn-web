@@ -113,7 +113,7 @@ mantém foco visível; dentro de listas com borda recortada, usar também `focus
 ## Componentes compartilhados (`src/shared/components/`)
 
 `page` (`Page`, `BackLink`, `pageClass`), `form-field` (`FormField`, `formFieldClass`, `formLabelClass`,
-`sectionLabelClass`: campos e rótulos dos formulários do monitor), `live-dot`, `request-states` (`ListSkeleton`, `ErrorState`,
+`sectionLabelClass`: campos e rótulos dos formulários do monitor), `request-states` (`ListSkeleton`, `ErrorState`,
 `EmptyState`, `InlineError`, `useOnline`). `ErrorState` troca para "Sem conexão" quando o navegador está offline. Entram aqui apenas
 componentes sem domínio usados por duas ou mais features. Componente com regra de domínio fica em
 `features/<f>/components`.

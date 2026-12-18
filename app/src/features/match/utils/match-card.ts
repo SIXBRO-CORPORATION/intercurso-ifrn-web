@@ -5,13 +5,6 @@ import type { Match, MatchDetail } from "../types/match"
 
 const dateOnly = /^\d{4}-\d{2}-\d{2}$/
 
-export function formatScheduledDate(iso: string | null) {
-  if (!iso) return null
-  const date = parseISO(iso)
-  if (!isValid(date)) return null
-  return format(date, dateOnly.test(iso) ? "P" : "Pp", { locale: ptBR })
-}
-
 export function periodLabel(period: number | null) {
   return period ? `${period}º período` : null
 }

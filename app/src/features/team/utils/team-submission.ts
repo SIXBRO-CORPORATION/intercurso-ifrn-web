@@ -78,13 +78,6 @@ export function getDonationProgress(team: Pick<TeamDetail, "members">): Donation
 
 export const getDonationLabel = ({ confirmed, total }: DonationProgress) => `${confirmed} de ${total} ${total === 1 ? "doação confirmada" : "doações confirmadas"}`
 
-/** Passos que o aluno acompanha depois do envio. */
-export const SUBMITTED_NEXT_STEPS = [
-    "Cada integrante faz a sua doação e o monitor confirma.",
-    "O monitor analisa a equipe e aprova ou rejeita.",
-    "Aprovada, a equipe entra no campeonato.",
-] as const
-
 /** O que muda ao inscrever. O prazo da doação não vem da API, por isso não entra no texto. */
 export const SUBMIT_CONSEQUENCES = [
     { title: "O time fica fechado", description: "O link de convite para de funcionar e ninguém entra nem sai." },

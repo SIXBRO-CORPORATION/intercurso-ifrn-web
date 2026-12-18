@@ -13,7 +13,6 @@ const blocked = (reason: string): Permission => ({ state: "blocked", reason })
 
 export const LOCKED_REASON = "Depois do envio, só o monitor altera a equipe."
 export const OWNER_LEAVE_REASON = "O dono não pode sair da equipe. Exclua a equipe se não quiser mais participar."
-export const OWNER_REMOVE_REASON = "O dono não pode ser removido da equipe."
 
 export const isStaff = (viewer: TeamViewer) => hasRole(viewer.role, "MONITOR")
 export const isOwner = (team: Pick<TeamDetail, "owner_id">, viewer: TeamViewer) => !!viewer.userId && team.owner_id === viewer.userId

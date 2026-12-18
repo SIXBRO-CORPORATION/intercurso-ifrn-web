@@ -1,20 +1,6 @@
 import { describe, expect, it } from "vitest"
-import { clockLimit, formatClock, formatClockWithExtra, formatScheduledDate, formatScheduledSlot, matchTitle, periodLabel, roundLabel, scoreActionLabel, stageLabel } from "./match-card"
+import { clockLimit, formatClock, formatClockWithExtra, formatScheduledSlot, matchTitle, periodLabel, roundLabel, scoreActionLabel, stageLabel } from "./match-card"
 
-describe("formatScheduledDate", () => {
-  it("devolve null sem data ou com data inválida", () => {
-    expect(formatScheduledDate(null)).toBeNull()
-    expect(formatScheduledDate("não é data")).toBeNull()
-  })
-
-  it("formata data e hora em pt-BR", () => {
-    expect(formatScheduledDate("2026-10-20T12:00:00Z")).toMatch(/20\/10\/2026.*\d{2}:\d{2}/)
-  })
-
-  it("não desloca o dia quando vem só a data", () => {
-    expect(formatScheduledDate("2026-10-20")).toBe("20/10/2026")
-  })
-})
 
 describe("matchTitle", () => {
   it("junta a modalidade com o grupo, a rodada ou a fase", () => {
