@@ -99,7 +99,7 @@ describe("BracketView", () => {
   })
 
   describe("situação na tabela", () => {
-    const row = (team_id: string, name: string, extra = {}) => ({ team_id, team_name: name, points: 6, ...extra })
+    const row = (team_id: string, name: string, extra = {}) => ({ team_id, team_name: name, points: 6, wins: 2, draws: 0, losses: 0, ...extra })
     const drawn = {
       ...detail,
       groups: [{ group_id: "g1", name: "Grupo A", teams: [row("t1", "Info A", { tiebreak_criterion: "HEAD_TO_HEAD" }), row("t2", "Edifícios")] }],
@@ -115,6 +115,22 @@ describe("BracketView", () => {
       const dialog = within(screen.getByRole("dialog"))
       expect(dialog.getByText("Decidiu: Confronto direto")).toBeTruthy()
       expect(dialog.getAllByRole("listitem")).toHaveLength(8)
+    })
+
+    it("não fala em desempate antes de as equipes jogarem", async () => {
+      const unplayed = { points: 0, wins: 0, tiebreak_criterion: "DRAW_LOTS" }
+      getBracket.mockResolvedValue({ ...drawn, matches: [], groups: [{ ...drawn.groups[0], teams: [row("t1", "Info A", unplayed), row("t2", "Edifícios", unplayed)] }] })
+      renderView()
+      expect(await screen.findByRole("rowheader", { name: /Info A/ })).toBeTruthy()
+      expect(screen.queryByRole("button", { name: /ficou à frente/ })).toBeNull()
+    })
+
+    it("concorda a fase no plural no aviso de eliminação", async () => {
+      myTeams.data = [{ team_id: "t2" }]
+      const lost = { ...drawn.matches[0], round_name: "Quartas de final", status: "FINISHED", winner_id: "t1" }
+      getBracket.mockResolvedValue({ ...drawn, matches: [lost] })
+      renderView()
+      expect(await screen.findByRole("heading", { name: "Edifícios parou nas Quartas de final" })).toBeTruthy()
     })
 
     it("revela o sorteio um a um e lembra na visita seguinte", async () => {

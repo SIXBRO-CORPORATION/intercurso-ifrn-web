@@ -10,6 +10,9 @@ import type { BracketDetail } from "../schemas/bracket-schema"
 type Group = BracketDetail["groups"][number]
 type Tie = { group: string; ahead: Group["teams"][number]; behind: Group["teams"][number]; decided: keyof typeof TIEBREAK_CRITERIA }
 
+// Sem jogo disputado o backend devolve DRAW_LOTS: não há o que explicar ainda.
+const played = (team?: Group["teams"][number]) => !!team && team.wins + team.draws + team.losses > 0
+
 type Props = { groups: Group[]; classified?: number | null; mine?: Set<string> }
 
 export function BracketGroups({ groups, classified, mine }: Props) {
@@ -38,7 +41,7 @@ export function BracketGroups({ groups, classified, mine }: Props) {
                     <span className="mr-2 text-muted-foreground">{index + 1}</span>
                     {team.team_name ?? "—"}
                     {mine?.has(team.team_id) && <span className="sr-only"> (sua equipe)</span>}
-                    {team.tiebreak_criterion && team.tiebreak_criterion in TIEBREAK_CRITERIA && group.teams[index + 1] && (
+                    {team.tiebreak_criterion && team.tiebreak_criterion in TIEBREAK_CRITERIA && played(team) && played(group.teams[index + 1]) && (
                       <button
                         type="button"
                         aria-label={`Por que ${team.team_name} ficou à frente`}

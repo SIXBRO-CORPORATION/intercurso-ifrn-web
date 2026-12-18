@@ -24,7 +24,7 @@ export function qualification(bracket: BracketDetail) {
     const guaranteed = group.teams.filter((team) => team.worst_position! <= places)
     for (const team of guaranteed) {
       const { best_position: best, worst_position: worst } = team
-      const position = best === worst ? `${best}º` : `${best}º ou ${worst}º`
+      const position = best === worst ? `${best}º` : worst! - best! === 1 ? `${best}º ou ${worst}º` : `entre ${best}º e ${worst}º`
       slots.push({ key: team.team_id, names: names([team]), detail: `${position} do ${group.name}, garantida`, guaranteed: true, teamIds: [team.team_id] })
     }
     decided += guaranteed.length
@@ -85,7 +85,8 @@ const stageOf = (match: BracketMatch) => (isKnockout(match) ? match.round_name :
 
 export function campaign(bracket: Pick<BracketDetail, "matches">, teamId: string) {
   const games = bracket.matches
-    .filter((match) => match.status === "FINISHED")
+    // Vaga direta (bye) é uma partida encerrada sem adversária: não é jogo.
+    .filter((match) => match.status === "FINISHED" && match.team1_id && match.team2_id)
     .sort((a, b) => Number(isKnockout(a)) - Number(isKnockout(b)) || (a.round_order ?? 0) - (b.round_order ?? 0))
     .flatMap((match) => {
       const mine = side(match, teamId)
@@ -127,7 +128,9 @@ export function podium(bracket: BracketDetail): { id: string; name: string }[] |
   }
 
   const points = bracket.format === "ROUND_ROBIN" || bracket.format === "TRIANGULAR"
-  if (!points || bracket.status !== "FINISHED" || bracket.groups.length !== 1) return null
+  // O backend não marca o chaveamento como FINISHED: vale o que os jogos dizem.
+  const over = bracket.matches.length > 0 && bracket.matches.every((match) => match.status === "FINISHED")
+  if (!points || !over || bracket.groups.length !== 1) return null
   return bracket.groups[0].teams.slice(0, 3).map((team) => ({ id: team.team_id, name: team.team_name ?? UNNAMED }))
 }
 

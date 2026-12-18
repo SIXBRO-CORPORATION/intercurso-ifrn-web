@@ -127,7 +127,7 @@ export function EliminatedPanel({ bracket, teamId, name, data }: { bracket: Brac
     <Card className="space-y-4 p-5">
       <header>
         <h3 className="type-h2">
-          {name} parou na {data.stage}
+          {name} parou {/^(Quartas|Oitavas)/.test(data.stage) ? "nas" : "na"} {data.stage}
         </h3>
         {data.loss?.score && (
           <p className="type-small text-muted-foreground">

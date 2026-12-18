@@ -50,6 +50,12 @@ describe("qualification", () => {
     expect(result.pending).toEqual([groupGame])
   })
 
+  it("escreve a faixa inteira quando há mais de duas posições possíveis", () => {
+    const wide = [{ ...groups[0], teams: [team("a", 1, 3)] }]
+
+    expect(qualification(bracket({ groups: wide, classified_per_group: 3 }))!.slots[0].detail).toBe("entre 1º e 3º do Grupo A, garantida")
+  })
+
   it("some depois do sorteio, sem grupos ou sem os dados do backend", () => {
     expect(qualification(bracket({ groups, matches: [match("s1", { team1_id: "a" })] }))).toBeNull()
     expect(qualification(bracket({}))).toBeNull()
@@ -89,6 +95,12 @@ describe("campaign", () => {
     ])
     expect(result).toMatchObject({ wins: 1, scored: 5, conceded: 3 })
   })
+
+  it("não conta a vaga direta como jogo", () => {
+    const bye = match("q1", { status: "FINISHED", team1_id: "a", winner_id: "a" })
+
+    expect(campaign(bracket({ matches: [bye] }), "a")).toMatchObject({ games: [], wins: 0 })
+  })
 })
 
 describe("elimination", () => {
@@ -114,8 +126,11 @@ describe("podium", () => {
     expect(podium(bracket({ matches }))?.map((entry) => entry.id)).toEqual(["a", "b", "c"])
   })
 
-  it("em pontos corridos sai da classificação do chaveamento encerrado", () => {
-    expect(podium(bracket({ format: "ROUND_ROBIN", status: "FINISHED", groups }))?.map((entry) => entry.id)).toEqual(["a", "c", "d"])
+  it("em pontos corridos sai da classificação quando todos os jogos terminam", () => {
+    const done = played("g1", "a", "c", 1, 0, { match_category: "GROUP" })
+
+    expect(podium(bracket({ format: "ROUND_ROBIN", groups, matches: [done] }))?.map((entry) => entry.id)).toEqual(["a", "c", "d"])
+    expect(podium(bracket({ format: "ROUND_ROBIN", groups, matches: [done, groupGame] }))).toBeNull()
     expect(podium(bracket({ format: "ROUND_ROBIN", groups }))).toBeNull()
   })
 })

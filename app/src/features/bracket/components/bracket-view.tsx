@@ -108,7 +108,7 @@ function BracketDetail({ id, manage, mine }: { id: string; manage: boolean; mine
               )}
             </>
           ) : (
-            <div className="flex gap-4 overflow-x-auto pb-2">
+            <div className="flex gap-4 overflow-x-auto p-0.5 pb-2">
               {rounds.map((round) => (
                 <section key={`${round.order}-${round.name}`} aria-label={round.name} className="w-60 shrink-0 space-y-2">
                   <h4 className="type-overline text-muted-foreground">{round.name}</h4>

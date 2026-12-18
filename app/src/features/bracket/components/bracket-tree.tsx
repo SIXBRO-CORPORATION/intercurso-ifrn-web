@@ -34,7 +34,7 @@ function Node({ node, card }: { node: TreeNode; card: Props["card"] }) {
 export function BracketTree({ roots, rounds, card }: Props) {
   const columns = [...new Map(rounds.map((round) => [round.order, round])).values()]
   return (
-    <div className="overflow-x-auto pb-2">
+    <div className="overflow-x-auto p-0.5 pb-2">
       <div className="w-fit space-y-2">
         <div aria-hidden className="flex gap-8">
           {columns.map((round) => (
