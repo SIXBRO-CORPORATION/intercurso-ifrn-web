@@ -111,6 +111,8 @@ deduplica chamadas concorrentes (`inflight`): várias requisições com 401 simu
   Isso evita open redirect e laço de login.
 - Qualquer falha de storage (modo privado, bloqueio) é engolida: segue sem retorno.
 - Quem grava: `AuthGuard` (anônimo em página protegida) e `LoginButton`.
+- Exemplo: `/convite/:token` (`teamInvite`, acesso USER, em `(dashboard)`) exige sessão; o visitante é levado ao
+  login e, depois do callback, volta ao convite (login sob demanda).
 
 ## Guards e papéis na UI
 

@@ -71,6 +71,7 @@ desconhecido vindo do backend é tratado como `USER`. `"public"` não exige sess
 | `season` | `/temporadas/:id` | MONITOR | `(dashboard)` |
 | `manageUsers` | `/usuarios` | ADMIN | `(dashboard)` |
 | `myTeams` | `/equipes` | USER | `(dashboard)` |
+| `teamInvite` | `/convite/:token` | USER | `(dashboard)` |
 | `profile` | `/perfil` | USER | `(dashboard)` |
 
 A tabela é um retrato; o arquivo prevalece em caso de divergência.
@@ -99,11 +100,10 @@ router.replace(href("login"))
 `features/shell` lê `ROUTES[key].path` e `access` diretamente, porque a navegação usa o `access` do
 registro para decidir o que cada papel vê. Código de tela não replica esse padrão.
 
-### Dívidas conhecidas (não copiar)
+### Links absolutos
 
-- `TEAM_INVITE_PATH` (`features/team/constants`) é um literal que aponta para uma tela não registrada
-  (`/convite/:token`): o link de convite resulta em 404 até a rota existir. Ao criar a tela, registrar
-  a rota e trocar o literal por `href`.
+Para compartilhar fora da aplicação (ex.: link de convite), prefixa-se a origem ao resultado de `href`:
+`buildInviteUrl(origin, token)` em `features/team/utils/create-team.ts` usa `href("teamInvite", { token })`.
 
 ## Resolução de caminho: `findRoute`
 

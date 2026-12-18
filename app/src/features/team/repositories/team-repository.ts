@@ -1,5 +1,6 @@
-import { TEAM_API } from "@/core/config/endpoints"
+import { TEAM_API, TEAM_INVITE_API } from "@/core/config/endpoints"
 import { api } from "@/lib/axios"
+import { joinTeamResponseSchema, teamInviteResponseSchema } from "../schemas/invite-schema"
 import { createdTeamResponseSchema, teamListSchema, teamRosterSchema, type TeamStatus } from "../schemas/team-schema"
 
 /** `mine`: só equipes das quais o usuário participa; sem ele, monitor e admin recebem todas. */
@@ -29,4 +30,14 @@ export async function createTeam({ name, modalityId, photo }: CreateTeamInput) {
 export async function getTeamRoster(teamId: string, signal?: AbortSignal) {
     const { data } = await api.get(`${TEAM_API}${teamId}`, { signal })
     return teamRosterSchema.parse(data).data
+}
+
+export async function getTeamInvite(token: string, signal: AbortSignal) {
+    const { data } = await api.get(`${TEAM_INVITE_API}${encodeURIComponent(token)}`, { signal })
+    return teamInviteResponseSchema.parse(data).data
+}
+
+export async function joinTeam(token: string) {
+    const { data } = await api.post(`${TEAM_INVITE_API}${encodeURIComponent(token)}/join`)
+    joinTeamResponseSchema.parse(data)
 }

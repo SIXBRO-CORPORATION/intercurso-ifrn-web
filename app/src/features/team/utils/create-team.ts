@@ -1,7 +1,8 @@
 import { format } from "date-fns"
 import { ptBR } from "date-fns/locale"
 import { isAxiosError } from "axios"
-import { TEAM_INVITE_PATH, TEAM_PHOTO_MAX_BYTES, TEAM_PHOTO_TYPES } from "../constants"
+import { href } from "@/core/routes/route-registry"
+import { TEAM_PHOTO_MAX_BYTES, TEAM_PHOTO_TYPES } from "../constants"
 
 const GENERIC = "Não foi possível criar a equipe. Tente novamente."
 
@@ -12,7 +13,7 @@ export function validateTeamPhoto(file: Pick<File, "type" | "size">) {
 }
 
 export function buildInviteUrl(origin: string, token: string) {
-    return `${origin}${TEAM_INVITE_PATH}/${encodeURIComponent(token)}`
+    return `${origin}${href("teamInvite", { token })}`
 }
 
 export function parseCreateTeamError(error: unknown) {
