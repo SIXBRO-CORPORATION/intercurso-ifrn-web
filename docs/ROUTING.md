@@ -71,6 +71,7 @@ desconhecido vindo do backend é tratado como `USER`. `"public"` não exige sess
 | `season` | `/temporadas/:id` | MONITOR | `(dashboard)` |
 | `manageUsers` | `/usuarios` | ADMIN | `(dashboard)` |
 | `myTeams` | `/equipes` | USER | `(dashboard)` |
+| `createTeam` | `/equipes/nova` | USER | `(dashboard)` |
 | `team` | `/equipes/:id` | USER | `(dashboard)` |
 | `teamInvite` | `/convite/:token` | USER | `(dashboard)` |
 | `profile` | `/perfil` | USER | `(dashboard)` |

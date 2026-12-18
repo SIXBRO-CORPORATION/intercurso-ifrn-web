@@ -1,7 +1,8 @@
 "use client"
 
-import { useState } from "react"
+import Link from "next/link"
 import { Clock, Plus, Shield } from "lucide-react"
+import { href } from "@/core/routes/route-registry"
 import { useAuth } from "@/features/auth/contexts/auth-context"
 import { getRegistrationState, useActiveSeason, type RegistrationState, type Season } from "@/features/season"
 import { Page } from "@/shared/components/page"
@@ -14,7 +15,6 @@ import { Empty, EmptyDescription, EmptyTitle } from "@/shared/components/ui/empt
 import { TEAM_STATUS_LABELS, TEAM_STATUS_VARIANTS } from "../constants"
 import { useTeams } from "../hooks/use-teams"
 import { getTeamCountLabel, getTeamRoleLabel } from "../utils/team-card"
-import { CreateTeamView } from "./create-team-view"
 import { LineupButton } from "./lineup-button"
 import { TeamRow } from "./team-row"
 
@@ -39,24 +39,23 @@ function RegistrationBanner({ state }: { state: RegistrationState }) {
 function MyTeams({ season, registration }: { season?: Season | null; registration: RegistrationState }) {
     const { user } = useAuth()
     const teams = useTeams({ seasonId: season?.season_id, mine: true })
-    const [creating, setCreating] = useState(false)
-
-    if (creating && season) {
-        return <CreateTeamView season={season} myTeams={teams.data ?? []} onClose={() => setCreating(false)} />
-    }
 
     return (
         <Page
             title="Minhas equipes"
             subtitle={season?.name}
             actions={
-                <Button
-                    disabled={!registration.open}
-                    aria-describedby={registration.open ? undefined : BANNER_ID}
-                    onClick={() => setCreating(true)}
-                >
-                    <Plus aria-hidden /> Criar equipe
-                </Button>
+                registration.open ? (
+                    <Button asChild>
+                        <Link href={href("createTeam")}>
+                            <Plus aria-hidden /> Criar equipe
+                        </Link>
+                    </Button>
+                ) : (
+                    <Button disabled aria-describedby={BANNER_ID}>
+                        <Plus aria-hidden /> Criar equipe
+                    </Button>
+                )
             }
         >
             <RegistrationBanner state={registration} />
