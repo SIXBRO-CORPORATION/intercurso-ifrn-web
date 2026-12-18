@@ -17,8 +17,9 @@ function DialogContent({
   className,
   children,
   layout = "confirm",
+  closeDisabled,
   ...props
-}: React.ComponentProps<typeof DialogPrimitive.Content> & { layout?: "confirm" | "form" }) {
+}: React.ComponentProps<typeof DialogPrimitive.Content> & { layout?: "confirm" | "form"; closeDisabled?: boolean }) {
   return (
     <DialogPrimitive.Portal>
       <DialogPrimitive.Overlay
@@ -40,7 +41,8 @@ function DialogContent({
         {children}
         <DialogPrimitive.Close
           aria-label="Fechar janela"
-          className="absolute top-4 right-4 grid size-10 place-items-center rounded-full bg-muted text-muted-foreground outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring"
+          disabled={closeDisabled}
+          className="absolute top-4 right-4 grid size-10 place-items-center rounded-full bg-muted text-muted-foreground outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring disabled:opacity-55"
         >
           <X className="size-4.5" aria-hidden />
         </DialogPrimitive.Close>

@@ -27,7 +27,6 @@ const optional = <T extends z.ZodType>(schema: T) =>
 
 const name = z.string().trim().min(3, "Informe o nome (pelo menos 3 caracteres).").max(255, "Use no máximo 255 caracteres.")
 const email = optional(z.string().trim().pipe(z.email("Informe um e-mail válido.")))
-const flag = optional(z.enum(["true", "false"]).transform((value) => value === "true"))
 
 export const createUserFormSchema = z.object({
   name,
@@ -37,28 +36,21 @@ export const createUserFormSchema = z.object({
   role: z.enum(STAFF_ROLES, "Selecione o papel."),
 })
 
-// O PATCH só altera o que vai no corpo.
-export const updateUserFormSchema = z
-  .object({
-    user_id: z.string().trim().pipe(z.guid("Informe o id completo do usuário.")),
-    name: optional(name),
-    email,
-    role: optional(z.enum(USER_ROLES)),
-    atleta: flag,
-    active: flag,
-  })
-  .refine((values) => Object.entries(values).some(([key, value]) => key !== "user_id" && value !== undefined), {
-    path: ["name"],
-    message: "Preencha ao menos um campo para alterar.",
-  })
-  // Chaves ausentes ficam fora do objeto, não como `undefined`.
-  .transform((values) => Object.fromEntries(Object.entries(values).filter(([, value]) => value !== undefined)) as typeof values)
+// A edição abre preenchida; o que vai no PATCH é a diferença (`userChanges`).
+export const editUserFormSchema = z.object({
+  name,
+  email,
+  role: z.enum(USER_ROLES, "Selecione o papel."),
+  atleta: z.enum(["true", "false"]).transform((value) => value === "true"),
+  active: z.enum(["true", "false"]).transform((value) => value === "true"),
+})
 
 export type UserRole = (typeof USER_ROLES)[number]
 export type CreateUserInput = z.output<typeof createUserFormSchema>
 export type CreateUserFormInput = z.input<typeof createUserFormSchema>
-export type UpdateUserInput = z.output<typeof updateUserFormSchema>
-export type UpdateUserFormInput = z.input<typeof updateUserFormSchema>
+export type EditUserValues = z.output<typeof editUserFormSchema>
+export type EditUserFormInput = z.input<typeof editUserFormSchema>
+export type UpdateUserInput = { user_id: string } & Partial<EditUserValues>
 export type User = z.infer<typeof userSchema>
 // Valores dos campos de filtro; vazio significa "todos".
 export type UserFilters = { q: string; role: UserRole | ""; active: "true" | "false" | ""; atleta: "true" | "false" | ""; page: number }

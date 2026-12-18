@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest"
-import { createUserFormSchema, updateUserFormSchema } from "./user-schema"
+import { createUserFormSchema, editUserFormSchema } from "./user-schema"
 
 const create = { name: "  Maria Souza  ", email: "", cpf: "12345678901", matricula: "20231011", role: "MONITOR" }
-const update = { user_id: "8f14e45f-ceea-467a-9575-1c7a3f1d2b10", name: "", email: "", role: "", atleta: "", active: "" }
+const edit = { name: " Ana Lima ", email: "", role: "USER", atleta: "true", active: "false" }
 const issues = (result: { error?: { issues: { path: PropertyKey[] }[] } }) => result.error?.issues.map((i) => i.path.join("."))
 
 describe("createUserFormSchema", () => {
@@ -16,14 +16,12 @@ describe("createUserFormSchema", () => {
   })
 })
 
-describe("updateUserFormSchema", () => {
-  it("envia só o que foi preenchido, com booleanos", () => {
-    expect(updateUserFormSchema.parse({ ...update, atleta: "true", active: "false" })).toEqual({ user_id: update.user_id, atleta: true, active: false })
-    expect(updateUserFormSchema.parse({ ...update, role: "USER", name: " Ana Lima " })).toEqual({ user_id: update.user_id, role: "USER", name: "Ana Lima" })
+describe("editUserFormSchema", () => {
+  it("apara o nome, omite o e-mail vazio e converte os booleanos", () => {
+    expect(editUserFormSchema.parse(edit)).toEqual({ name: "Ana Lima", role: "USER", atleta: true, active: false })
   })
 
-  it("exige um id válido e ao menos uma alteração", () => {
-    expect(issues(updateUserFormSchema.safeParse({ ...update, user_id: "123", active: "true" }))).toEqual(["user_id"])
-    expect(issues(updateUserFormSchema.safeParse(update))).toEqual(["name"])
+  it("exige nome, papel e situação", () => {
+    expect(issues(editUserFormSchema.safeParse({ ...edit, name: "", role: "", active: "" }))).toEqual(["name", "role", "active"])
   })
 })

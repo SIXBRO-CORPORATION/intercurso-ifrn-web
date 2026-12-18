@@ -11,7 +11,9 @@ const listUsers = vi.hoisted(() => vi.fn())
 vi.mock("../repositories/user-repository", () => ({ createUser, updateUser, listUsers }))
 
 const id = "8f14e45f-ceea-467a-9575-1c7a3f1d2b10"
-const saved = { user_id: id, name: "Maria Souza", role: "MONITOR" }
+const listed = { user_id: id, name: "Maria Souza", email: "maria@ifrn.edu.br", matricula: "20231011", role: "MONITOR", atleta: true, active: false }
+const pageOf = (total: number, page = 1) => ({ items: [listed], total, page, size: 20 })
+const lastFilters = () => listUsers.mock.calls.at(-1)?.[0]
 
 const renderView = () =>
   render(
@@ -20,15 +22,21 @@ const renderView = () =>
     </QueryClientProvider>,
   )
 
-const createForm = () => within(screen.getByRole("form", { name: "Criar usuário" }))
-const editForm = () => within(screen.getByRole("form", { name: "Editar usuário" }))
+const dialog = () => within(screen.getByRole("dialog"))
+const badRequest = (error: string) => new AxiosError("x", "E", undefined, undefined, { status: 400, data: { error } } as AxiosResponse)
 
-async function fillCreate() {
-  await userEvent.type(createForm().getByLabelText("Nome"), "Maria Souza")
-  await userEvent.type(createForm().getByLabelText("CPF"), "12345678901")
-  await userEvent.type(createForm().getByLabelText("Matrícula"), "20231011")
-  await userEvent.click(createForm().getByRole("button", { name: "Criar usuário" }))
+async function openCreate() {
+  await userEvent.click(screen.getByRole("button", { name: "Novo usuário" }))
+  await userEvent.type(dialog().getByLabelText("Nome"), "Maria Souza")
+  await userEvent.type(dialog().getByLabelText("CPF"), "12345678901")
+  await userEvent.type(dialog().getByLabelText("Matrícula"), "20231011")
 }
+
+async function openEdit() {
+  await userEvent.click(await screen.findByRole("button", { name: "Editar Maria Souza" }))
+}
+
+const submit = (name = "Salvar alterações") => userEvent.click(dialog().getByRole("button", { name }))
 
 beforeEach(() => {
   createUser.mockReset()
@@ -37,81 +45,79 @@ beforeEach(() => {
   listUsers.mockResolvedValue({ items: [], total: 0, page: 1, size: 20 })
 })
 
-describe("UserAdminView", () => {
-  it("cria e mostra o id do usuário criado", async () => {
-    createUser.mockResolvedValue(saved)
+describe("UserAdminView: criação", () => {
+  it("cria num diálogo, fecha e avisa", async () => {
+    createUser.mockResolvedValue(listed)
     renderView()
-    await fillCreate()
-    expect((await screen.findByText(/criado\. Id:/)).textContent).toContain(id)
+    await openCreate()
+    await submit("Criar usuário")
+    expect(await screen.findByText("Maria Souza foi criado como Monitor.")).toBeTruthy()
+    expect(screen.queryByRole("dialog")).toBeNull()
     expect(createUser.mock.calls[0][0]).toEqual({ name: "Maria Souza", cpf: "12345678901", matricula: "20231011", role: "MONITOR" })
   })
 
-  it("mostra o erro do backend", async () => {
-    createUser.mockRejectedValue(new AxiosError("x", "E", undefined, undefined, { status: 400, data: { error: "Já existe um usuário com esse CPF" } } as AxiosResponse))
+  it("mantém o diálogo com o erro do backend", async () => {
+    createUser.mockRejectedValue(badRequest("Já existe um usuário com esse CPF"))
     renderView()
-    await fillCreate()
-    expect((await screen.findByRole("alert")).textContent).toBe("Já existe um usuário com esse CPF")
-  })
-
-  it("edita sem confirmação quando o papel não muda", async () => {
-    updateUser.mockResolvedValue(saved)
-    renderView()
-    await userEvent.type(editForm().getByLabelText("Id do usuário"), id)
-    await userEvent.selectOptions(editForm().getByLabelText("Atleta"), "true")
-    await userEvent.click(editForm().getByRole("button", { name: "Salvar alterações" }))
-    await waitFor(() => expect(updateUser.mock.calls[0]?.[0]).toEqual({ user_id: id, atleta: true }))
-  })
-
-  it("só muda o papel depois de confirmar", async () => {
-    updateUser.mockResolvedValue(saved)
-    renderView()
-    await userEvent.type(editForm().getByLabelText("Id do usuário"), id)
-    await userEvent.selectOptions(editForm().getByLabelText("Papel"), "ADMIN")
-    await userEvent.click(editForm().getByRole("button", { name: "Salvar alterações" }))
-    const dialog = await screen.findByRole("dialog")
-    expect(updateUser).not.toHaveBeenCalled()
-    await userEvent.click(within(dialog).getByRole("button", { name: "Cancelar" }))
-    expect(updateUser).not.toHaveBeenCalled()
-    await userEvent.click(editForm().getByRole("button", { name: "Salvar alterações" }))
-    await userEvent.click(within(await screen.findByRole("dialog")).getByRole("button", { name: "Mudar papel" }))
-    await waitFor(() => expect(updateUser.mock.calls[0]?.[0]).toEqual({ user_id: id, role: "ADMIN" }))
-  })
-
-  it("some com o sucesso anterior numa nova tentativa inválida", async () => {
-    updateUser.mockResolvedValue(saved)
-    renderView()
-    await userEvent.type(editForm().getByLabelText("Id do usuário"), id)
-    await userEvent.selectOptions(editForm().getByLabelText("Atleta"), "true")
-    await userEvent.click(editForm().getByRole("button", { name: "Salvar alterações" }))
-    await screen.findByText(/atualizado\. Id:/)
-    await userEvent.click(editForm().getByRole("button", { name: "Salvar alterações" }))
-    await screen.findByText("Preencha ao menos um campo para alterar.")
-    expect(screen.queryByText(/atualizado\. Id:/)).toBeNull()
-  })
-
-  it("trava os campos enquanto grava, para o reset não apagar digitação", async () => {
-    updateUser.mockReturnValue(new Promise(() => {}))
-    renderView()
-    await userEvent.type(editForm().getByLabelText("Id do usuário"), id)
-    await userEvent.selectOptions(editForm().getByLabelText("Atleta"), "true")
-    await userEvent.click(editForm().getByRole("button", { name: "Salvar alterações" }))
-    await waitFor(() => expect(editForm().getByLabelText("Id do usuário").matches(":disabled")).toBe(true))
-  })
-
-  it("some com o erro antigo da criação numa tentativa inválida", async () => {
-    createUser.mockRejectedValue(new AxiosError("x", "E", undefined, undefined, { status: 400, data: { error: "Já existe um usuário com esse CPF" } } as AxiosResponse))
-    renderView()
-    await fillCreate()
-    await screen.findByText("Já existe um usuário com esse CPF")
-    await userEvent.clear(createForm().getByLabelText("Nome"))
-    await userEvent.click(createForm().getByRole("button", { name: "Criar usuário" }))
-    await waitFor(() => expect(screen.queryByText("Já existe um usuário com esse CPF")).toBeNull())
+    await openCreate()
+    await submit("Criar usuário")
+    expect((await dialog().findByRole("alert")).textContent).toBe("Já existe um usuário com esse CPF")
   })
 })
 
-const listed = { user_id: id, name: "Maria Souza", email: "maria@ifrn.edu.br", matricula: "20231011", role: "MONITOR", atleta: true, active: false }
-const pageOf = (total: number, page = 1) => ({ items: [listed], total, page, size: 20 })
-const lastFilters = () => listUsers.mock.calls.at(-1)?.[0]
+describe("UserAdminView: edição", () => {
+  beforeEach(() => listUsers.mockResolvedValue(pageOf(1)))
+
+  it("abre preenchido e envia só o que mudou", async () => {
+    updateUser.mockResolvedValue(listed)
+    renderView()
+    await openEdit()
+    expect((dialog().getByLabelText("Nome") as HTMLInputElement).value).toBe("Maria Souza")
+    expect((dialog().getByLabelText("Papel") as HTMLSelectElement).value).toBe("MONITOR")
+    await userEvent.selectOptions(dialog().getByLabelText("Ativo"), "true")
+    await submit()
+    expect(await screen.findByText("Alterações de Maria Souza salvas.")).toBeTruthy()
+    expect(updateUser.mock.calls[0][0]).toEqual({ user_id: id, active: true })
+    expect(screen.queryByRole("dialog")).toBeNull()
+  })
+
+  it("não envia sem alteração nem deixa apagar o e-mail", async () => {
+    renderView()
+    await openEdit()
+    await submit()
+    expect((await dialog().findByRole("alert")).textContent).toBe("Altere ao menos um campo.")
+    await userEvent.clear(dialog().getByLabelText("E-mail"))
+    await submit()
+    expect(await dialog().findByText("O e-mail não pode ser removido.")).toBeTruthy()
+    expect(updateUser).not.toHaveBeenCalled()
+  })
+
+  it("só muda o papel depois de confirmar, mostrando quem é", async () => {
+    updateUser.mockResolvedValue(listed)
+    renderView()
+    await openEdit()
+    await userEvent.selectOptions(dialog().getByLabelText("Papel"), "ADMIN")
+    await submit()
+    expect(await dialog().findByText(/Maria Souza \(matrícula 20231011\)/)).toBeTruthy()
+    await submit("Voltar")
+    expect((dialog().getByLabelText("Papel") as HTMLSelectElement).value).toBe("ADMIN")
+    expect(updateUser).not.toHaveBeenCalled()
+    await submit()
+    await submit("Mudar papel")
+    await waitFor(() => expect(updateUser.mock.calls[0]?.[0]).toEqual({ user_id: id, role: "ADMIN" }))
+  })
+
+  it("trava os campos e não fecha enquanto grava", async () => {
+    updateUser.mockReturnValue(new Promise(() => {}))
+    renderView()
+    await openEdit()
+    await userEvent.selectOptions(dialog().getByLabelText("Ativo"), "true")
+    await submit()
+    await waitFor(() => expect(dialog().getByLabelText("Nome").matches(":disabled")).toBe(true))
+    await userEvent.keyboard("{Escape}")
+    expect(screen.queryByRole("dialog")).not.toBeNull()
+  })
+})
 
 describe("UserAdminView: listagem", () => {
   it("mostra os usuários com papel e estado", async () => {
@@ -160,67 +166,70 @@ describe("UserAdminView: listagem", () => {
     await waitFor(() => expect(screen.getByRole("button", { name: "Próxima" }).matches(":disabled")).toBe(true))
   })
 
-  it("Editar leva o usuário para o formulário", async () => {
-    listUsers.mockResolvedValue(pageOf(1))
-    renderView()
-    await userEvent.click(await screen.findByRole("button", { name: "Editar Maria Souza" }))
-    expect((editForm().getByLabelText("Id do usuário") as HTMLInputElement).value).toBe(id)
-    expect(editForm().getByText("Editando Maria Souza. Preencha só o que for mudar.")).toBeTruthy()
-    expect(document.activeElement).toBe(editForm().getByLabelText("Nome"))
-  })
 })
 
-describe("UserAdminView: da lista para o formulário", () => {
-  const editButton = () => screen.findByRole("button", { name: "Editar Maria Souza" })
+describe("UserAdminView: achados do QA", () => {
   beforeEach(() => listUsers.mockResolvedValue(pageOf(1)))
 
-  it("Editar de novo no mesmo usuário leva o foco ao formulário outra vez", async () => {
+  it("devolve o foco a quem abriu o diálogo", async () => {
     renderView()
-    await userEvent.click(await editButton())
-    await userEvent.click(await editButton())
-    expect(document.activeElement).toBe(editForm().getByLabelText("Nome"))
+    const edit = await screen.findByRole("button", { name: "Editar Maria Souza" })
+    await userEvent.click(edit)
+    await userEvent.keyboard("{Escape}")
+    await waitFor(() => expect(document.activeElement).toBe(edit))
+    const create = screen.getByRole("button", { name: "Novo usuário" })
+    await userEvent.click(create)
+    await submit("Cancelar")
+    await waitFor(() => expect(document.activeElement).toBe(create))
   })
 
-  it("só nomeia quem está no campo do id", async () => {
+  it("tira o aviso de nada alterado quando o erro passa a ser outro", async () => {
     renderView()
-    await userEvent.click(await editButton())
-    await userEvent.type(editForm().getByLabelText("Id do usuário"), "x")
-    expect(editForm().queryByText(/Editando/)).toBeNull()
+    await openEdit()
+    await submit()
+    await dialog().findByText("Altere ao menos um campo.")
+    await userEvent.clear(dialog().getByLabelText("E-mail"))
+    await submit()
+    await dialog().findByText("O e-mail não pode ser removido.")
+    expect(dialog().queryByText("Altere ao menos um campo.")).toBeNull()
+    await userEvent.clear(dialog().getByLabelText("Nome"))
+    await submit()
+    await dialog().findByText(/Informe o nome/)
+    expect(dialog().queryByText("Altere ao menos um campo.")).toBeNull()
   })
 
-  it("usa o nome novo depois de salvar", async () => {
-    updateUser.mockResolvedValue({ ...listed, name: "Maria Lima" })
+  it("Esc na confirmação volta à edição, sem perder o que foi digitado", async () => {
     renderView()
-    await userEvent.click(await editButton())
-    await userEvent.type(editForm().getByLabelText("Nome"), "Maria Lima")
-    await userEvent.click(editForm().getByRole("button", { name: "Salvar alterações" }))
-    expect(await editForm().findByText("Editando Maria Lima. Preencha só o que for mudar.")).toBeTruthy()
-    // Um envio inválido limpa o resultado da mutação; o nome novo continua.
-    await userEvent.click(editForm().getByRole("button", { name: "Salvar alterações" }))
-    await screen.findByText("Preencha ao menos um campo para alterar.")
-    expect(editForm().getByText("Editando Maria Lima. Preencha só o que for mudar.")).toBeTruthy()
+    await openEdit()
+    await userEvent.selectOptions(dialog().getByLabelText("Papel"), "ADMIN")
+    await submit()
+    await userEvent.keyboard("{Escape}")
+    expect((dialog().getByLabelText("Papel") as HTMLSelectElement).value).toBe("ADMIN")
   })
 
-  it("a confirmação de papel diz o nome", async () => {
-    renderView()
-    await userEvent.click(await editButton())
-    await userEvent.selectOptions(editForm().getByLabelText("Papel"), "ADMIN")
-    await userEvent.click(editForm().getByRole("button", { name: "Salvar alterações" }))
-    expect(within(await screen.findByRole("dialog")).getByText(/Maria Souza/)).toBeTruthy()
-  })
-
-  it("não troca de usuário enquanto grava, para o erro não se perder", async () => {
+  it("desativa o X enquanto grava", async () => {
     updateUser.mockReturnValue(new Promise(() => {}))
     renderView()
-    await userEvent.click(await editButton())
-    await userEvent.selectOptions(editForm().getByLabelText("Atleta"), "true")
-    await userEvent.click(editForm().getByRole("button", { name: "Salvar alterações" }))
-    await waitFor(async () => expect((await editButton()).matches(":disabled")).toBe(true))
+    await openEdit()
+    await userEvent.selectOptions(dialog().getByLabelText("Ativo"), "true")
+    await submit()
+    await waitFor(() => expect(dialog().getByRole("button", { name: "Fechar janela" }).matches(":disabled")).toBe(true))
+  })
+
+  it("some com o erro antigo da criação numa tentativa inválida", async () => {
+    createUser.mockRejectedValue(badRequest("Já existe um usuário com esse CPF"))
+    renderView()
+    await openCreate()
+    await submit("Criar usuário")
+    await dialog().findByText("Já existe um usuário com esse CPF")
+    await userEvent.clear(dialog().getByLabelText("Nome"))
+    await submit("Criar usuário")
+    await waitFor(() => expect(dialog().queryByText("Já existe um usuário com esse CPF")).toBeNull())
   })
 })
 
-describe("UserAdminView: ajustes da revisão", () => {
-  it("volta à última página quando a atual deixa de existir", async () => {
+describe("UserAdminView: página que deixa de existir", () => {
+  it("volta à última página quando a atual some depois de salvar", async () => {
     let total = 21
     listUsers.mockImplementation(({ page }) => Promise.resolve({ items: page === 1 || total > 20 ? [listed] : [], total, page, size: 20 }))
     updateUser.mockImplementation(() => {
@@ -230,20 +239,10 @@ describe("UserAdminView: ajustes da revisão", () => {
     renderView()
     await userEvent.click(await screen.findByRole("button", { name: "Próxima" }))
     await screen.findByText("Página 2 de 2")
-    await userEvent.click(await screen.findByRole("button", { name: "Editar Maria Souza" }))
-    await userEvent.selectOptions(editForm().getByLabelText("Ativo"), "false")
-    await userEvent.click(editForm().getByRole("button", { name: "Salvar alterações" }))
-    expect(await screen.findByRole("row", { name: /Maria Souza/ })).toBeTruthy()
+    await openEdit()
+    await userEvent.selectOptions(dialog().getByLabelText("Ativo"), "true")
+    await submit()
     await waitFor(() => expect(lastFilters().page).toBe(1))
-    expect(screen.queryByText("Nenhum usuário encontrado.")).toBeNull()
-  })
-
-  it("a confirmação de papel mostra a matrícula, para separar homônimos", async () => {
-    listUsers.mockResolvedValue(pageOf(1))
-    renderView()
-    await userEvent.click(await screen.findByRole("button", { name: "Editar Maria Souza" }))
-    await userEvent.selectOptions(editForm().getByLabelText("Papel"), "ADMIN")
-    await userEvent.click(editForm().getByRole("button", { name: "Salvar alterações" }))
-    expect(within(await screen.findByRole("dialog")).getByText(/Maria Souza \(matrícula 20231011\)/)).toBeTruthy()
+    expect(await screen.findByRole("row", { name: /Maria Souza/ })).toBeTruthy()
   })
 })
