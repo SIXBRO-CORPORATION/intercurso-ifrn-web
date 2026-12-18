@@ -14,9 +14,14 @@ export const ROUTES = {
   seasonCreate: { path: "/temporadas/nova", access: { minRole: "MONITOR" } },
   season: { path: "/temporadas/:id", access: { minRole: "MONITOR" } },
   manageUsers: { path: "/usuarios", access: { minRole: "ADMIN" } },
+  retrospective: { path: "/retrospectiva", access: "public" },
+  teamRetrospective: { path: "/retrospectiva/equipes/:id", access: { minRole: "USER" } },
+  badges: { path: "/conquistas", access: { minRole: "USER" } },
   myTeams: { path: "/equipes", access: { minRole: "USER" } },
   teamInvite: { path: "/convite/:token", access: { minRole: "USER" } },
   profile: { path: "/perfil", access: { minRole: "USER" } },
+  activity: { path: "/atividade", access: { minRole: "USER" } },
+  notificationSettings: { path: "/perfil/avisos", access: { minRole: "USER" } },
 } as const satisfies Record<string, RouteEntry>
 
 export type RouteKey = keyof typeof ROUTES

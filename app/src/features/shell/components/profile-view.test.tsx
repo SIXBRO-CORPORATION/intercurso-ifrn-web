@@ -1,6 +1,10 @@
-import { render, screen } from "@testing-library/react"
+import { render, screen, waitFor } from "@testing-library/react"
+import userEvent from "@testing-library/user-event"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import { ProfileView } from "./profile-view"
+
+const push = vi.hoisted(() => ({ disablePush: vi.fn() }))
+vi.mock("@/features/notifications", () => push)
 
 const auth = vi.hoisted(() => ({ current: {} as { status: string; user: unknown; logout: () => void } }))
 vi.mock("@/features/auth/contexts/auth-context", () => ({ useAuth: () => auth.current }))
@@ -18,6 +22,17 @@ describe("ProfileView", () => {
     expect(screen.getByText("Monitor", { selector: "span" })).toBeTruthy()
     const values = screen.getAllByRole("definition").map((node) => node.textContent)
     expect(values).toEqual(["20231011", "ana@escolar.ifrn.edu.br", "Não"])
+  })
+
+  it("leva aos avisos e desliga o push deste navegador antes de sair", async () => {
+    const logout = vi.fn()
+    auth.current = { status: "authenticated", user, logout }
+    push.disablePush.mockRejectedValue(new Error("offline"))
+    render(<ProfileView />)
+    expect(screen.getByRole("link", { name: /Avisos/ }).getAttribute("href")).toBe("/perfil/avisos")
+    await userEvent.click(screen.getByRole("button", { name: /Sair/ }))
+    await waitFor(() => expect(logout).toHaveBeenCalled())
+    expect(push.disablePush.mock.invocationCallOrder[0]).toBeLessThan(logout.mock.invocationCallOrder[0])
   })
 
   it("mostra carregamento enquanto a sessão não foi resolvida", () => {

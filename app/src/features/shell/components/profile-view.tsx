@@ -1,10 +1,11 @@
 "use client"
 
 import Link from "next/link"
-import { ChevronRight, LogOut } from "lucide-react"
+import { Award, BellRing, ChevronRight, History, LogOut } from "lucide-react"
 import { canAccess } from "@/core/routes/match-route"
 import { href, ROUTES } from "@/core/routes/route-registry"
 import { useAuth } from "@/features/auth/contexts/auth-context"
+import { disablePush } from "@/features/notifications"
 import { useMyProfile } from "@/features/users"
 import { Page } from "@/shared/components/page"
 import { ErrorState, ListSkeleton } from "@/shared/components/request-states"
@@ -23,13 +24,23 @@ export function ProfileView() {
   if (profile.status === "error") return <Page title="Você"><ErrorState title="Não foi possível carregar seu perfil" /></Page>
 
   const { user, fields } = profile
-  const items = NAV.filter((item) => canAccess(ROUTES[item.key].access, user.role))
+  const items = [
+    ...NAV.filter((item) => canAccess(ROUTES[item.key].access, user.role)),
+    { key: "badges" as const, label: "Conquistas", icon: Award },
+    { key: "retrospective" as const, label: "Retrospectiva", icon: History },
+    { key: "notificationSettings" as const, label: "Avisos", icon: BellRing },
+  ]
+  // Quem sai não deixa este navegador recebendo os avisos dele; falha aqui não impede a saída.
+  const leave = async () => {
+    await disablePush().catch(() => {})
+    await logout()
+  }
 
   return (
     <Page
       title="Você"
       actions={
-        <Button variant="secondary" onClick={() => void logout()}>
+        <Button variant="secondary" onClick={() => void leave()}>
           <LogOut aria-hidden /> Sair
         </Button>
       }

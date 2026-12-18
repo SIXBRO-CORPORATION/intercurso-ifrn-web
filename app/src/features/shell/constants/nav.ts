@@ -1,7 +1,7 @@
-import { CalendarDays, CalendarRange, Network, Settings2, Shield, Trophy, Users, type LucideIcon } from "lucide-react"
+import { Bell, CalendarDays, CalendarRange, Network, Settings2, Shield, Trophy, Users, type LucideIcon } from "lucide-react"
 import type { RouteKey } from "@/core/routes/route-registry"
 
-type NavKey = Extract<RouteKey, "matches" | "bracket" | "myTeams" | "manageModalities" | "seasons" | "createBracket" | "manageUsers">
+type NavKey = Extract<RouteKey, "matches" | "bracket" | "activity" | "myTeams" | "manageModalities" | "seasons" | "createBracket" | "manageUsers">
 /** `mobile`: entra na barra inferior, que cabe poucos itens; o restante fica em Você. */
 export type NavItem = { key: NavKey; label: string; icon: LucideIcon; mobile?: boolean }
 
@@ -9,6 +9,7 @@ export type NavItem = { key: NavKey; label: string; icon: LucideIcon; mobile?: b
 export const NAV: NavItem[] = [
   { key: "matches", label: "Jogos", icon: CalendarDays, mobile: true },
   { key: "bracket", label: "Tabela", icon: Trophy, mobile: true },
+  { key: "activity", label: "Atividade", icon: Bell },
   { key: "myTeams", label: "Minhas equipes", icon: Shield },
   { key: "manageModalities", label: "Modalidades", icon: Settings2 },
   { key: "seasons", label: "Temporadas", icon: CalendarRange },

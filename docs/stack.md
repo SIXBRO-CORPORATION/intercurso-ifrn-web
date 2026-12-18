@@ -80,5 +80,6 @@ Diferenças relevantes frente a versões anteriores: `proxy.ts` substitui `middl
 | --- | --- | --- |
 | `NEXT_API_URL` | `next.config.ts` (servidor) | destino do rewrite de `/api/*` |
 | `NEXT_PUBLIC_API_URL` | `src/lib/axios.ts` (cliente) | `baseURL` do axios |
+| `NEXT_PUBLIC_FIREBASE_API_KEY`, `_PROJECT_ID`, `_SENDER_ID`, `_APP_ID`, `_VAPID_KEY` | `src/config/firebase.ts` (cliente, no build) | avisos no navegador (FCM); sem elas ficam indisponíveis |
 
 Não ler `process.env` fora desses pontos; configuração de ambiente nova vai para `src/config/` (criada junto com o primeiro arquivo).
