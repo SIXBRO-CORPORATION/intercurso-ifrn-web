@@ -28,6 +28,8 @@ export const matchSchema = z.object({
   clock_seconds: z.number().nullable(),
   clock_running: z.boolean(),
   current_period: z.number().nullable(),
+  // Não vem da API: momento em que o dado chegou, de onde o relógio continua contando.
+  received_at: z.number().default(() => Date.now()),
 })
 
 export const matchPageSchema = z.object({

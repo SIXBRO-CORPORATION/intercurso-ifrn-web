@@ -34,7 +34,7 @@ export function ConsoleClockBar({ match, busy, finishes, onToggleClock, onCard, 
       </Button>
       <div className="flex flex-col gap-0.5">
         <p className="text-7xl leading-[4.5rem] font-extrabold tracking-tight tabular-nums" aria-label="Relógio da partida">
-          <LiveClock seconds={match.clock_seconds} running={running} limit={matchClockLimit(match)} />
+          <LiveClock seconds={match.clock_seconds} receivedAt={match.received_at} running={running} limit={matchClockLimit(match)} />
         </p>
         <p className="text-sm font-semibold text-muted-foreground">{periodCaption(match)}</p>
       </div>

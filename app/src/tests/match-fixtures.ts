@@ -29,6 +29,7 @@ export function makeMatch({ score = [0, 0], setsWon = [0, 0], sets = [], status 
     clock_seconds: null,
     clock_running: false,
     current_period: null,
+    received_at: Date.now(),
     penalty_shootout_active: shootoutActive,
     modality_configuration: { sets_to_win: 3 },
     sets,

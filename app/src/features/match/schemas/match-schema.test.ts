@@ -25,7 +25,7 @@ const page = (items: unknown[]) => ({ success_bool: true, data: { items, total: 
 
 describe("matchListSchema", () => {
   it("aceita time nulo e devolve a página do envelope", () => {
-    expect(matchListSchema.parse(page([match])).data).toEqual({ items: [match], total: 1, page: 1, size: 12 })
+    expect(matchListSchema.parse(page([match])).data).toEqual({ items: [{ ...match, received_at: expect.any(Number) }], total: 1, page: 1, size: 12 })
   })
 
   it("aceita sets_won e penalty_score ausentes", () => {

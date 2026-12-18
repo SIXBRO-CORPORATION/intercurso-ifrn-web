@@ -27,7 +27,7 @@ const at = (time: string) => `${today}T${time}:00`
 const team = (name: string) => ({ team_id: name, name, photo: null, score: 0, sets_won: null, penalty_score: null })
 const match = (id: string, status: Match["status"], time: string | null, modality = "m1", names: [string, string] = ["Química", "Geologia"]): Match => ({
   match_id: id, bracket_id: null, modality_id: modality, modality_name: modality === "m1" ? "Futsal" : "Vôlei", group_name: "Grupo A", match_type: null, match_category: null,
-  status, scheduled_date: time && at(time), team1: team(names[0]), team2: team(names[1]), winner_id: null, clock_seconds: null, clock_running: false, current_period: null,
+  status, scheduled_date: time && at(time), team1: team(names[0]), team2: team(names[1]), winner_id: null, clock_seconds: null, clock_running: false, current_period: null, received_at: 0,
 })
 const page = (items: Match[]) => ({ items, total: items.length, page: 1, size: 100 })
 

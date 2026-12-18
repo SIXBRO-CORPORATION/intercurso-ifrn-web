@@ -57,7 +57,7 @@ export function MatchPreview({ match }: { match: MatchDetail }) {
                 <p className="type-small flex items-center gap-2 font-extrabold text-live tabular-nums">
                   <span className="size-2 rounded-full bg-live" />
                   <span className="sr-only">Ao vivo</span>
-                  {isVolleyMatch(match) ? `${match.sets.length + 1}º set` : <LiveClock seconds={match.clock_seconds} running={match.clock_running} limit={matchClockLimit(match)} />}
+                  {isVolleyMatch(match) ? `${match.sets.length + 1}º set` : <LiveClock seconds={match.clock_seconds} receivedAt={match.received_at} running={match.clock_running} limit={matchClockLimit(match)} />}
                 </p>
               )}
             </>

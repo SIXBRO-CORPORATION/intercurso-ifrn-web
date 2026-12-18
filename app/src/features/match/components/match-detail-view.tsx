@@ -64,7 +64,7 @@ function LiveStatus({ match, connected }: { match: MatchDetail; connected: boole
         <>
           <span>{shortPeriod(match)}</span>
           {/* Sem conexão o relógio para no último dado recebido. */}
-          <LiveClock seconds={match.clock_seconds} running={match.clock_running && connected} limit={matchClockLimit(match)} />
+          <LiveClock seconds={match.clock_seconds} receivedAt={match.received_at} running={match.clock_running && connected} limit={matchClockLimit(match)} />
           {!match.clock_running && <span className="text-foreground">Parado</span>}
         </>
       )}

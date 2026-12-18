@@ -10,7 +10,7 @@ function When({ match, limit }: { match: Match; limit: number | null }) {
     return (
       <>
         <span className="sr-only">Ao vivo </span>
-        {isVolleyMatch(match) ? `${set}º set` : <LiveClock seconds={match.clock_seconds} running={match.clock_running} limit={limit} />}
+        {isVolleyMatch(match) ? `${set}º set` : <LiveClock seconds={match.clock_seconds} receivedAt={match.received_at} running={match.clock_running} limit={limit} />}
       </>
     )
   }

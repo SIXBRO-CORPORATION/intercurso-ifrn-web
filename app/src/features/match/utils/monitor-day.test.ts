@@ -4,7 +4,7 @@ import { groupMonitorDay, matchCountLabel } from "./monitor-day"
 
 const match = (id: string, status: Match["status"], scheduled_date: string | null): Match => ({
   match_id: id, bracket_id: null, modality_id: "m", modality_name: "Futsal", group_name: null, match_type: null, match_category: null,
-  status, scheduled_date, team1: null, team2: null, winner_id: null, clock_seconds: null, clock_running: false, current_period: null,
+  status, scheduled_date, team1: null, team2: null, winner_id: null, clock_seconds: null, clock_running: false, current_period: null, received_at: 0,
 })
 
 describe("groupMonitorDay", () => {
