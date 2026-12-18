@@ -3,7 +3,7 @@
 import type { ReactNode } from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { CircleUserRound, Eye, type LucideIcon } from "lucide-react"
+import { CircleUserRound, Eye, Flag, type LucideIcon } from "lucide-react"
 import { canAccess, findRoute, hasRole } from "@/core/routes/match-route"
 import { href, ROUTES } from "@/core/routes/route-registry"
 import { BrandMark } from "@/features/auth/components/brand-mark"
@@ -15,6 +15,7 @@ import { Avatar } from "@/shared/components/ui/avatar"
 import { Skeleton } from "@/shared/components/ui/skeleton"
 import { MONITOR_NAV, NAV } from "../constants/nav"
 import { roleLabel } from "../constants/roles"
+import { setViewMode, useViewMode } from "../hooks/use-view-mode"
 import { SidebarTeams } from "./sidebar-teams"
 
 const FOCUS = "outline-none focus-visible:ring-3 focus-visible:ring-ring"
@@ -52,6 +53,10 @@ function SideLink({ entry: { path, label, icon: Icon }, active }: { entry: Entry
 function Sidebar({ entries, active, monitor }: NavProps) {
   const { status, user } = useAuth()
   const season = useActiveSeason()
+  const other = monitor
+    ? { label: "Ver como aluno", icon: Eye, mode: "student" as const, path: href("matches") }
+    : { label: "Ver como monitor", icon: Flag, mode: "monitor" as const, path: href("monitorMatches") }
+  const canSwitch = status === "authenticated" && hasRole(user?.role, "MONITOR")
   return (
     <aside className="sticky top-0 hidden h-svh w-21 shrink-0 flex-col items-center gap-8 overflow-y-auto [scrollbar-width:none] border-r border-border px-3 py-6 rail:flex side:w-64 side:items-stretch side:px-4 side:pt-7">
       <Link
@@ -72,21 +77,8 @@ function Sidebar({ entries, active, monitor }: NavProps) {
             ))
           : entries.map((entry) => <SideLink key={entry.path} entry={entry} active={active} />)}
       </nav>
-      <div className={cn("mt-auto flex flex-col", monitor ? "gap-2" : "gap-8")}>
+      <div className="mt-auto flex flex-col gap-8">
         {status === "authenticated" && !monitor && <SidebarTeams />}
-        {monitor && (
-          <Link
-            href={href("matches")}
-            title="Ver como aluno"
-            className={cn(
-              "group flex size-13 items-center justify-center gap-3.5 rounded-md text-sm font-semibold text-muted-foreground hover:text-foreground side:h-11 side:w-full side:justify-start side:px-3.5",
-              FOCUS,
-            )}
-          >
-            <Eye className="size-5.5 shrink-0 text-faint group-hover:text-foreground" aria-hidden />
-            <span className="sr-only side:not-sr-only side:whitespace-nowrap!">Ver como aluno</span>
-          </Link>
-        )}
         {status === "anonymous" && (
           <div className="hidden flex-col gap-3 rounded-lg bg-card p-4 side:flex">
             <p className="type-small text-muted-foreground">Entre para montar sua equipe e chamar o time.</p>
@@ -94,21 +86,36 @@ function Sidebar({ entries, active, monitor }: NavProps) {
           </div>
         )}
         {status === "authenticated" && user && (
-          <Link
-            href={href("profile")}
-            aria-label="Perfil"
-            className={cn("flex items-center gap-3 rounded-full side:rounded-lg side:bg-card side:p-3", FOCUS)}
-          >
-            {monitor ? (
-              <Avatar name={user.name} tone="monitor" />
-            ) : (
-              <Avatar size="md" name={user.name} tone="brand" className="border-2 border-live" />
+          <div className="flex flex-col gap-2">
+            {canSwitch && (
+              <Link
+                href={other.path}
+                title={other.label}
+                onClick={(event) => {
+                  // Abrir em outra aba não troca a visão desta.
+                  if (!event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) setViewMode(other.mode, user.userId)
+                }}
+                className={cn(
+                  "group flex size-13 items-center justify-center gap-3.5 rounded-md text-sm font-semibold text-muted-foreground hover:text-foreground side:h-11 side:w-full side:justify-start side:px-3.5",
+                  FOCUS,
+                )}
+              >
+                <other.icon className="size-5.5 shrink-0 text-faint group-hover:text-foreground" aria-hidden />
+                <span className="sr-only side:not-sr-only side:whitespace-nowrap!">{other.label}</span>
+              </Link>
             )}
-            <span className="hidden min-w-0 flex-col side:flex">
-              <span className="truncate font-extrabold">{user.name}</span>
-              <span className={cn("type-small text-muted-foreground", !monitor && "font-semibold")}>{monitor ? `${roleLabel(user.role)}, Pau dos Ferros` : roleLabel(user.role)}</span>
-            </span>
-          </Link>
+            <Link
+              href={href("profile")}
+              aria-label="Perfil"
+              className={cn("flex items-center gap-3 rounded-full side:rounded-lg side:bg-card side:p-3", FOCUS)}
+            >
+              <Avatar size="md" name={user.name} tone="brand" className="border-2 border-live" />
+              <span className="hidden min-w-0 flex-col side:flex">
+                <span className="truncate font-extrabold">{user.name}</span>
+                <span className="type-small font-semibold text-muted-foreground">{roleLabel(user.role)}</span>
+              </span>
+            </Link>
+          </div>
         )}
       </div>
     </aside>
@@ -136,17 +143,11 @@ function BottomNav({ entries, active }: NavProps) {
   )
 }
 
-/** Rota que pede MONITOR ou mais: o menu vira o do painel do monitor. */
-function isMonitorPath(pathname: string) {
-  const access = findRoute(pathname)?.access
-  return !!access && access !== "public" && access.minRole !== "USER"
-}
-
 export function AppShell({ children }: { children: ReactNode }) {
   const { status, user } = useAuth()
   const pathname = usePathname()
   const role = status === "authenticated" ? user?.role : undefined
-  const monitor = hasRole(role, "MONITOR") && isMonitorPath(pathname)
+  const monitor = useViewMode(user?.userId) === "monitor" && hasRole(role, "MONITOR")
   const entries: Entry[] = (monitor ? MONITOR_NAV : NAV)
     .filter((item) => status === "loading" || canAccess(ROUTES[item.key].access, role))
     .map(({ key, ...item }) => ({ ...item, path: ROUTES[key].path }))

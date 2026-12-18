@@ -1,6 +1,7 @@
-import { render, screen, waitFor } from "@testing-library/react"
+import { act, render, screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { beforeEach, describe, expect, it, vi } from "vitest"
+import { setViewMode } from "../hooks/use-view-mode"
 import { ProfileView } from "./profile-view"
 
 const push = vi.hoisted(() => ({ disablePush: vi.fn() }))
@@ -13,6 +14,7 @@ const user = { userId: "u1", name: "Ana", email: "ana@escolar.ifrn.edu.br", matr
 
 beforeEach(() => {
   auth.current = { status: "authenticated", user, logout: vi.fn() }
+  setViewMode("monitor", "")
 })
 
 describe("ProfileView", () => {
@@ -33,6 +35,17 @@ describe("ProfileView", () => {
     await userEvent.click(screen.getByRole("button", { name: /Sair/ }))
     await waitFor(() => expect(logout).toHaveBeenCalled())
     expect(push.disablePush.mock.invocationCallOrder[0]).toBeLessThan(logout.mock.invocationCallOrder[0])
+  })
+
+  it("os atalhos seguem a visão escolhida", () => {
+    const { rerender } = render(<ProfileView />)
+    expect(screen.getByRole("link", { name: "Hoje" })).toBeTruthy()
+    expect(screen.queryByRole("link", { name: "Jogos" })).toBeNull()
+
+    act(() => setViewMode("student", "u1"))
+    rerender(<ProfileView />)
+    expect(screen.getByRole("link", { name: "Jogos" })).toBeTruthy()
+    expect(screen.queryByRole("link", { name: "Hoje" })).toBeNull()
   })
 
   it("mostra carregamento enquanto a sessão não foi resolvida", () => {

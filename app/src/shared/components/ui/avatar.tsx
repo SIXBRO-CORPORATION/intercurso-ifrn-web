@@ -9,7 +9,6 @@ const avatarVariants = cva("relative inline-grid shrink-0 place-items-center ove
     tone: {
       crest: "bg-crest text-foreground",
       brand: "bg-muted text-foreground",
-      monitor: "bg-warning-soft text-warning",
     },
     size: {
       xs: "size-7 text-[0.625rem]",
@@ -41,7 +40,7 @@ type AvatarProps = React.ComponentProps<typeof AvatarPrimitive.Root> &
 
 function Avatar({ name, src, tone, size, className, children, ...props }: AvatarProps) {
   return (
-      <AvatarPrimitive.Root aria-hidden data-slot="avatar" className={cn(avatarVariants({ tone, size }), tone !== "brand" && tone !== "monitor" && crestTone(name), className)} {...props}>
+      <AvatarPrimitive.Root aria-hidden data-slot="avatar" className={cn(avatarVariants({ tone, size }), tone !== "brand" && crestTone(name), className)} {...props}>
         {children ?? (
             <>
               {src && <AvatarImage src={src} />}

@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 import { Award, BellRing, ChevronRight, History, LogOut } from "lucide-react"
-import { canAccess } from "@/core/routes/match-route"
+import { canAccess, hasRole } from "@/core/routes/match-route"
 import { href, ROUTES } from "@/core/routes/route-registry"
 import { useAuth } from "@/features/auth/contexts/auth-context"
 import { disablePush } from "@/features/notifications"
@@ -13,19 +13,21 @@ import { Avatar } from "@/shared/components/ui/avatar"
 import { Badge } from "@/shared/components/ui/badge"
 import { Button } from "@/shared/components/ui/button"
 import { Card, CardHeader } from "@/shared/components/ui/card"
-import { NAV } from "../constants/nav"
+import { MONITOR_NAV, NAV } from "../constants/nav"
 import { roleLabel } from "../constants/roles"
+import { useViewMode } from "../hooks/use-view-mode"
 
 export function ProfileView() {
-  const { logout } = useAuth()
+  const { logout, user: session } = useAuth()
   const profile = useMyProfile()
+  const viewMode = useViewMode(session?.userId)
 
   if (profile.status === "loading") return <Page title="Você"><ListSkeleton label="Carregando perfil" count={3} /></Page>
   if (profile.status === "error") return <Page title="Você"><ErrorState title="Não foi possível carregar seu perfil" /></Page>
 
   const { user, fields } = profile
   const items = [
-    ...NAV.filter((item) => canAccess(ROUTES[item.key].access, user.role)),
+    ...(viewMode === "monitor" && hasRole(user.role, "MONITOR") ? MONITOR_NAV : NAV).filter((item) => canAccess(ROUTES[item.key].access, user.role)),
     { key: "badges" as const, label: "Conquistas", icon: Award },
     { key: "retrospective" as const, label: "Retrospectiva", icon: History },
     { key: "notificationSettings" as const, label: "Avisos", icon: BellRing },

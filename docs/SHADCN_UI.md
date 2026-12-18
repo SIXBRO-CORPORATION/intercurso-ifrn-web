@@ -51,7 +51,7 @@ Variantes existentes:
 | `Button` `size` | `default` (44px), `sm` (40px), `lg` (52px), `icon` (44px), `icon-sm` (40px) |
 | `Badge` `variant` | `neutral`, `success`, `warning`, `danger` |
 | `Alert` `variant` | `default`, `destructive`, `success`, `warning` |
-| `Avatar` `tone` / `size` | `crest` (cor derivada do nome, `shared/utils/crest-tone.ts`), `brand`, `monitor` (perfil no menu do monitor) / `xs`, `sm`, `default`, `md`, `lg`, `xl`, `2xl` |
+| `Avatar` `tone` / `size` | `crest` (cor derivada do nome, `shared/utils/crest-tone.ts`), `brand` / `xs`, `sm`, `default`, `md`, `lg`, `xl`, `2xl` |
 | `Tabs` | uma só aparência, controle segmentado |
 | `Dialog` | `DialogIcon` (ícone em círculo no topo das confirmações); `DialogFooter` empilha as ações. `DialogContent layout="form"`: alinhado à esquerda, até 520px, botões lado a lado (diálogos do monitor) |
 

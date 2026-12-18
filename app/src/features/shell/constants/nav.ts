@@ -10,13 +10,9 @@ export const NAV: NavItem[] = [
   { key: "matches", label: "Jogos", icon: CalendarDays, mobile: true },
   { key: "bracket", label: "Tabela", icon: Trophy, mobile: true },
   { key: "activity", label: "Atividade", icon: Bell },
-  { key: "registrations", label: "Inscrições", icon: ClipboardCheck },
-  { key: "manageModalities", label: "Modalidades", icon: Settings2 },
-  { key: "seasons", label: "Temporadas", icon: CalendarRange },
-  { key: "manageUsers", label: "Usuários", icon: Users },
 ]
 
-/** Menu do painel do monitor, mostrado nas rotas de MONITOR. */
+/** Menu do painel do monitor, mostrado no modo monitor. */
 export const MONITOR_NAV: NavItem[] = [
   { key: "monitorMatches", label: "Hoje", icon: Flag, mobile: true },
   { key: "matches", label: "Partidas", icon: ListOrdered },
