@@ -7,6 +7,7 @@ export type TeamAction =
     | { kind: "leave" }
     | { kind: "delete" }
     | { kind: "regenerate" }
+    | { kind: "returnToDraft" }
 
 export type ActionCopy = { title: string; description: string; confirm: string; danger: boolean }
 
@@ -45,6 +46,13 @@ export function getActionCopy(action: TeamAction, teamName: string): ActionCopy 
                 title: "Gerar um novo convite?",
                 description: "O link e o QR Code atuais param de funcionar. Quem ainda não entrou precisa do novo.",
                 confirm: "Gerar novo convite",
+                danger: false,
+            }
+        case "returnToDraft":
+            return {
+                title: "Voltar a equipe para rascunho?",
+                description: "A equipe sai da análise e o convite volta a funcionar. Para entrar no campeonato, você precisa enviar de novo.",
+                confirm: "Voltar para rascunho",
                 danger: false,
             }
     }

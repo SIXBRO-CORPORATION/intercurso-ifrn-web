@@ -74,3 +74,13 @@ export async function regenerateTeamInvite(teamId: string) {
     const { data } = await api.post(`${TEAM_API}${encodeURIComponent(teamId)}/invite/regenerate`)
     teamActionResponseSchema.parse(data)
 }
+
+export async function submitTeam(teamId: string) {
+    const { data } = await api.patch(`${TEAM_API}${encodeURIComponent(teamId)}/submit`)
+    teamActionResponseSchema.parse(data)
+}
+
+export async function returnTeamToDraft(teamId: string) {
+    const { data } = await api.patch(`${TEAM_API}${encodeURIComponent(teamId)}/return-to-draft`)
+    teamActionResponseSchema.parse(data)
+}
