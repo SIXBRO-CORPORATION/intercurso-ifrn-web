@@ -30,7 +30,7 @@ export function NextMatchCard({ match, now }: { match: Match; now: Date }) {
         <span className="order-2 text-4xl font-extrabold tabular-nums max-sm:w-full max-sm:text-center">{slot?.time ?? slot?.date ?? "A definir"}</span>
       </div>
       <Button asChild size="lg" className="self-start max-sm:w-full">
-        <Link href={href("match", { id: match.match_id })}>
+        <Link href={href("matchConsole", { id: match.match_id })}>
           <MonitorPlay aria-hidden />
           Abrir a mesa
         </Link>

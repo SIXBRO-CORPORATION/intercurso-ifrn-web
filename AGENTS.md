@@ -101,7 +101,9 @@ Padrões de nome (dentro de `app/src/features/<f>/`):
 | `matches` | `/partidas` | público | `(public)/partidas` | `match/components/match-list-view.tsx` |
 | `match` | `/partidas/:id` | público | `(public)/partidas/[id]` | `match/components/match-detail-view.tsx` |
 | `bracket` | `/chaveamento` | público | `(public)/chaveamento` | `bracket/components/bracket-view.tsx` |
-| `monitorMatches` | `/hoje` | MONITOR | `(dashboard)/hoje` | `match/components/monitor-match-list-view.tsx` ("Hoje": partidas da temporada ativa por dia, modalidade e situação; cada linha abre a partida) |
+| `monitorMatches` | `/hoje` | MONITOR | `(dashboard)/hoje` | `match/components/monitor-match-list-view.tsx` ("Hoje": partidas da temporada ativa por dia, modalidade e situação; cada linha abre a mesa, ou a correção de lances quando a partida já terminou) |
+| `matchConsole` | `/partidas/:id/mesa` | MONITOR | `(dashboard)/partidas/[id]/mesa` | `match/components/match-console-view.tsx` ("Mesa": conferir e começar, gol/ponto, cartão, fim do tempo, intervalo, pênaltis, sets do vôlei, encerrar e desfazer) |
+| `matchCorrections` | `/partidas/:id/corrigir` | MONITOR | `(dashboard)/partidas/[id]/corrigir` | `match/components/match-corrections-view.tsx` ("Corrigir lances": linha do tempo por tempo/set e impacto antes de apagar) |
 | `createBracket` | `/chaveamento/novo` | MONITOR | `(dashboard)/chaveamento/novo` | `bracket/components/create-bracket-view.tsx` ("Chaves": modalidades e, depois, o formato) |
 | `manageModalities` | `/modalidades/gerenciar` | MONITOR | `(dashboard)/modalidades/gerenciar` | `modality/components/modality-admin-view.tsx` |
 | `createModality` | `/modalidades/nova` | MONITOR | `(dashboard)/modalidades/nova` | `modality/components/create-modality-form.tsx` |
@@ -131,7 +133,7 @@ Fonte da verdade é `route-registry.ts`; esta tabela é só atalho. Ao mexer em 
 | Feature | Responsabilidade | API pública | Pontos de entrada |
 | --- | --- | --- | --- |
 | `auth` | login SUAP, sessão, guards | via `contexts/` e `components/` | `contexts/auth-context.tsx`, `services/auth-service.ts`, `components/auth-guard.tsx`, `components/access-gate.tsx` |
-| `match` | partidas públicas, ações do monitor (sem tela), tempo real | `index.ts` | `repositories/match-repository.ts`, `hooks/use-match-live.ts`, `hooks/use-matches-live.ts` |
+| `match` | partidas públicas, mesa e correção de lances do monitor, tempo real | `index.ts` | `repositories/match-repository.ts`, `hooks/use-match-live.ts`, `hooks/use-matches-live.ts`, `components/match-console-view.tsx`, `components/match-corrections-view.tsx`, `utils/event-impact.ts`, `utils/match-console.ts` |
 | `bracket` | chaveamento da temporada (grupos, mata-mata, vagas, sorteio e campanha) | `index.ts` | `repositories/bracket-repository.ts`, `hooks/use-brackets.ts`, `utils/bracket-rounds.ts` |
 | `share` | artes para compartilhar (canvas): gol, resultado, escalação, classificação | `index.ts` | `components/share-dialog.tsx`, `utils/draw-art.ts` |
 | `retrospective` | retrospectiva da temporada, visualizações de jogos e conquistas | `index.ts` | `utils/chapters.ts`, `repositories/retrospective-repository.ts` |
@@ -207,8 +209,7 @@ app/
 ## Estado atual (pontos que costumam gerar dúvida)
 
 - `app/app/page.tsx` (rota `home`, `/`) redireciona para `/partidas`.
-- As telas sem página no design continuam removidas e respondem 404: lista de modalidades, times da modalidade,
-  partidas do monitor e console da partida. Já voltaram, com design próprio, as telas de gestão de
+- As telas sem página no design continuam removidas e respondem 404: lista de modalidades e times da modalidade. Já voltaram, com design próprio, as telas de gestão de
   temporadas, modalidades e chaveamento (rotas MONITOR acima).
 - No domínio `users`, o perfil só lê a sessão; a administração (`/usuarios`) lista, busca e filtra, e cria e edita
   em diálogos. O protótipo não tem essa tela: ela segue o desenho das demais telas do monitor. Do protótipo, ainda não há telas de
@@ -233,8 +234,7 @@ app/
 - Nas rotas de acesso MONITOR, o `AppShell` troca para o menu do monitor (`MONITOR_NAV`: Hoje, Inscrições, Chaves, Temporada,
   Modalidades, selo MONITOR e "Ver como aluno").
 - Hoje (`/hoje`, fluxo M1 do design, `monitor-match-list-view.tsx`): ao vivo, "A seguir" (card da próxima), "Depois" e "Encerradas", com o painel "Seu dia". Os filtros
-  de dia, modalidade e situação (na URL) não existem no design e seguem o padrão da lista pública. Cada linha e o botão "Abrir a mesa" levam à partida pública
-  (`/partidas/:id`), porque o console da partida (mesa) ainda não tem rota nem tela. Lacunas com o backend: local ("Ginásio"), times aprovados e nº de atletas,
+  de dia, modalidade e situação (na URL) não existem no design e seguem o padrão da lista pública. Cada linha e o botão "Abrir a mesa" levam à mesa (`/partidas/:id/mesa`); partidas encerradas levam a "Corrigir lances" (`/partidas/:id/corrigir`). Lacunas com o backend: local ("Ginásio"), times aprovados e nº de atletas,
   mesa/monitor atribuído a cada partida ("na sua mesa") e o aviso "Antes das 14:00" (atleta suspensa, partidas sem horário) não vêm na partida e ficaram de fora.
 - Inscrições (fluxo M3 do design): a fila (`useReviewQueue`) lista as equipes da temporada ativa e busca o detalhe de cada enviada, porque a lista não traz
   doações nem gênero. "Prontas" e "travadas" vêm de `utils/team-review.ts` (integrantes, doações e cota de gênero da modalidade mista). Lacunas com o backend:
@@ -242,4 +242,10 @@ app/
   no detalhe, nome do campo do motivo em `PATCH /reject` (hoje `reason`), rascunhos (o monitor não os vê), quem enviou a equipe. O balcão (`donation-desk-view.tsx`) deriva as pendentes dos detalhes das equipes enviadas e aprovadas;
   busca só por nome e equipe (sem matrícula), "Confirmadas hoje" conta só o que foi confirmado nesta tela e não há Desfazer (sem endpoint). O contador do menu
   e "Lembrar as 5 do prazo" não foram implementados.
+- Mesa e Corrigir lances (fluxos M1 e M2 do design, issues #112 e #113): usam só os endpoints existentes (`/api/match/:id/{start,goal,card,clock/*,period/*,set/end,penalty-shootout/*,finish}`,
+  `POST event/undo` e `DELETE event/:event_id`). Iniciar e encerrar pedem segurar o botão (`hold-button.tsx`); gol, cartão e pênalti têm o aviso "Desfazer" por 5 s e Ctrl Z abre a confirmação. O impacto de apagar
+  um lance (placar antes e depois, vencedora, 2º amarelo com expulsão, set já fechado) é calculado na UI em `utils/event-impact.ts`; depois de apagar, o `correction_alert` do backend aparece na tela.
+  Lacunas com o backend, deixadas de fora: motivo da correção (o `DELETE` não recebe motivo) e o histórico de correções; tarefas no Hoje e aviso à torcida; fila offline do lance; mesa atribuída a um monitor,
+  "Passar a mesa" e "pessoas seguem este jogo"; prorrogação (só há disputa de pênaltis); local ("Ginásio"); "avança à semi" no encerramento. O vencedor (`winner_id`) não muda sozinho ao apagar um lance de partida
+  encerrada: o aviso manda conferir o chaveamento. "Corrigir" um lance é apagar e lançar de novo; não há edição.
 - Não há MSW nem Playwright instalados.
