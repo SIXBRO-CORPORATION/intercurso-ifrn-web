@@ -260,9 +260,13 @@ describe("TeamDetailView", () => {
         setup(sessionUser("owner"))
         await userEvent.click(await screen.findByRole("button", { name: /Inscrever equipe/ }))
         const dialog = screen.getByRole("dialog")
-        expect(within(dialog).getByText("Bia Lima")).toBeTruthy()
+        expect(within(dialog).getByRole("heading", { name: "Inscrever a Falcões?" })).toBeTruthy()
+        expect(within(dialog).getByText("3 integrantes, Futsal")).toBeTruthy()
+        expect(within(dialog).getByText("O time fica fechado")).toBeTruthy()
+        expect(within(dialog).getByText("Cada uma faz a doação")).toBeTruthy()
+        expect(within(dialog).getByText("A organização aprova")).toBeTruthy()
         expect(repository.submitTeam).not.toHaveBeenCalled()
-        await userEvent.click(within(dialog).getByRole("button", { name: "Enviar para análise" }))
+        await userEvent.click(within(dialog).getByRole("button", { name: "Inscrever equipe" }))
         await waitFor(() => expect(repository.submitTeam).toHaveBeenCalledWith("t1"))
     })
 
@@ -279,7 +283,7 @@ describe("TeamDetailView", () => {
         )
         const dialog = await screen.findByRole("dialog")
         expect(await within(dialog).findByText("Inscrições encerradas")).toBeTruthy()
-        expect((within(dialog).getByRole("button", { name: "Enviar para análise" }) as HTMLButtonElement).disabled).toBe(true)
+        expect((within(dialog).getByRole("button", { name: "Inscrever equipe" }) as HTMLButtonElement).disabled).toBe(true)
     })
 
     it("devolve a equipe em análise ao rascunho depois de confirmar", async () => {
