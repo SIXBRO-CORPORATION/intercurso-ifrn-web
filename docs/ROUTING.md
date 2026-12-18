@@ -64,6 +64,8 @@ desconhecido vindo do backend é tratado como `USER`. `"public"` não exige sess
 | `match` | `/partidas/:id` | público | `(public)` |
 | `bracket` | `/chaveamento` | público | `(public)` |
 | `monitorMatches` | `/hoje` | MONITOR | `(dashboard)` |
+| `matchConsole` | `/partidas/:id/mesa` | MONITOR | `(dashboard)` |
+| `matchCorrections` | `/partidas/:id/corrigir` | MONITOR | `(dashboard)` |
 | `createBracket` | `/chaveamento/novo` | MONITOR | `(dashboard)` |
 | `manageModalities` | `/modalidades/gerenciar` | MONITOR | `(dashboard)` |
 | `createModality` | `/modalidades/nova` | MONITOR | `(dashboard)` |

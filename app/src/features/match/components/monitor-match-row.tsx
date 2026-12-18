@@ -10,7 +10,7 @@ const linkClass = "flex items-center gap-3 px-4 py-3.5 outline-none hover:bg-sel
 
 /** Linha da lista do monitor. Em andamento e encerradas mostram o placar; agendadas, o horário e os escudos. */
 export function MonitorMatchRow({ match, limit = null }: { match: Match; limit?: number | null }) {
-  const target = href("match", { id: match.match_id })
+  const target = href(match.status === "FINISHED" ? "matchCorrections" : "matchConsole", { id: match.match_id })
 
   if (match.status !== "SCHEDULED") {
     return (
