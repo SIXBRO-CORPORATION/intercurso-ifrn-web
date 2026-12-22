@@ -2,6 +2,7 @@ import type { RouteEntry } from "./types"
 
 export const ROUTES = {
   home: { path: "/", access: "public" },
+  studentHome: { path: "/inicio", access: "public" },
   login: { path: "/login", access: "public" },
   authCallback: { path: "/auth/callback", access: "public" },
   matches: { path: "/partidas", access: "public" },

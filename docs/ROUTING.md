@@ -57,7 +57,8 @@ desconhecido vindo do backend é tratado como `USER`. `"public"` não exige sess
 
 | Chave | Caminho | Acesso | Grupo em `app/` |
 | --- | --- | --- | --- |
-| `home` | `/` | público | `app/page.tsx` (redireciona para `matches`) |
+| `home` | `/` | público | `app/page.tsx` (entrada: SUAP ou visitante) |
+| `studentHome` | `/inicio` | público | `app/(public)/inicio` |
 | `login` | `/login` | público | `(auth)` |
 | `authCallback` | `/auth/callback` | público | `(auth)` |
 | `matches` | `/partidas` | público | `(public)` |

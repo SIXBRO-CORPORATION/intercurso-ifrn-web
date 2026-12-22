@@ -14,7 +14,7 @@ const user = { userId: "u1", name: "Ana", email: "ana@escolar.ifrn.edu.br", matr
 
 beforeEach(() => {
   auth.current = { status: "authenticated", user, logout: vi.fn() }
-  setViewMode("monitor", "")
+  setViewMode("admin", "")
 })
 
 describe("ProfileView", () => {
@@ -42,6 +42,7 @@ describe("ProfileView", () => {
     expect(screen.getByRole("link", { name: "Hoje" })).toBeTruthy()
     expect(screen.queryByRole("link", { name: "Jogos" })).toBeNull()
 
+    auth.current = { status: "authenticated", user: { ...user, role: "ADMIN" }, logout: vi.fn() }
     act(() => setViewMode("student", "u1"))
     rerender(<ProfileView />)
     expect(screen.getByRole("link", { name: "Jogos" })).toBeTruthy()

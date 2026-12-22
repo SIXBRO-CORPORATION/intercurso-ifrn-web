@@ -3,7 +3,7 @@
 import type { ReactNode } from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { CircleUserRound, Eye, Flag, type LucideIcon } from "lucide-react"
+import type { LucideIcon } from "lucide-react"
 import { canAccess, findRoute, hasRole } from "@/core/routes/match-route"
 import { href, ROUTES } from "@/core/routes/route-registry"
 import { BrandMark } from "@/features/auth/components/brand-mark"
@@ -13,10 +13,13 @@ import { useActiveSeason } from "@/features/season"
 import { cn } from "@/lib/utils"
 import { Avatar } from "@/shared/components/ui/avatar"
 import { Skeleton } from "@/shared/components/ui/skeleton"
-import { MONITOR_NAV, NAV } from "../constants/nav"
+import { YouIcon } from "../constants/icons"
+import { NAV_BY_VIEW } from "../constants/nav"
 import { roleLabel } from "../constants/roles"
-import { setViewMode, useViewMode } from "../hooks/use-view-mode"
+import { useViewMode, viewHome, type ViewMode } from "../hooks/use-view-mode"
 import { SidebarTeams } from "./sidebar-teams"
+import { StudentViewBanner } from "./student-view-banner"
+import { ViewSwitcher } from "./view-switcher"
 
 const FOCUS = "outline-none focus-visible:ring-3 focus-visible:ring-ring"
 
@@ -31,7 +34,7 @@ function activePath(pathname: string, entries: Entry[]) {
   return entries.find(({ path }) => pathname === path || pathname.startsWith(`${path}/`))?.path
 }
 
-type NavProps = { entries: Entry[]; active?: string; monitor?: boolean }
+type NavProps = { entries: Entry[]; active?: string }
 
 function SideLink({ entry: { path, label, icon: Icon, group }, active }: { entry: Entry; active?: string }) {
   return (
@@ -53,23 +56,23 @@ function SideLink({ entry: { path, label, icon: Icon, group }, active }: { entry
   )
 }
 
-function Sidebar({ entries, active, monitor }: NavProps) {
+const NAV_LABELS: Record<ViewMode, string> = { student: "Principal", monitor: "Navegação do monitor", admin: "Navegação do admin" }
+
+function Sidebar({ entries, active, mode }: NavProps & { mode: ViewMode }) {
   const { status, user } = useAuth()
   const season = useActiveSeason()
-  const other = monitor
-    ? { label: "Ver como aluno", icon: Eye, mode: "student" as const, path: href("matches") }
-    : { label: "Ver como monitor", icon: Flag, mode: "monitor" as const, path: href("monitorMatches") }
-  const canSwitch = status === "authenticated" && hasRole(user?.role, "MONITOR")
+  const panel = mode !== "student"
   return (
-    <aside className="sticky top-0 hidden h-svh w-21 shrink-0 flex-col items-center gap-8 overflow-y-auto [scrollbar-width:none] border-r border-border px-3 py-6 rail:flex side:w-64 side:items-stretch side:px-4 side:pt-7">
+    <aside className="sticky top-0 hidden h-svh w-21 shrink-0 flex-col items-center gap-6 overflow-y-auto [scrollbar-width:none] border-r border-border px-3 py-6 rail:flex side:w-64 side:items-stretch side:px-4 side:pt-7">
       <Link
-        href={monitor ? href("seasons") : href("matches")}
-        aria-label={monitor ? "Intercurso IFRN, painel do monitor" : "Intercurso IFRN, ir para Jogos"}
+        href={viewHome(mode)}
+        aria-label={panel ? `Intercurso IFRN, painel do ${roleLabel(mode.toUpperCase()).toLowerCase()}` : "Intercurso IFRN, ir para o Início"}
         className={cn("rounded-md side:px-1.5", FOCUS)}
       >
-        <BrandMark title={season.data?.name} monitor={monitor} />
+        <BrandMark title={season.data?.name} badge={mode === "admin" ? "ADMIN" : mode === "monitor" ? "MONITOR" : undefined} />
       </Link>
-      <nav aria-label={monitor ? "Navegação do monitor" : "Principal"} className="flex flex-col gap-1">
+      {hasRole(user?.role, "ADMIN") && user && <ViewSwitcher mode={mode} userId={user.userId} />}
+      <nav aria-label={NAV_LABELS[mode]} className="flex flex-col gap-1">
         {/* Enquanto o papel não é conhecido, mostra todos os itens como esqueleto para o menu não crescer depois. */}
         {status === "loading"
           ? entries.map(({ path }) => (
@@ -80,8 +83,8 @@ function Sidebar({ entries, active, monitor }: NavProps) {
             ))
           : entries.map((entry) => <SideLink key={entry.path} entry={entry} active={active} />)}
       </nav>
-      <div className="mt-auto flex flex-col gap-8">
-        {status === "authenticated" && !monitor && <SidebarTeams />}
+      <div className="mt-auto flex flex-col gap-6">
+        {status === "authenticated" && !panel && <SidebarTeams />}
         {status === "anonymous" && (
           <div className="hidden flex-col gap-3 rounded-lg bg-card p-4 side:flex">
             <p className="type-small text-muted-foreground">Entre para montar sua equipe e chamar o time.</p>
@@ -89,36 +92,23 @@ function Sidebar({ entries, active, monitor }: NavProps) {
           </div>
         )}
         {status === "authenticated" && user && (
-          <div className="flex flex-col gap-2">
-            {canSwitch && (
-              <Link
-                href={other.path}
-                title={other.label}
-                onClick={(event) => {
-                  // Abrir em outra aba não troca a visão desta.
-                  if (!event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) setViewMode(other.mode, user.userId)
-                }}
-                className={cn(
-                  "group flex size-13 items-center justify-center gap-3.5 rounded-md text-sm font-semibold text-muted-foreground hover:text-foreground side:h-11 side:w-full side:justify-start side:px-3.5",
-                  FOCUS,
-                )}
-              >
-                <other.icon className="size-5.5 shrink-0 text-faint group-hover:text-foreground" aria-hidden />
-                <span className="sr-only side:not-sr-only side:whitespace-nowrap!">{other.label}</span>
-              </Link>
-            )}
-            <Link
-              href={href("profile")}
-              aria-label="Perfil"
-              className={cn("flex items-center gap-3 rounded-full side:rounded-lg side:bg-card side:p-3", FOCUS)}
-            >
+          <Link
+            href={href("profile")}
+            aria-label="Perfil"
+            className={cn("flex items-center gap-3 rounded-full side:rounded-lg side:bg-card side:p-3", FOCUS)}
+          >
+            {panel ? (
+              <Avatar name={user.name} tone="brand" className="bg-warning-soft text-sm text-warning" />
+            ) : (
               <Avatar size="md" name={user.name} tone="brand" className="border-2 border-live" />
-              <span className="hidden min-w-0 flex-col side:flex">
-                <span className="truncate font-extrabold">{user.name}</span>
-                <span className="type-small font-semibold text-muted-foreground">{roleLabel(user.role)}</span>
+            )}
+            <span className="hidden min-w-0 flex-col side:flex">
+              <span className="truncate font-extrabold">{user.name}</span>
+              <span className="type-small font-semibold text-muted-foreground">
+                {panel ? `${roleLabel(mode.toUpperCase())}, Pau dos Ferros` : roleLabel(user.role)}
               </span>
-            </Link>
-          </div>
+            </span>
+          </Link>
         )}
       </div>
     </aside>
@@ -150,20 +140,23 @@ export function AppShell({ children }: { children: ReactNode }) {
   const { status, user } = useAuth()
   const pathname = usePathname()
   const role = status === "authenticated" ? user?.role : undefined
-  const monitor = useViewMode(user?.userId) === "monitor" && hasRole(role, "MONITOR")
-  const entries: Entry[] = (monitor ? MONITOR_NAV : NAV)
+  const mode = useViewMode(user?.userId, role)
+  const entries: Entry[] = NAV_BY_VIEW[mode]
     .filter((item) => status === "loading" || canAccess(ROUTES[item.key].access, role))
     .map(({ key, ...item }) => ({ ...item, path: ROUTES[key].path }))
-  // "Você" leva ao perfil de quem entrou ou à tela de entrada do visitante. No painel do monitor, o perfil fica no rodapé do menu.
-  const you: Entry = { path: role ? ROUTES.profile.path : ROUTES.login.path, label: "Você", icon: CircleUserRound, mobile: true }
-  const sideEntries = monitor ? entries : [...entries, you]
+  // "Você" leva ao perfil de quem entrou ou à tela de entrada do visitante. Nos painéis, o perfil fica no rodapé do menu.
+  const you: Entry = { path: role ? ROUTES.profile.path : ROUTES.login.path, label: "Você", icon: YouIcon, mobile: true }
+  const sideEntries = mode === "student" ? [...entries, you] : entries
   const bottomEntries = [...entries, you]
   const active = activePath(pathname, bottomEntries)
 
   return (
     <div className="flex min-h-svh flex-1">
-      <Sidebar entries={sideEntries} active={active} monitor={monitor} />
-      <main className="flex min-w-0 flex-1 flex-col max-rail:pb-16">{children}</main>
+      <Sidebar entries={sideEntries} active={active} mode={mode} />
+      <main className="flex min-w-0 flex-1 flex-col max-rail:pb-16">
+        {mode === "student" && user && hasRole(role, "ADMIN") && <StudentViewBanner userId={user.userId} />}
+        {children}
+      </main>
       <BottomNav entries={bottomEntries} active={active} />
     </div>
   )

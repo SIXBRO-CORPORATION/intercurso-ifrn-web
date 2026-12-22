@@ -3,10 +3,10 @@
 import Link from "next/link"
 import { ListChecks, MonitorPlay, RotateCw, WifiOff } from "lucide-react"
 import type { RealtimeStatus } from "@/core/realtime/types"
-import { hasRole } from "@/core/routes/match-route"
 import { href } from "@/core/routes/route-registry"
 import { useAuth } from "@/features/auth/contexts/auth-context"
 import { FollowMatchButton } from "@/features/notifications"
+import { useViewMode } from "@/features/shell"
 import { useRecordMatchView } from "@/features/retrospective"
 import { ShareArtButton } from "@/features/share"
 import { cn } from "@/lib/utils"
@@ -147,7 +147,8 @@ export function MatchDetailView({ id }: { id: string }) {
   const result = useMatch(id)
   const online = useOnline()
   const { user } = useAuth()
-  const manage = hasRole(user?.role, "MONITOR")
+  // Admin vendo como aluno não vê os botões de gestão.
+  const manage = useViewMode(user?.userId, user?.role) !== "student"
   const match = result.data
   const live = match?.status === "IN_PROGRESS"
   const connection = useMatchLive(id, live)
