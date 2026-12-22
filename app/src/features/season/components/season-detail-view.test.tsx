@@ -22,14 +22,15 @@ const base: SeasonDetail = {
 const state = vi.hoisted(() => ({ detail: {} as SeasonDetail }))
 vi.mock("../hooks/use-seasons", () => ({ useSeason: () => ({ isPending: false, isError: false, data: state.detail }) }))
 vi.mock("../hooks/use-pending-matches", () => ({ usePendingMatches: () => ({ isPending: false, isError: false, data: 0 }) }))
+vi.mock("@/features/bracket", () => ({ useBrackets: () => ({ data: [] }) }))
 vi.mock("@/features/modality", () => ({
   useModalities: () => ({ isPending: false, isError: false, data: [{ modality_id: "m1", name: "Futsal", min_members: 5, max_members: 10 }] }),
 }))
 
-const renderView = () =>
+const renderView = (root = false) =>
   render(
     <QueryClientProvider client={new QueryClient()}>
-      <SeasonDetailView id="s1" />
+      <SeasonDetailView id="s1" root={root} />
     </QueryClientProvider>,
   )
 
@@ -66,6 +67,20 @@ describe("SeasonDetailView", () => {
     expect(screen.getByRole("form", { name: "Datas das inscrições" })).toBeTruthy()
     await userEvent.click(screen.getByRole("button", { name: "Cancelar" }))
     expect(screen.queryByRole("form", { name: "Datas das inscrições" })).toBeNull()
+  })
+
+  it("rascunho: Adiar abertura abre a edição das datas", async () => {
+    renderView()
+    await userEvent.click(screen.getByRole("button", { name: "Adiar abertura" }))
+    expect(screen.getByRole("form", { name: "Datas das inscrições" })).toBeTruthy()
+  })
+
+  it("só mostra Voltar quando não é a entrada do menu", () => {
+    const { unmount } = renderView()
+    expect(screen.getByRole("link", { name: /Temporadas/ }).getAttribute("href")).toBe("/temporadas")
+    unmount()
+    renderView(true)
+    expect(screen.queryByRole("link", { name: /Temporadas/ })).toBeNull()
   })
 
   it("em andamento: leva ao modo de encerrar e volta", async () => {

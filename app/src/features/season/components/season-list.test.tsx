@@ -4,6 +4,9 @@ import { SeasonList } from "./season-list"
 
 const state = vi.hoisted(() => ({ value: {} as Record<string, unknown> }))
 vi.mock("../hooks/use-seasons", () => ({ useSeasons: () => state.value }))
+vi.mock("./season-detail-view", () => ({
+  SeasonDetailView: ({ id, root }: { id: string; root?: boolean }) => <div data-testid="detail">{`${id}:${root ? "root" : "child"}`}</div>,
+}))
 
 const season = {
   season_id: "s1",
@@ -41,13 +44,9 @@ describe("SeasonList", () => {
     expect(screen.getByText("Encerrada")).toBeTruthy()
   })
 
-  it("destaca a temporada em curso com link para o detalhe", () => {
-    state.value = { isPending: false, isError: false, data: [season] }
+  it("com temporada em curso, abre direto nela, sem voltar", () => {
+    state.value = { isPending: false, isError: false, data: [{ ...season, season_id: "s0", status: "FINISHED" }, season] }
     render(<SeasonList />)
-    expect(screen.getByRole("heading", { level: 2, name: "Intercurso 2026" })).toBeTruthy()
-    expect(screen.getByText("Inscrições abertas")).toBeTruthy()
-    expect(screen.getByText("Inscrições: 01/03/2026 a 20/03/2026")).toBeTruthy()
-    expect(screen.getByRole("link", { name: /Abrir temporada/ }).getAttribute("href")).toBe("/temporadas/s1")
-    expect(screen.getByText("Nenhuma temporada anterior.")).toBeTruthy()
+    expect(screen.getByTestId("detail").textContent).toBe("s1:root")
   })
 })

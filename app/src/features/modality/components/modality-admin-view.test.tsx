@@ -6,7 +6,10 @@ import { ModalityAdminView } from "./modality-admin-view"
 
 const listAllModalities = vi.hoisted(() => vi.fn())
 const setModalityActive = vi.hoisted(() => vi.fn())
-vi.mock("../repositories/modality-repository", () => ({ listAllModalities, setModalityActive }))
+const listModalities = vi.hoisted(() => vi.fn())
+vi.mock("../repositories/modality-repository", () => ({ listAllModalities, listModalities, setModalityActive }))
+const activeSeason = vi.hoisted(() => ({ data: undefined as unknown }))
+vi.mock("@/features/season", () => ({ useActiveSeason: () => activeSeason }))
 
 const futsal = { modality_id: "m1", name: "Futsal", min_members: 5, max_members: 10, gender_mode: "MALE", active: true, num_periods: 2, period_durations_minutes: 20, score_type: "GOALS" }
 
@@ -20,6 +23,8 @@ const renderView = () =>
 beforeEach(() => {
   listAllModalities.mockReset()
   setModalityActive.mockReset()
+  listModalities.mockReset()
+  activeSeason.data = undefined
 })
 
 describe("ModalityAdminView", () => {
@@ -33,6 +38,18 @@ describe("ModalityAdminView", () => {
     expect(screen.getByText("ativas").nextSibling?.textContent).toBe("1")
     await userEvent.click(screen.getByRole("button", { name: "Desativar Futsal" }))
     expect(setModalityActive).toHaveBeenCalledWith("m1", false)
+  })
+
+  it("marca as modalidades que estão na temporada ativa", async () => {
+    activeSeason.data = { season_id: "s1", name: "Intercurso 2026", year: 2026 }
+    listAllModalities.mockResolvedValue([futsal, { ...futsal, modality_id: "m2", name: "Vôlei" }])
+    listModalities.mockResolvedValue([futsal])
+    renderView()
+    expect(await screen.findByRole("columnheader", { name: "Em 2026" })).toBeTruthy()
+    expect(screen.getAllByLabelText("Está na temporada")).toHaveLength(1)
+    expect(screen.getByText("Fora")).toBeTruthy()
+    expect(screen.getByText("no Intercurso 2026").nextSibling?.textContent).toBe("1")
+    expect(listModalities).toHaveBeenCalledWith("s1", expect.anything())
   })
 
   it("oferece o cadastro de modalidade", async () => {

@@ -7,8 +7,8 @@ export function useSeasons() {
   return useQuery({ queryKey: ["season", "list"], queryFn: ({ signal }) => listSeasons(signal) })
 }
 
-export function useSeason(id: string) {
-  return useQuery({ queryKey: ["season", "detail", id], queryFn: ({ signal }) => getSeason(id, signal) })
+export function useSeason(id: string, enabled = true) {
+  return useQuery({ queryKey: ["season", "detail", id], queryFn: ({ signal }) => getSeason(id, signal), enabled })
 }
 
 export function useCreateSeason() {

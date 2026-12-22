@@ -2,7 +2,7 @@
 
 import { useState, type ReactNode } from "react"
 import Link from "next/link"
-import { Eye, FileText, Flag, Lock, RotateCcw } from "lucide-react"
+import { Clock, Eye, FileText, Flag, Lock, RotateCcw } from "lucide-react"
 import { href } from "@/core/routes/route-registry"
 import { useModalities } from "@/features/modality"
 import { cn } from "@/lib/utils"
@@ -36,30 +36,33 @@ function CardTitle({ title, action }: { title: string; action?: ReactNode }) {
   )
 }
 
-export function SeasonDetailView({ id }: { id: string }) {
+/** `root`: a tela é a própria entrada de Temporada no menu, então não há para onde voltar. */
+export function SeasonDetailView({ id, root }: { id: string; root?: boolean }) {
   const season = useSeason(id)
+  const back = root ? undefined : BACK
 
   if (season.isPending) {
     return (
-      <Page title="Temporada" back={BACK} backAbove>
+      <Page title="Temporada" back={back} backAbove>
         <ListSkeleton label="Carregando temporada…" count={2} />
       </Page>
     )
   }
   if (season.isError) {
     return (
-      <Page title="Temporada" back={BACK} backAbove>
+      <Page title="Temporada" back={back} backAbove>
         <ErrorState title="Não foi possível carregar a temporada." description="Verifique sua conexão e tente novamente." onRetry={() => season.refetch()} />
       </Page>
     )
   }
-  return <SeasonOverview season={season.data} />
+  return <SeasonOverview season={season.data} back={back} />
 }
 
 type Dialog = "close" | "reopen" | null
 
-function SeasonOverview({ season }: { season: SeasonDetail }) {
+function SeasonOverview({ season, back }: { season: SeasonDetail; back?: typeof BACK }) {
   const [dialog, setDialog] = useState<Dialog>(null)
+  const [editingDates, setEditingDates] = useState(false)
   const [finishing, setFinishing] = useState(false)
   const badge = SEASON_STATUS_BADGES[season.status]
 
@@ -95,16 +98,16 @@ function SeasonOverview({ season }: { season: SeasonDetail }) {
       title={season.name}
       badge={<Badge variant={badge.variant}>{badge.label}</Badge>}
       subtitle={getSeasonSubtitle(season, season.modality_ids.length)}
-      back={BACK}
+      back={back}
       backAbove
       actions={actions}
     >
       <SeasonPhases season={season} />
       <div className="flex flex-wrap items-start gap-6">
-        <div className="flex min-w-0 flex-[2_1_32.5rem] flex-col gap-6">{season.status === "DRAFT" ? <OpeningChecklist season={season} /> : <TeamsCard season={season} />}</div>
+        <div className="flex min-w-0 flex-[2_1_32.5rem] flex-col gap-6">{season.status === "DRAFT" ? <OpeningChecklist season={season} onPostpone={() => setEditingDates(true)} /> : <TeamsCard season={season} />}</div>
         <div className="flex max-w-[23.75rem] min-w-0 flex-[1_1_18.75rem] flex-col gap-6">
           <Card>
-            <DatesSection season={season} />
+            <DatesSection season={season} editing={editingDates} setEditing={setEditingDates} />
             <ModalitiesSection seasonId={season.season_id} />
             {season.rules_document && (
               <a
@@ -129,7 +132,7 @@ function SeasonOverview({ season }: { season: SeasonDetail }) {
 }
 
 /** Rascunho: o que precisa estar pronto antes de as inscrições abrirem. */
-function OpeningChecklist({ season }: { season: SeasonDetail }) {
+function OpeningChecklist({ season, onPostpone }: { season: SeasonDetail; onPostpone: () => void }) {
   const modalities = season.modality_ids.length
   const period = season.registration_start_date && season.registration_end_date ? periodLabel(season.registration_start_date, season.registration_end_date) : null
   const opens = shortDateTime(season.registration_start_date)
@@ -146,6 +149,12 @@ function OpeningChecklist({ season }: { season: SeasonDetail }) {
         Todos os alunos veem &quot;Inscrições abertas&quot; e podem criar equipes.
         {opens && ` As inscrições abrem sozinhas em ${opens}.`}
       </p>
+      <div>
+        <Button type="button" variant="secondary" className={actionClass} onClick={onPostpone}>
+          <Clock aria-hidden />
+          Adiar abertura
+        </Button>
+      </div>
     </section>
   )
 }
@@ -175,8 +184,7 @@ function TeamsCard({ season }: { season: SeasonDetail }) {
   )
 }
 
-function DatesSection({ season }: { season: SeasonDetail }) {
-  const [editing, setEditing] = useState(false)
+function DatesSection({ season, editing, setEditing }: { season: SeasonDetail; editing: boolean; setEditing: (value: boolean) => void }) {
   const editLabel = season.status === "DRAFT" ? "Editar datas" : season.status === "REGISTRATION_OPEN" ? "Mudar fechamento" : null
   const tiles = [
     { label: "Inscrições abrem", value: shortDateTime(season.registration_start_date) },

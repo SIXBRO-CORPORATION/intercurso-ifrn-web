@@ -3,10 +3,11 @@
 import { useQuery } from "@tanstack/react-query"
 import { listAllModalities, listModalities } from "../repositories/modality-repository"
 
-export function useModalities(seasonId?: string) {
+export function useModalities(seasonId?: string, enabled = true) {
   return useQuery({
     queryKey: ["modalities", seasonId ?? "all"],
     queryFn: ({ signal }) => listModalities(seasonId, signal),
+    enabled,
   })
 }
 

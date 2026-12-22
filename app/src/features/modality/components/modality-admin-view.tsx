@@ -1,14 +1,15 @@
 "use client"
 
 import Link from "next/link"
-import { Info, Plus } from "lucide-react"
+import { Check, Info, Plus } from "lucide-react"
 import { href } from "@/core/routes/route-registry"
+import { useActiveSeason } from "@/features/season"
 import { cn } from "@/lib/utils"
 import { Page } from "@/shared/components/page"
 import { EmptyState, ErrorState, InlineError, ListSkeleton } from "@/shared/components/request-states"
 import { Badge } from "@/shared/components/ui/badge"
 import { Button } from "@/shared/components/ui/button"
-import { useAllModalities } from "../hooks/use-modalities"
+import { useAllModalities, useModalities } from "../hooks/use-modalities"
 import { useSetModalityActive } from "../hooks/use-modality-mutations"
 import type { Modality } from "../schemas/modality-schema"
 import { parseModalityError } from "../utils/modality-error"
@@ -30,12 +31,16 @@ function NewModalityLink() {
   )
 }
 
-function Stats({ modalities }: { modalities: Modality[] }) {
+type SeasonScope = { name: string; year: number; modalityIds: Set<string> }
+
+function Stats({ modalities, season }: { modalities: Modality[]; season?: SeasonScope }) {
   const active = modalities.filter((modality) => modality.active).length
   const stats = [
     { label: "cadastradas", value: modalities.length },
     { label: "ativas", value: active },
-    { label: "inativas", value: modalities.length - active },
+    season
+      ? { label: `no ${season.name}`, value: modalities.filter((modality) => season.modalityIds.has(modality.modality_id)).length }
+      : { label: "inativas", value: modalities.length - active },
     { label: "mistas, com cota", value: modalities.filter((modality) => modality.gender_mode === "MIXED").length },
   ]
   return (
@@ -53,6 +58,13 @@ function Stats({ modalities }: { modalities: Modality[] }) {
 export function ModalityAdminView() {
   const modalities = useAllModalities()
   const toggle = useSetModalityActive()
+  const activeSeason = useActiveSeason()
+  const seasonModalities = useModalities(activeSeason.data?.season_id, !!activeSeason.data)
+  // Só mostra a coluna da temporada quando as duas consultas deram certo.
+  const season: SeasonScope | undefined =
+    activeSeason.data && seasonModalities.data
+      ? { name: activeSeason.data.name, year: activeSeason.data.year, modalityIds: new Set(seasonModalities.data.map((modality) => modality.modality_id)) }
+      : undefined
 
   const content = modalities.isPending ? (
     <ListSkeleton label="Carregando modalidades…" />
@@ -62,7 +74,7 @@ export function ModalityAdminView() {
     <EmptyState title="Nenhuma modalidade cadastrada." description="As modalidades criadas aparecem aqui." />
   ) : (
     <>
-      <Stats modalities={modalities.data} />
+      <Stats modalities={modalities.data} season={season} />
       {toggle.isError && <InlineError>{parseModalityError(toggle.error, "Não foi possível alterar a modalidade. Tente novamente.").message}</InlineError>}
       <div className="overflow-x-auto rounded-2xl bg-card px-2 pt-5 pb-2">
         <table className="w-full border-separate border-spacing-0">
@@ -81,6 +93,11 @@ export function ModalityAdminView() {
               <th scope="col" className={headClass}>
                 Como se joga
               </th>
+              {season && (
+                <th scope="col" className={headClass}>
+                  Em {season.year}
+                </th>
+              )}
               <th scope="col" className={headClass}>
                 Estado
               </th>
@@ -107,6 +124,15 @@ export function ModalityAdminView() {
                     {play ?? "—"}
                     {score && <span className="block text-xs text-faint">{score}</span>}
                   </td>
+                  {season && (
+                    <td className={cn(cellClass, dim)}>
+                      {season.modalityIds.has(modality.modality_id) ? (
+                        <Check className="size-5 text-live" aria-label="Está na temporada" />
+                      ) : (
+                        <span className="text-faint">Fora</span>
+                      )}
+                    </td>
+                  )}
                   <td className={cn(cellClass, dim)}>
                     <Badge variant={modality.active ? "success" : "neutral"}>{modality.active ? "Ativa" : "Inativa"}</Badge>
                   </td>

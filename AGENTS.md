@@ -107,7 +107,7 @@ Padrões de nome (dentro de `app/src/features/<f>/`):
 | `createBracket` | `/chaveamento/novo` | MONITOR | `(dashboard)/chaveamento/novo` | `bracket/components/create-bracket-view.tsx` ("Chaves": modalidades e, depois, o formato) |
 | `manageModalities` | `/modalidades/gerenciar` | MONITOR | `(dashboard)/modalidades/gerenciar` | `modality/components/modality-admin-view.tsx` |
 | `createModality` | `/modalidades/nova` | MONITOR | `(dashboard)/modalidades/nova` | `modality/components/create-modality-form.tsx` |
-| `seasons` | `/temporadas` | MONITOR | `(dashboard)/temporadas` | `season/components/season-list.tsx` |
+| `seasons` | `/temporadas` | MONITOR | `(dashboard)/temporadas` | `season/components/season-list.tsx` (com temporada em curso, abre direto nela via `season-detail-view.tsx` com `root`; sem ela, "Nenhum Intercurso rolando agora" e as anteriores) |
 | `seasonCreate` | `/temporadas/nova` | MONITOR | `(dashboard)/temporadas/nova` | `season/components/create-season-form.tsx` |
 | `season` | `/temporadas/:id` | MONITOR | `(dashboard)/temporadas/[id]` | `season/components/season-detail-view.tsx` (encerrar é um modo dela: `finish-season-view.tsx`) |
 | `registrations` | `/inscricoes` | MONITOR | `(dashboard)/inscricoes` | `team/components/review-queue-view.tsx` ("Inscrições": fila de equipes enviadas, prontas e travadas; aprovar em lote) |
