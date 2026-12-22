@@ -4,7 +4,10 @@ import { useState, type ReactNode } from "react"
 import Link from "next/link"
 import { Clock, Eye, FileText, Flag, Lock, RotateCcw } from "lucide-react"
 import { href } from "@/core/routes/route-registry"
+import { hasRole } from "@/core/routes/match-route"
+import { useAuth } from "@/features/auth/contexts/auth-context"
 import { useModalities } from "@/features/modality"
+import { setViewMode, viewHome } from "@/features/shell"
 import { cn } from "@/lib/utils"
 import { Page } from "@/shared/components/page"
 import { ErrorState, ListSkeleton } from "@/shared/components/request-states"
@@ -65,17 +68,22 @@ function SeasonOverview({ season, back }: { season: SeasonDetail; back?: typeof 
   const [editingDates, setEditingDates] = useState(false)
   const [finishing, setFinishing] = useState(false)
   const badge = SEASON_STATUS_BADGES[season.status]
+  const { user } = useAuth()
+  // A troca de visão é só do admin.
+  const adminId = hasRole(user?.role, "ADMIN") ? user?.userId : undefined
 
   if (finishing && season.status === "IN_PROGRESS") return <FinishSeasonView season={season} onBack={() => setFinishing(false)} />
 
   const actions =
     season.status === "DRAFT" ? (
+      adminId && (
       <Button asChild variant="secondary" className={actionClass}>
-        <Link href={href("matches")}>
+        <Link href={viewHome("student")} onClick={() => setViewMode("student", adminId)}>
           <Eye aria-hidden />
           Ver como aluno
         </Link>
       </Button>
+      )
     ) : season.status === "REGISTRATION_OPEN" ? (
       <Button type="button" variant="secondary" className={actionClass} onClick={() => setDialog("close")}>
         <Lock aria-hidden />

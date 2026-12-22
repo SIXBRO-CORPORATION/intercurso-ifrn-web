@@ -1,4 +1,5 @@
 import { fireEvent, render, screen, within } from "@testing-library/react"
+import userEvent from "@testing-library/user-event"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import { setViewMode } from "../hooks/use-view-mode"
 import { AppShell } from "./app-shell"
@@ -16,7 +17,7 @@ vi.mock("@/features/season", () => ({ useActiveSeason: () => ({ data: { name: "I
 beforeEach(() => {
   state.pathname = "/partidas"
   state.auth = { status: "anonymous", user: null }
-  setViewMode("monitor", "")
+  setViewMode("admin", "")
 })
 
 const renderShell = () => render(<AppShell>conteúdo</AppShell>)
@@ -28,7 +29,7 @@ describe("AppShell", () => {
     state.pathname = "/partidas/abc"
     renderShell()
 
-    expect(names()).toEqual(["Jogos", "Tabela", "Você"])
+    expect(names()).toEqual(["Início", "Jogos", "Tabela", "Você"])
     expect(nav().getByRole("link", { name: "Jogos" }).getAttribute("aria-current")).toBe("page")
     expect(screen.getByText("Intercurso 2026")).toBeTruthy()
     expect(screen.getAllByRole("link", { name: /Entrar com SUAP/ }).length).toBeGreaterThan(0)
@@ -40,7 +41,7 @@ describe("AppShell", () => {
     state.auth = { status: "authenticated", user: { userId: "pedro", name: "Pedro", role: "USER" } }
     renderShell()
 
-    expect(names()).toEqual(["Jogos", "Tabela", "Atividade", "Você"])
+    expect(names()).toEqual(["Início", "Jogos", "Tabela", "Atividade", "Você"])
     expect(screen.queryByRole("link", { name: /Entrar/ })).toBeNull()
     expect(screen.getAllByRole("link", { name: "Perfil" })[0].getAttribute("href")).toBe("/perfil")
     expect(screen.getByText("Info A")).toBeTruthy()
@@ -51,73 +52,81 @@ describe("AppShell", () => {
     const { container } = renderShell()
 
     expect(nav().queryAllByRole("link")).toHaveLength(0)
-    expect(container.querySelectorAll("nav[aria-label=Principal] > div[aria-hidden]")).toHaveLength(4)
+    expect(container.querySelectorAll("nav[aria-label=Principal] > div[aria-hidden]")).toHaveLength(5)
   })
 
-  const monitorNames = () =>
-    within(screen.getByRole("navigation", { name: "Navegação do monitor" })).getAllByRole("link").map((link) => link.textContent)
+  const panelNames = (label: "monitor" | "admin") =>
+    within(screen.getByRole("navigation", { name: `Navegação do ${label}` })).getAllByRole("link").map((link) => link.textContent)
+  const signIn = (userId: string, role: string) => {
+    state.auth = { status: "authenticated", user: { userId, name: userId, role } }
+  }
+  const choose = async (option: RegExp) => {
+    await userEvent.click(screen.getByRole("button", { name: /Visualizar como/ }))
+    await userEvent.click(screen.getByRole("menuitemradio", { name: option }))
+  }
 
-  it("monitor começa no painel do monitor, mesmo em rota pública", () => {
-    state.auth = { status: "authenticated", user: { userId: "maria", name: "Maria", role: "MONITOR" } }
+  it("monitor comum fica no painel do monitor, sem a troca de visão", () => {
+    signIn("maria", "MONITOR")
     renderShell()
 
-    expect(monitorNames()).toEqual(["Hoje", "Partidas", "Inscrições", "Chaves", "Temporada", "Modalidades"])
+    expect(panelNames("monitor")).toEqual(["Hoje", "Inscrições", "Chaves"])
     expect(screen.getByText("MONITOR")).toBeTruthy()
-    expect(screen.getByText("Monitor")).toBeTruthy()
+    expect(screen.getByText("Monitor, Pau dos Ferros")).toBeTruthy()
+    expect(screen.queryByRole("button", { name: /Visualizar como/ })).toBeNull()
     expect(screen.queryByText("Info A")).toBeNull()
   })
 
   it.each(["/partidas/abc/mesa", "/partidas/abc/corrigir"])("em %s o item Hoje fica marcado", (pathname) => {
     state.pathname = pathname
-    state.auth = { status: "authenticated", user: { userId: "maria", name: "Maria", role: "MONITOR" } }
+    signIn("maria", "MONITOR")
     renderShell()
 
-    const monitorNav = within(screen.getByRole("navigation", { name: "Navegação do monitor" }))
-    expect(monitorNav.getByRole("link", { name: "Hoje" }).getAttribute("aria-current")).toBe("page")
+    const nav = within(screen.getByRole("navigation", { name: "Navegação do monitor" }))
+    expect(nav.getByRole("link", { name: "Hoje" }).getAttribute("aria-current")).toBe("page")
   })
 
-  it("marca a rota atual no menu do monitor", () => {
+  it("admin começa como admin, com a rota atual marcada", () => {
     state.pathname = "/temporadas/abc"
-    state.auth = { status: "authenticated", user: { userId: "maria", name: "Maria", role: "MONITOR" } }
+    signIn("ana", "ADMIN")
     renderShell()
 
+    expect(panelNames("admin")).toEqual(["Hoje", "Inscrições", "Chaves", "Temporada", "Modalidades", "Usuários"])
+    expect(screen.getByText("ADMIN")).toBeTruthy()
+    expect(screen.getByText("Admin, Pau dos Ferros")).toBeTruthy()
     expect(screen.getAllByRole("link", { name: "Temporada" })[0].getAttribute("aria-current")).toBe("page")
-    expect(screen.getByRole("link", { name: "Ver como aluno" }).getAttribute("href")).toBe("/partidas")
   })
 
-  it("Ctrl+clique e outra conta não trocam a visão", () => {
-    state.auth = { status: "authenticated", user: { userId: "maria", name: "Maria", role: "MONITOR" } }
-    const view = renderShell()
-
-    fireEvent.click(screen.getByRole("link", { name: "Ver como aluno" }), { ctrlKey: true })
-    expect(monitorNames()).toContain("Hoje")
-
-    fireEvent.click(screen.getByRole("link", { name: "Ver como aluno" }))
-    state.auth = { status: "authenticated", user: { userId: "ana", name: "Ana", role: "ADMIN" } }
-    view.rerender(<AppShell>conteúdo</AppShell>)
-    expect(monitorNames()).toContain("Hoje")
-  })
-
-  it("só os botões Ver como trocam a visão", () => {
-    state.auth = { status: "authenticated", user: { userId: "ana", name: "Ana", role: "ADMIN" } }
-    const view = renderShell()
-
-    fireEvent.click(screen.getByRole("link", { name: "Ver como aluno" }))
-    expect(names()).toEqual(["Jogos", "Tabela", "Atividade", "Você"])
-    expect(screen.getByText("Info A")).toBeTruthy()
-
-    state.pathname = "/usuarios"
-    view.rerender(<AppShell>conteúdo</AppShell>)
-    expect(names()).toEqual(["Jogos", "Tabela", "Atividade", "Você"])
-
-    fireEvent.click(screen.getByRole("link", { name: "Ver como monitor" }))
-    expect(monitorNames()).toContain("Usuários")
-  })
-
-  it("aluno não vê os botões de visão", () => {
-    state.auth = { status: "authenticated", user: { userId: "pedro", name: "Pedro", role: "USER" } }
+  it("admin troca a visão pelo menu e volta pelo aviso", async () => {
+    signIn("ana", "ADMIN")
     renderShell()
 
-    expect(screen.queryByRole("link", { name: /Ver como/ })).toBeNull()
+    await choose(/^Aluno/)
+    expect(names()).toEqual(["Início", "Jogos", "Tabela", "Atividade", "Você"])
+    expect(screen.getByText("Info A")).toBeTruthy()
+    expect(screen.getByRole("status").textContent).toContain("Você está vendo como aluno")
+
+    await choose(/^Monitor/)
+    expect(panelNames("monitor")).toEqual(["Hoje", "Inscrições", "Chaves"])
+
+    await choose(/^Aluno/)
+    fireEvent.click(screen.getByRole("link", { name: "Voltar para Admin" }))
+    expect(panelNames("admin")).toContain("Temporada")
+    expect(screen.queryByRole("status")).toBeNull()
+  })
+
+  it("a escolha de uma conta não vale para outra", () => {
+    setViewMode("student", "maria")
+    signIn("ana", "ADMIN")
+    renderShell()
+
+    expect(panelNames("admin")).toContain("Hoje")
+  })
+
+  it("aluno não vê a troca nem o aviso", () => {
+    signIn("pedro", "USER")
+    renderShell()
+
+    expect(screen.queryByRole("button", { name: /Visualizar como/ })).toBeNull()
+    expect(screen.queryByRole("status")).toBeNull()
   })
 })

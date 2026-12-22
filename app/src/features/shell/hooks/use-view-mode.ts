@@ -1,12 +1,17 @@
 import { useSyncExternalStore } from "react"
+import { hasRole } from "@/core/routes/match-route"
+import { href } from "@/core/routes/route-registry"
 
-export type ViewMode = "monitor" | "student"
+export type ViewMode = "student" | "monitor" | "admin"
 
-// Guarda o id de quem escolheu ver como aluno: outra conta no mesmo navegador começa no modo monitor.
+/** Tela inicial de cada visão. */
+export const viewHome = (mode: ViewMode) => href(mode === "student" ? "studentHome" : mode === "monitor" ? "monitorMatches" : "seasons")
+
+// Guarda "modo:id" de quem escolheu: outra conta no mesmo navegador começa como admin.
 const KEY = "intercurso:view-mode"
 const listeners = new Set<() => void>()
 // Lido do storage uma vez: o que outra aba gravar não troca o modo desta ao navegar.
-let studentId: string | null | undefined
+let choice: string | null | undefined
 
 function subscribe(listener: () => void) {
   listeners.add(listener)
@@ -14,20 +19,20 @@ function subscribe(listener: () => void) {
 }
 
 function read() {
-  if (studentId === undefined) {
+  if (choice === undefined) {
     try {
-      studentId = localStorage.getItem(KEY)
+      choice = localStorage.getItem(KEY)
     } catch {
-      studentId = null
+      choice = null
     }
   }
-  return studentId
+  return choice
 }
 
 export function setViewMode(mode: ViewMode, userId: string) {
-  studentId = mode === "student" ? userId : null
+  choice = mode === "admin" ? null : `${mode}:${userId}`
   try {
-    if (studentId) localStorage.setItem(KEY, studentId)
+    if (choice) localStorage.setItem(KEY, choice)
     else localStorage.removeItem(KEY)
   } catch {
     // storage indisponível: a escolha vale até recarregar
@@ -35,8 +40,10 @@ export function setViewMode(mode: ViewMode, userId: string) {
   listeners.forEach((listener) => listener())
 }
 
-/** Visão escolhida por quem é monitor ou admin; só muda pelos botões "Ver como". Aluno ignora. */
-export function useViewMode(userId: string | undefined): ViewMode {
-  const chosenBy = useSyncExternalStore(subscribe, read, () => null)
-  return userId && chosenBy === userId ? "student" : "monitor"
+/** Só o admin escolhe a visão; monitor e aluno ficam na do próprio papel. Sem sessão, é a de aluno. */
+export function useViewMode(userId: string | undefined, role: string | undefined): ViewMode {
+  const chosen = useSyncExternalStore(subscribe, read, () => null)
+  if (!hasRole(role, "MONITOR")) return "student"
+  if (!hasRole(role, "ADMIN")) return "monitor"
+  return (["student", "monitor"] as const).find((mode) => chosen === `${mode}:${userId}`) ?? "admin"
 }

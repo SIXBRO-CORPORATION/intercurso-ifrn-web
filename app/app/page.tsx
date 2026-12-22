@@ -1,6 +1,5 @@
-import { redirect } from "next/navigation"
-import { href } from "@/core/routes/route-registry"
+import { HomeView } from "@/features/home/components/home-view"
 
 export default function Home() {
-  redirect(href("matches"))
+  return <HomeView />
 }

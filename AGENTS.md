@@ -95,7 +95,8 @@ Padrões de nome (dentro de `app/src/features/<f>/`):
 
 | Chave | Caminho | Acesso | Página (`app/app/`) | View / feature |
 | --- | --- | --- | --- | --- |
-| `home` | `/` | público | `page.tsx` | redireciona para `matches` |
+| `home` | `/` | público | `page.tsx` | `home/components/home-view.tsx` (entrar com SUAP ou ver como visitante; quem já entrou vai para a tela da própria visão) |
+| `studentHome` | `/inicio` | público | `(public)/inicio` | `home/components/student-today-view.tsx` ("Hoje" do aluno: ao vivo, próximos, resultados e amanhã) |
 | `login` | `/login` | público | `(auth)/login` | `features/auth` (`LoginButton`) |
 | `authCallback` | `/auth/callback` | público | `(auth)/auth/callback` | `features/auth/services/auth-service.ts` |
 | `matches` | `/partidas` | público | `(public)/partidas` | `match/components/match-list-view.tsx` |
@@ -138,9 +139,10 @@ Fonte da verdade é `route-registry.ts`; esta tabela é só atalho. Ao mexer em 
 | `share` | artes para compartilhar (canvas): gol, resultado, escalação, classificação | `index.ts` | `components/share-dialog.tsx`, `utils/draw-art.ts` |
 | `retrospective` | retrospectiva da temporada, visualizações de jogos e conquistas | `index.ts` | `utils/chapters.ts`, `repositories/retrospective-repository.ts` |
 | `notifications` | seguir jogos e equipes, avisos no navegador (FCM) e Atividade | `index.ts` | `components/follow-match-button.tsx`, `utils/web-push.ts` |
+| `home` | entrada do app e Início do aluno | — | `components/home-view.tsx`, `components/student-today-view.tsx` |
 | `modality` | modalidades e regras de gênero/tamanho | `index.ts` | `hooks/use-modalities.ts`, `utils/modality-rules.ts` |
 | `season` | temporadas, período de inscrição | `index.ts` | `hooks/use-active-season.ts`, `utils/registration-state.ts`, `utils/create-season.ts` |
-| `shell` | layout autenticado, navegação (menu do aluno ou do monitor, conforme a visão escolhida), perfil | — | `components/app-shell.tsx`, `constants/nav.ts` |
+| `shell` | layout autenticado, navegação por visão (aluno, monitor, admin), troca de visão do admin, perfil | `index.ts` | `components/app-shell.tsx`, `components/view-switcher.tsx`, `hooks/use-view-mode.ts`, `constants/nav.ts` |
 | `team` | equipes, criação (nova equipe e convite), entrada pelo link de convite | `index.ts` | `components/create-team-view.tsx`, `components/team-invite-view.tsx`, `components/team-detail-view.tsx`, `utils/team-permissions.ts`, `hooks/use-create-team.ts`, `hooks/use-join-team.ts`, `utils/team-submission.ts` (regras de envio e doações), `utils/invite-error.ts`, `repositories/team-repository.ts` |
 | `users` | dados do próprio usuário (sessão); listagem, busca, criação e edição pelo admin | `index.ts` | `hooks/use-my-profile.ts`, `utils/profile-fields.ts`, `repositories/user-repository.ts` |
 
@@ -208,7 +210,8 @@ app/
 
 ## Estado atual (pontos que costumam gerar dúvida)
 
-- `app/app/page.tsx` (rota `home`, `/`) redireciona para `/partidas`.
+- `app/app/page.tsx` (rota `home`, `/`) é a entrada do design (`Home.dc.html`), sem menu. "412 pessoas acompanhando" e o total de equipes não têm
+  endpoint público e ficaram de fora. A nota "os jogos que você seguir ficam guardados neste navegador" é do design, mas hoje seguir um jogo pede login.
 - As telas sem página no design continuam removidas e respondem 404: lista de modalidades e times da modalidade. Já voltaram, com design próprio, as telas de gestão de
   temporadas, modalidades e chaveamento (rotas MONITOR acima).
 - No domínio `users`, o perfil só lê a sessão; a administração (`/usuarios`) lista, busca e filtra, e cria e edita
@@ -229,13 +232,15 @@ app/
   não veem equipes em rascunho. `getTeamLoadErrorKind` trata esses 400.
 - A atividade da sala é derivada de `joined_at`; a API não traz troca de capitã. Frequência (SUAP), prazo da doação, "Lembrar quem falta" e o link curto
   `intercurso.app/c/…` do design ainda não têm dado ou endpoint. O `invite_token` só chega ao dono e ao monitor, então o convite não aparece para integrantes.
-- A barra lateral do aluno tem Jogos, Tabela, Atividade e Você, mais a seção "Minhas equipes" (cada equipe abre a sala). Início e Modalidades (catálogo do
-  aluno), do design, não têm rota nem tela.
-- Monitor e admin começam no modo monitor (`MONITOR_NAV`: Hoje, Partidas (lista pública `/partidas`), Inscrições, Chaves, Temporada, Modalidades, Usuários só para admin, selo MONITOR),
-  em qualquer rota. A visão só troca pelos botões "Ver como aluno" / "Ver como monitor" (`features/shell/hooks/use-view-mode.ts`, salvo em
-  `localStorage` por conta); clicar no menu ou mudar de rota não troca. Aluno não vê os botões.
+- A barra lateral do aluno (e do visitante) tem Início, Jogos, Tabela, Atividade e Você, mais a seção "Minhas equipes" (cada equipe abre a sala).
+  Modalidades (catálogo do aluno), do design, não tem rota nem tela.
+- Visões (`features/shell/hooks/use-view-mode.ts`, salvo em `localStorage` por conta): o monitor fica sempre no painel dele (Hoje, Inscrições, Chaves,
+  selo MONITOR), sem troca. Só o admin tem "Visualizar como" no menu (Aluno, Monitor, Admin; começa em Admin). O menu de admin soma Temporada,
+  Modalidades e Usuários (este não está no design). Vendo como aluno, o `AppShell` mostra o aviso com "Voltar para Admin" e os botões de gestão somem.
+  A troca muda só a UI: o `access` das rotas não mudou, então o monitor ainda abre `/temporadas` e `/modalidades/gerenciar` pela URL.
+  A troca vive na barra lateral; na barra inferior do celular não há o seletor.
   Na mesa e em Corrigir lances o item Hoje fica marcado. A tela pública da partida mostra "Abrir a mesa" (ou "Corrigir lances", se encerrada)
-  só para MONITOR e ADMIN; o design não prevê esse atalho.
+  só para monitor e admin fora da visão de aluno; o design não prevê esse atalho.
 - Hoje (`/hoje`, fluxo M1 do design, `monitor-match-list-view.tsx`): ao vivo, "A seguir" (card da próxima), "Depois" e "Encerradas", com o painel "Seu dia". Os filtros
   de dia, modalidade e situação (na URL) não existem no design e seguem o padrão da lista pública. Cada linha e o botão "Abrir a mesa" levam à mesa (`/partidas/:id/mesa`); partidas encerradas levam a "Corrigir lances" (`/partidas/:id/corrigir`). Lacunas com o backend: local ("Ginásio"), times aprovados e nº de atletas,
   mesa/monitor atribuído a cada partida ("na sua mesa") e o aviso "Antes das 14:00" (atleta suspensa, partidas sem horário) não vêm na partida e ficaram de fora.

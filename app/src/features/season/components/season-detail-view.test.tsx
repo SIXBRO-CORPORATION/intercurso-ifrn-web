@@ -22,6 +22,7 @@ const base: SeasonDetail = {
 const state = vi.hoisted(() => ({ detail: {} as SeasonDetail }))
 vi.mock("../hooks/use-seasons", () => ({ useSeason: () => ({ isPending: false, isError: false, data: state.detail }) }))
 vi.mock("../hooks/use-pending-matches", () => ({ usePendingMatches: () => ({ isPending: false, isError: false, data: 0 }) }))
+vi.mock("@/features/auth/contexts/auth-context", () => ({ useAuth: () => ({ user: { userId: "ana", role: "ADMIN" } }) }))
 vi.mock("@/features/bracket", () => ({ useBrackets: () => ({ data: [] }) }))
 vi.mock("@/features/modality", () => ({
   useModalities: () => ({ isPending: false, isError: false, data: [{ modality_id: "m1", name: "Futsal", min_members: 5, max_members: 10 }] }),

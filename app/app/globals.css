@@ -35,6 +35,8 @@
   --warning-line: #e2b53a;
   /* Fundo das artes de classificação. */
   --cream: #f4efe2;
+  /* Selo ADMIN e aviso de "vendo como aluno". */
+  --sand: #eeebe3;
   --card-yellow: #f5c84b;
   --card-red: #ff453a;
   /* Escudos: uma cor por curso; sem curso reconhecido fica a neutra. */
@@ -83,6 +85,7 @@
   --color-warning: var(--warning);
   --color-warning-soft: var(--warning-soft);
   --color-warning-line: var(--warning-line);
+  --color-sand: var(--sand);
   --color-card-yellow: var(--card-yellow);
   --color-card-red: var(--card-red);
   --color-crest: var(--crest);
