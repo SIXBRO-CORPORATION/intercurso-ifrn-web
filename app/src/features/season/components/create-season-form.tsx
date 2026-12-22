@@ -4,7 +4,8 @@ import { useState } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { zodResolver } from "@hookform/resolvers/zod"
-import { CalendarDays, Check, FileText, Plus } from "lucide-react"
+import { addYears, format } from "date-fns"
+import { CalendarDays, Check, FileText, Plus, RotateCcw } from "lucide-react"
 import { useForm, useWatch } from "react-hook-form"
 import { href } from "@/core/routes/route-registry"
 import { getGenderModeLabel, useAllModalities, type Modality } from "@/features/modality"
@@ -12,8 +13,8 @@ import { cn } from "@/lib/utils"
 import { FormField, formFieldClass, formLabelClass, sectionLabelClass } from "@/shared/components/form-field"
 import { ErrorState, InlineError, ListSkeleton } from "@/shared/components/request-states"
 import { Button } from "@/shared/components/ui/button"
-import { useCreateSeason } from "../hooks/use-seasons"
-import { createSeasonFormSchema, type CreateSeasonForm, type CreateSeasonFormInput } from "../schemas/season-schema"
+import { useCreateSeason, useSeason, useSeasons } from "../hooks/use-seasons"
+import { createSeasonFormSchema, type CreateSeasonForm, type CreateSeasonFormInput, type SeasonDetail } from "../schemas/season-schema"
 import { parseCreateSeasonError, RULES_DOCUMENT_ACCEPT, validateRulesDocument } from "../utils/create-season"
 import { shortDateTime } from "../utils/season-overview"
 
@@ -44,7 +45,52 @@ function DateInput({ id, disabled, invalid, ...props }: React.ComponentProps<"in
   )
 }
 
+const BLANK_DEFAULTS: CreateSeasonFormInput = {
+  name: "",
+  year: String(new Date().getFullYear()),
+  modality_ids: [],
+  open_immediately: false,
+  registration_start_date: "",
+  registration_end_date: "",
+}
+
+/** Mesma data um ano depois, no formato do campo; vazio se já passou (o backend recusa abertura no passado). */
+function nextYearDate(value: string | null | undefined) {
+  const date = value ? addYears(new Date(value), 1) : null
+  return date && !Number.isNaN(date.getTime()) && date > new Date() ? format(date, "yyyy-MM-dd'T'HH:mm") : ""
+}
+
+/** Valores iniciais copiados da temporada anterior: nome e ano seguintes, modalidades ainda ativas e datas um ano depois. */
+function copyDefaults(previous: SeasonDetail, activeIds: Set<string>): CreateSeasonFormInput {
+  const year = Math.max(new Date().getFullYear(), previous.year + 1)
+  const name = previous.name.includes(String(previous.year)) ? previous.name.replace(String(previous.year), String(year)) : `Intercurso ${year}`
+  return {
+    name,
+    year: String(year),
+    modality_ids: previous.modality_ids.filter((id) => activeIds.has(id)),
+    open_immediately: false,
+    registration_start_date: nextYearDate(previous.registration_start_date),
+    registration_end_date: nextYearDate(previous.registration_end_date),
+  }
+}
+
+/** Carrega a temporada mais recente para copiá-la; sem ela (ou se falhar), o formulário começa em branco. */
 export function CreateSeasonForm() {
+  const seasons = useSeasons()
+  const modalities = useAllModalities()
+  const latest = seasons.data?.reduce<(typeof seasons.data)[number] | undefined>((best, season) => (!best || season.year > best.year ? season : best), undefined)
+  const previous = useSeason(latest?.season_id ?? "", !!latest)
+  const [fromScratch, setFromScratch] = useState(false)
+
+  const loading = seasons.isPending || modalities.isPending || (!!latest && previous.isPending)
+  if (loading) return <ListSkeleton label="Carregando modalidades…" count={3} />
+
+  const source = !fromScratch && previous.data && modalities.data ? previous.data : null
+  const defaults = source && modalities.data ? copyDefaults(source, new Set(modalities.data.filter((modality) => modality.active).map((modality) => modality.modality_id))) : BLANK_DEFAULTS
+  return <SeasonFormBody key={source?.season_id ?? "blank"} defaults={defaults} copiedFrom={source?.name} onStartOver={() => setFromScratch(true)} />
+}
+
+function SeasonFormBody({ defaults, copiedFrom, onStartOver }: { defaults: CreateSeasonFormInput; copiedFrom?: string; onStartOver: () => void }) {
   const router = useRouter()
   const modalities = useAllModalities()
   const create = useCreateSeason()
@@ -53,14 +99,7 @@ export function CreateSeasonForm() {
 
   const form = useForm<CreateSeasonFormInput, unknown, CreateSeasonForm>({
     resolver: zodResolver(createSeasonFormSchema),
-    defaultValues: {
-      name: "",
-      year: String(new Date().getFullYear()),
-      modality_ids: [],
-      open_immediately: false,
-      registration_start_date: "",
-      registration_end_date: "",
-    },
+    defaultValues: defaults,
   })
   const [openImmediately, selectedIds, start, end] = useWatch({
     control: form.control,
@@ -90,6 +129,17 @@ export function CreateSeasonForm() {
   return (
     <form onSubmit={form.handleSubmit(onSubmit)} noValidate className="flex flex-wrap items-start gap-8">
       <div className="flex min-w-0 flex-[2_1_35rem] flex-col gap-7">
+        {copiedFrom && (
+          <div className="flex flex-wrap items-center gap-3 rounded-lg bg-card px-4.5 py-4">
+            <RotateCcw className="size-5 shrink-0 text-muted-foreground" aria-hidden />
+            <span className="min-w-0 flex-1 type-body text-text-secondary">
+              Copiado de <b className="text-foreground">{copiedFrom}</b>: modalidades e datas um ano depois.
+            </span>
+            <button type="button" className="text-sm font-bold text-text-secondary hover:text-foreground" onClick={onStartOver}>
+              Começar do zero
+            </button>
+          </div>
+        )}
         <div className="flex flex-wrap gap-4">
           <FormField id="season-name" label="Nome" required error={errors.name?.message} className="flex-[1_1_70%]">
             <input

@@ -17,7 +17,12 @@ vi.mock("@/features/modality", async (importOriginal) => ({
     ],
   }),
 }))
-vi.mock("../hooks/use-seasons", () => ({ useCreateSeason: () => ({ mutate, isPending: false, isError: false }) }))
+const seasons = vi.hoisted(() => ({ list: [] as unknown[], detail: undefined as unknown }))
+vi.mock("../hooks/use-seasons", () => ({
+  useCreateSeason: () => ({ mutate, isPending: false, isError: false }),
+  useSeasons: () => ({ isPending: false, isError: false, data: seasons.list }),
+  useSeason: () => ({ isPending: false, isError: false, data: seasons.detail }),
+}))
 
 const local = (days: number) => {
   const date = new Date(Date.now() + days * 86_400_000)
@@ -28,6 +33,8 @@ describe("CreateSeasonForm", () => {
   beforeEach(() => {
     push.mockReset()
     mutate.mockReset()
+    seasons.list = []
+    seasons.detail = undefined
   })
 
   it("mostra só modalidades ativas e bloqueia envio inválido", async () => {
@@ -53,6 +60,22 @@ describe("CreateSeasonForm", () => {
 
     expect(mutate.mock.calls[0][0]).toMatchObject({ name: "Intercurso 2027", modality_ids: ["m1"], open_immediately: true, rules_document: null })
     expect(push).toHaveBeenCalledWith("/temporadas/s9")
+  })
+
+  it("copia a temporada anterior e deixa começar do zero", async () => {
+    const year = new Date().getFullYear() + 1
+    const previous = { season_id: "s0", name: `Intercurso ${year - 1}`, year: year - 1, modality_ids: ["m1", "m2"], registration_start_date: null, registration_end_date: null }
+    seasons.list = [previous]
+    seasons.detail = previous
+    render(<CreateSeasonForm />)
+    expect(screen.getByText(`Intercurso ${year - 1}`, { selector: "b" })).toBeTruthy()
+    expect((screen.getByLabelText(/Nome/) as HTMLInputElement).value).toBe(`Intercurso ${year}`)
+    expect((screen.getByLabelText(/Ano/) as HTMLInputElement).value).toBe(String(year))
+    expect(screen.getByText("1 modalidade")).toBeTruthy() // a inativa não é copiada
+
+    await userEvent.click(screen.getByRole("button", { name: "Começar do zero" }))
+    expect((screen.getByLabelText(/Nome/) as HTMLInputElement).value).toBe("")
+    expect(screen.getByText("0 modalidades")).toBeTruthy()
   })
 
   it("recusa regulamento em formato inválido", async () => {

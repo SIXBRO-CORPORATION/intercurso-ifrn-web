@@ -2,6 +2,7 @@
 
 import { useState } from "react"
 import { Flag, LoaderCircle } from "lucide-react"
+import { useBrackets } from "@/features/bracket"
 import { FormField, formFieldClass } from "@/shared/components/form-field"
 import { Page } from "@/shared/components/page"
 import { InlineError } from "@/shared/components/request-states"
@@ -21,11 +22,13 @@ function pendingLabel(count: number) {
 /** Encerrar a temporada (modo da própria tela da temporada): checklist à esquerda, confirmação pelo nome à direita. */
 export function FinishSeasonView({ season, onBack }: { season: SeasonDetail; onBack: () => void }) {
   const finish = useFinishSeason(season.season_id)
+  const brackets = useBrackets(season.season_id)
   const pending = usePendingMatches(season.season_id, season.status === "IN_PROGRESS")
   const [typed, setTyped] = useState("")
   const checking = season.status === "IN_PROGRESS" && pending.isPending
   const block = pending.isError ? "Não foi possível verificar as partidas pendentes." : getFinishBlock(season.status, pending.data ?? 0)
   const ready = !checking && !block
+  const finishedBrackets = brackets.data?.filter((bracket) => bracket.status === "FINISHED").length ?? 0
 
   return (
     <Page
@@ -47,6 +50,11 @@ export function FinishSeasonView({ season, onBack }: { season: SeasonDetail; onB
             <ul className="flex flex-col gap-2.5">
               <CheckItem ok={season.status === "IN_PROGRESS"}>Temporada em andamento</CheckItem>
               {!pending.isError && season.status === "IN_PROGRESS" && <CheckItem ok={pending.data === 0}>{pendingLabel(pending.data ?? 0)}</CheckItem>}
+              {brackets.data && brackets.data.length > 0 && (
+                <CheckItem ok={finishedBrackets === brackets.data.length}>
+                  {finishedBrackets} de {brackets.data.length} {brackets.data.length === 1 ? "chave encerrada" : "chaves encerradas"}
+                </CheckItem>
+              )}
             </ul>
           )}
           {block && !checking && <p className="type-small text-faint">{block}</p>}

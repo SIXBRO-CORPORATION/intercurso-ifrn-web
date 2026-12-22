@@ -20,7 +20,7 @@ import { SidebarTeams } from "./sidebar-teams"
 
 const FOCUS = "outline-none focus-visible:ring-3 focus-visible:ring-ring"
 
-type Entry = { path: string; label: string; icon: LucideIcon; mobile?: boolean }
+type Entry = { path: string; label: string; icon: LucideIcon; mobile?: boolean; group?: string }
 
 /** Mesa e Corrigir lances fazem parte do Hoje: o item dele fica marcado nessas rotas. */
 const TODAY_PATHS: string[] = [ROUTES.matchConsole.path, ROUTES.matchCorrections.path]
@@ -33,20 +33,23 @@ function activePath(pathname: string, entries: Entry[]) {
 
 type NavProps = { entries: Entry[]; active?: string; monitor?: boolean }
 
-function SideLink({ entry: { path, label, icon: Icon }, active }: { entry: Entry; active?: string }) {
+function SideLink({ entry: { path, label, icon: Icon, group }, active }: { entry: Entry; active?: string }) {
   return (
-    <Link
-      href={path}
-      title={label}
-      aria-current={active === path ? "page" : undefined}
-      className={cn(
-        "group flex size-13 items-center justify-center gap-3.5 rounded-md font-semibold text-muted-foreground hover:text-foreground aria-[current=page]:bg-muted aria-[current=page]:font-extrabold aria-[current=page]:text-foreground side:h-11 side:w-full side:justify-start side:gap-3.5 side:px-3.5",
-        FOCUS,
-      )}
-    >
-      <Icon className="size-5.5 shrink-0 text-faint group-aria-[current=page]:text-foreground" aria-hidden />
-      <span className="sr-only side:not-sr-only side:whitespace-nowrap!">{label}</span>
-    </Link>
+    <>
+      {group && <span className="mt-3.5 mb-1 hidden px-3.5 text-[0.6875rem] font-extrabold tracking-[0.1em] text-faint uppercase side:block">{group}</span>}
+      <Link
+        href={path}
+        title={label}
+        aria-current={active === path ? "page" : undefined}
+        className={cn(
+          "group flex size-13 items-center justify-center gap-3.5 rounded-md font-semibold text-muted-foreground hover:text-foreground aria-[current=page]:bg-muted aria-[current=page]:font-extrabold aria-[current=page]:text-foreground side:h-11 side:w-full side:justify-start side:gap-3.5 side:px-3.5",
+          FOCUS,
+        )}
+      >
+        <Icon className="size-5.5 shrink-0 text-faint group-aria-[current=page]:text-foreground" aria-hidden />
+        <span className="sr-only side:not-sr-only side:whitespace-nowrap!">{label}</span>
+      </Link>
+    </>
   )
 }
 

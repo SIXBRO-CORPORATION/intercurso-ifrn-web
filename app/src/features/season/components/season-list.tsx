@@ -2,7 +2,7 @@
 
 import Image from "next/image"
 import Link from "next/link"
-import { ArrowRight, Plus } from "lucide-react"
+import { Plus } from "lucide-react"
 import logo from "@/assets/logo-intercurso_branca.png"
 import { href } from "@/core/routes/route-registry"
 import { sectionLabelClass } from "@/shared/components/form-field"
@@ -12,6 +12,7 @@ import { Badge } from "@/shared/components/ui/badge"
 import { Button } from "@/shared/components/ui/button"
 import { SEASON_STATUS_BADGES } from "../constants"
 import { useSeasons } from "../hooks/use-seasons"
+import { SeasonDetailView } from "./season-detail-view"
 import type { Season } from "../schemas/season-schema"
 import { getRegistrationPeriodLabel } from "../utils/registration-period"
 
@@ -36,16 +37,18 @@ export function SeasonList() {
   }
 
   const current = seasons.data.find((season) => season.status !== "FINISHED")
+  // Com temporada em curso, o menu "Temporada" abre direto nela; sem ela, vem a entrada para começar outra.
+  if (current) return <SeasonDetailView id={current.season_id} root />
   const others = seasons.data.filter((season) => season !== current)
   const nextYear = Math.max(new Date().getFullYear(), ...seasons.data.map((season) => season.year + 1))
   const lastFinished = others.find((season) => season.status === "FINISHED")
 
   return (
-    <Page title={TITLE} subtitle={current ? `${current.name} é a temporada atual.` : "Nenhum Intercurso rolando agora."}>
+    <Page title={TITLE} subtitle="Nenhum Intercurso rolando agora.">
       <section className="flex flex-wrap items-center gap-10 rounded-3xl bg-card p-7 rail:p-12">
         <div className="flex flex-[1_1_22.5rem] flex-col items-start gap-3.5">
           <Image src={logo} alt="" width={36} height={62} className="h-15.5 w-auto" />
-          {current ? <CurrentSeason season={current} /> : <StartSeason year={nextYear} lastFinished={lastFinished} />}
+          <StartSeason year={nextYear} lastFinished={lastFinished} />
         </div>
         <div className="flex min-w-0 flex-[1_1_23.75rem] flex-col gap-3">
           <span className={sectionLabelClass}>{others.every((season) => season.status === "FINISHED") ? "Temporadas anteriores" : "Outras temporadas"}</span>
@@ -69,29 +72,12 @@ function StartSeason({ year, lastFinished }: { year: number; lastFinished?: Seas
     <>
       <h2 className="text-[2.5rem] leading-11 font-extrabold tracking-[-0.02em]">Comece o Intercurso {year}</h2>
       <p className="max-w-110 text-base leading-[1.4375rem] text-muted-foreground">
-        {lastFinished ? `A de ${lastFinished.year} foi encerrada. ` : ""}A nova temporada começa como rascunho: você escolhe as modalidades e as datas das inscrições.
+        {lastFinished ? `A de ${lastFinished.year} foi encerrada. ` : ""}Começar de novo copia as modalidades e as datas da anterior; você só ajusta o que mudou.
       </p>
       <Button asChild size="lg" className="h-14 px-6.5">
         <Link href={href("seasonCreate")}>
           <Plus aria-hidden />
           Nova temporada
-        </Link>
-      </Button>
-    </>
-  )
-}
-
-function CurrentSeason({ season }: { season: Season }) {
-  const badge = SEASON_STATUS_BADGES[season.status]
-  return (
-    <>
-      <Badge variant={badge.variant}>{badge.label}</Badge>
-      <h2 className="text-[2.5rem] leading-11 font-extrabold tracking-[-0.02em]">{season.name}</h2>
-      <p className="max-w-110 text-base leading-[1.4375rem] text-muted-foreground">{getRegistrationPeriodLabel(season)}</p>
-      <Button asChild size="lg" className="h-14 px-6.5">
-        <Link href={href("season", { id: season.season_id })}>
-          Abrir temporada
-          <ArrowRight aria-hidden />
         </Link>
       </Button>
     </>

@@ -8,6 +8,8 @@ import { CloseRegistrationDialog, DatesForm, ReopenRegistrationDialog } from "./
 
 const repo = vi.hoisted(() => ({ finishSeason: vi.fn(), countPendingMatches: vi.fn(), editSeasonDates: vi.fn(), closeSeasonRegistration: vi.fn(), reopenSeasonRegistration: vi.fn() }))
 vi.mock("../repositories/season-repository", () => repo)
+const brackets = vi.hoisted(() => ({ data: [] as { status: string }[] }))
+vi.mock("@/features/bracket", () => ({ useBrackets: () => ({ data: brackets.data }) }))
 
 const season: SeasonDetail = {
   season_id: "s1",
@@ -26,7 +28,10 @@ const season: SeasonDetail = {
 const renderUi = (ui: React.ReactNode) =>
   render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } })}>{ui}</QueryClientProvider>)
 
-beforeEach(() => Object.values(repo).forEach((fn) => fn.mockReset()))
+beforeEach(() => {
+  Object.values(repo).forEach((fn) => fn.mockReset())
+  brackets.data = []
+})
 
 describe("CloseRegistrationDialog", () => {
   it("mostra a contagem das equipes e fecha ao confirmar", async () => {
@@ -86,6 +91,13 @@ describe("FinishSeasonView", () => {
     expect(await screen.findByText("2 partidas pendentes")).toBeTruthy()
     expect(screen.getByText(/Há 2 partidas pendentes/)).toBeTruthy()
     expect((screen.getByRole("button", { name: "Encerrar a temporada" }) as HTMLButtonElement).disabled).toBe(true)
+  })
+
+  it("mostra quantas chaves já foram encerradas", async () => {
+    brackets.data = [{ status: "FINISHED" }, { status: "ACTIVE" }]
+    repo.countPendingMatches.mockResolvedValue(0)
+    renderUi(<FinishSeasonView season={running} onBack={vi.fn()} />)
+    expect(await screen.findByText("1 de 2 chaves encerradas")).toBeTruthy()
   })
 
   it("só confirma com o nome exato da temporada", async () => {
