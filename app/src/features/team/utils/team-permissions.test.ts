@@ -54,7 +54,11 @@ describe("getRemovePermission", () => {
     it("libera o dono em rascunho e bloqueia depois do envio", () => {
         expect(getRemovePermission(makeTeam(), owner, member("ana"))).toEqual({ state: "allowed" })
         expect(getRemovePermission(makeTeam({ status: "APPROVED" }), owner, member("ana")).state).toBe("blocked")
-        expect(getRemovePermission(makeTeam({ status: "APPROVED" }), monitor, member("ana"))).toEqual({ state: "allowed" })
+    })
+
+    it("não oferece remover ao monitor, porque o backend recusa", () => {
+        expect(getRemovePermission(makeTeam(), monitor, member("ana")).state).toBe("hidden")
+        expect(getRemovePermission(makeTeam({ status: "APPROVED" }), monitor, member("ana")).state).toBe("hidden")
     })
 
     it("esconde de quem não gerencia", () => {

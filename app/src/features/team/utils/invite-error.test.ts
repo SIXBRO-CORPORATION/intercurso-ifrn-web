@@ -14,6 +14,9 @@ describe("parseInviteError", () => {
         [400, "Gênero incompatível com a modalidade", "gender"],
         [400, "Inscrições fechadas para a temporada", "closed"],
         [400, "Convite inativo", "inactive"],
+        [400, "Você já participa de um time nessa modalidade", "other_team"],
+        [400, "O time atingiu o limite máximo de membros", "full"],
+        [400, "Este convite não está mais ativo", "inactive"],
     ])("classifica %i %s como %s", (status, error, kind) => {
         expect(parseInviteError(respond(status, { error })).kind).toBe(kind)
     })

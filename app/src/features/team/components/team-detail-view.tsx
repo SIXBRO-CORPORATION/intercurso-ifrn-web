@@ -92,7 +92,7 @@ function TeamDetailContent({ team, viewer }: { team: TeamDetail; viewer: TeamVie
                     {building && invite.state !== "hidden" && team.invite_token && (
                         <TeamInvitePanel key={team.invite_token} team={team} token={team.invite_token} minMembers={rule?.min_members ?? team.members.length} registrationEnd={registrationEnd} />
                     )}
-                    {(phase === "submitted" || phase === "adjust") && <SubmissionTimeline team={team} viewer={viewer} onReopen={() => setAction({ kind: "returnToDraft" })} />}
+                    {(phase === "submitted" || phase === "adjust") && <SubmissionTimeline team={team} />}
                     {(phase === "submitted" || phase === "adjust") && <YourDonation team={team} viewer={viewer} />}
                     <TeamActivity items={buildActivity(team, viewer.userId, now)} />
                 </div>

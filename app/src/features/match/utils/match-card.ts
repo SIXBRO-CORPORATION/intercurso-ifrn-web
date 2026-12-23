@@ -33,6 +33,11 @@ export function stageLabel(match: Pick<Match, "group_name" | "match_category">) 
   return match.group_name ?? ((match.match_category && STAGE_LABELS[match.match_category]) || null)
 }
 
+/** "Futsal, Grupo A, Quadra 1": o título com o local, quando há. */
+export function matchTitleWithLocation(match: Parameters<typeof matchTitle>[0] & Pick<Match, "location">) {
+  return [matchTitle(match), match.location].filter(Boolean).join(", ")
+}
+
 export function formatScheduledSlot(iso: string | null) {
   if (!iso) return null
   const date = parseISO(iso)

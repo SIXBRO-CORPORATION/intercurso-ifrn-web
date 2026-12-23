@@ -113,7 +113,7 @@ Padrões de nome (dentro de `app/src/features/<f>/`):
 | `season` | `/temporadas/:id` | MONITOR | `(dashboard)/temporadas/[id]` | `season/components/season-detail-view.tsx` (encerrar é um modo dela: `finish-season-view.tsx`) |
 | `registrations` | `/inscricoes` | MONITOR | `(dashboard)/inscricoes` | `team/components/review-queue-view.tsx` ("Inscrições": fila de equipes enviadas, prontas e travadas; aprovar em lote) |
 | `donationDesk` | `/inscricoes/balcao` | MONITOR | `(dashboard)/inscricoes/balcao` | `team/components/donation-desk-view.tsx` ("Balcão de doações": busca por nome, setas e Enter confirmam) |
-| `registration` | `/inscricoes/:id` | MONITOR | `(dashboard)/inscricoes/[id]` | `team/components/team-review-view.tsx` ("Analisar equipe": integrantes, doações, checklist, aprovar, pedir ajuste, remover) |
+| `registration` | `/inscricoes/:id` | MONITOR | `(dashboard)/inscricoes/[id]` | `team/components/team-review-view.tsx` ("Analisar equipe": integrantes, doações, checklist, aprovar, pedir ajuste) |
 | `manageUsers` | `/usuarios` | ADMIN | `(dashboard)/usuarios` | `users/components/user-admin-view.tsx` |
 | `retrospective` | `/retrospectiva` | público | `(public)/retrospectiva` | `retrospective/components/retrospective-view.tsx` |
 | `teamRetrospective` | `/retrospectiva/equipes/:id` | USER | `(dashboard)/retrospectiva/equipes/[id]` | `retrospective/components/team-retrospective-view.tsx` |
@@ -226,7 +226,10 @@ app/
   `utils/team-submission.ts` com a regra da modalidade, o gênero dos integrantes e o período de inscrições; `can_submit`, `submit_blocked_reason`,
   `rejection_reason` e `can_return_to_draft` do detalhe são opcionais e complementam a regra local (nomes a confirmar com o backend).
 - "Montando" e "Fechado" não existem na API: o rascunho vira "Fechado" na UI quando atinge o mínimo da modalidade (`getRoomPhase`). `REJECTED` aparece
-  como "Precisa de ajuste" e "Reabrir o time" usa `PATCH /api/team/:id/return-to-draft` (a confirmar com o backend para o status REJECTED).
+  como "Precisa de ajuste" e só nesse status há "Reabrir o time" (`PATCH /api/team/:id/return-to-draft`): o backend não reabre equipe em análise.
+- Contrato do detalhe da equipe (`team-detail-schema.ts` traduz a API): `donation_status` vira `has_donated`, `gender` "M"/"F" vira "MALE"/"FEMALE", `submmited_at`
+  (com dois "m") vira `submitted_at` e o adversário do `next_match` é a equipe de `team1`/`team2` com outro `team_id`. Remover integrante é só do dono, em rascunho.
+- O local do jogo (`location`) aparece na partida, em Jogos, no Início e no Hoje.
 - `GET /api/team` devolve ao aluno só as equipes dele, então a contagem "N equipes até agora" e a checagem prévia de nome repetido não são possíveis: o nome repetido
   vem da recusa 400 do backend (`isTeamNameTakenError`). O detalhe da equipe responde 400 (não 403/404) para "Time não encontrado" e "sem permissão"; monitor e admin
   não veem equipes em rascunho. `getTeamLoadErrorKind` trata esses 400.
@@ -242,7 +245,7 @@ app/
   Na mesa e em Corrigir lances o item Hoje fica marcado. A tela pública da partida mostra "Abrir a mesa" (ou "Corrigir lances", se encerrada)
   só para monitor e admin fora da visão de aluno; o design não prevê esse atalho.
 - Hoje (`/hoje`, fluxo M1 do design, `monitor-match-list-view.tsx`): ao vivo, "A seguir" (card da próxima), "Depois" e "Encerradas", com o painel "Seu dia". Os filtros
-  de dia, modalidade e situação (na URL) não existem no design e seguem o padrão da lista pública. Cada linha e o botão "Abrir a mesa" levam à mesa (`/partidas/:id/mesa`); partidas encerradas levam a "Corrigir lances" (`/partidas/:id/corrigir`). Lacunas com o backend: local ("Ginásio"), times aprovados e nº de atletas,
+  de dia, modalidade e situação (na URL) não existem no design e seguem o padrão da lista pública. Cada linha e o botão "Abrir a mesa" levam à mesa (`/partidas/:id/mesa`); partidas encerradas levam a "Corrigir lances" (`/partidas/:id/corrigir`). Lacunas com o backend: times aprovados e nº de atletas,
   mesa/monitor atribuído a cada partida ("na sua mesa") e o aviso "Antes das 14:00" (atleta suspensa, partidas sem horário) não vêm na partida e ficaram de fora.
 - Inscrições (fluxo M3 do design): a fila (`useReviewQueue`) lista as equipes da temporada ativa e busca o detalhe de cada enviada, porque a lista não traz
   doações nem gênero. "Prontas" e "travadas" vêm de `utils/team-review.ts` (integrantes, doações e cota de gênero da modalidade mista). Lacunas com o backend:
@@ -254,6 +257,6 @@ app/
   `DELETE event/:event_id`). Iniciar e encerrar pedem segurar o botão (`hold-button.tsx`); gol, cartão e pênalti têm o aviso "Desfazer" por 5 s e Ctrl Z abre a confirmação; ambos apagam pelo `event_id` do lance mostrado, não pelo "último". O impacto de apagar
   um lance (placar antes e depois, vencedora, 2º amarelo com expulsão, set já fechado) é calculado na UI em `utils/event-impact.ts`; depois de apagar, o `correction_alert` do backend aparece na tela.
   Lacunas com o backend, deixadas de fora: motivo da correção (o `DELETE` não recebe motivo) e o histórico de correções; tarefas no Hoje e aviso à torcida; fila offline do lance; mesa atribuída a um monitor,
-  "Passar a mesa" e "pessoas seguem este jogo"; local ("Ginásio"); "avança à semi" no encerramento. O desempate do mata-mata segue `tiebreak_mode` da modalidade (pênaltis, prorrogação repetida até desempatar ou ponto em quadra). O vencedor (`winner_id`) não muda sozinho ao apagar um lance de partida
+  "Passar a mesa" e "pessoas seguem este jogo"; local ("Ginásio") na mesa; "avança à semi" no encerramento. O desempate do mata-mata segue `tiebreak_mode` da modalidade (pênaltis, prorrogação repetida até desempatar ou ponto em quadra). O vencedor (`winner_id`) não muda sozinho ao apagar um lance de partida
   encerrada: o aviso manda conferir o chaveamento. "Corrigir" um lance é apagar e lançar de novo; não há edição.
 - Não há MSW nem Playwright instalados.

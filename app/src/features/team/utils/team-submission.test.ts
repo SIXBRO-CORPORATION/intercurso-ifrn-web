@@ -80,15 +80,15 @@ describe("getSubmitPermission", () => {
 })
 
 describe("getReturnToDraftPermission", () => {
-    it("libera ao dono com a equipe em análise", () => {
-        expect(getReturnToDraftPermission(makeTeam({ status: "SUBMITTED" }), owner).state).toBe("allowed")
+    it("libera ao dono só com ajuste pedido", () => {
+        expect(getReturnToDraftPermission(makeTeam({ status: "SUBMITTED" }), owner).state).toBe("hidden")
         expect(getReturnToDraftPermission(makeTeam({ status: "REJECTED" }), owner).state).toBe("allowed")
     })
 
     it("esconde para quem não é dono, em outros status ou quando o backend nega", () => {
         expect(getReturnToDraftPermission(makeTeam({ status: "SUBMITTED" }), ana).state).toBe("hidden")
         expect(getReturnToDraftPermission(makeTeam({ status: "APPROVED" }), owner).state).toBe("hidden")
-        expect(getReturnToDraftPermission(makeTeam({ status: "SUBMITTED", can_return_to_draft: false }), owner).state).toBe("hidden")
+        expect(getReturnToDraftPermission(makeTeam({ status: "REJECTED", can_return_to_draft: false }), owner).state).toBe("hidden")
     })
 })
 

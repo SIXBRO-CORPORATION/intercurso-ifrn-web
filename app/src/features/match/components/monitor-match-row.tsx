@@ -3,7 +3,7 @@ import { ChevronRight } from "lucide-react"
 import { href } from "@/core/routes/route-registry"
 import { Avatar } from "@/shared/components/ui/avatar"
 import type { Match } from "../types/match"
-import { formatScheduledSlot, matchTitle, teamsLabel } from "../utils/match-card"
+import { formatScheduledSlot, matchTitleWithLocation, teamsLabel } from "../utils/match-card"
 import { MatchRow } from "./match-row"
 
 const linkClass = "flex items-center gap-3 px-4 py-3.5 outline-none hover:bg-selected focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-inset sm:px-5"
@@ -16,7 +16,7 @@ export function MonitorMatchRow({ match, limit = null }: { match: Match; limit?:
     return (
       <Link href={target} className={linkClass}>
         <div className="min-w-0 flex-1">
-          <MatchRow match={match} caption={match.modality_name} limit={limit} />
+          <MatchRow match={match} caption={match.modality_name} meta={match.location ?? undefined} limit={limit} />
         </div>
         <ChevronRight className="size-4.5 shrink-0 text-faint" aria-hidden />
       </Link>
@@ -33,7 +33,7 @@ export function MonitorMatchRow({ match, limit = null }: { match: Match; limit?:
       </span>
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
         <span className="truncate font-extrabold">{teamsLabel(match)}</span>
-        <span className="type-small truncate text-muted-foreground">{matchTitle(match)}</span>
+        <span className="type-small truncate text-muted-foreground">{matchTitleWithLocation(match)}</span>
       </span>
       <ChevronRight className="size-4.5 shrink-0 text-faint" aria-hidden />
     </Link>

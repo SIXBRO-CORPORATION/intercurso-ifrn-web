@@ -62,9 +62,9 @@ export function getSubmitPermission(team: TeamDetail, viewer: TeamViewer, rule: 
     return reason ? { state: "blocked", reason } : { state: "allowed" }
 }
 
-/** Reabrir o time: só o dono, com a equipe em análise ou com ajuste pedido, e se o backend não disse que não. */
+/** Reabrir o time: só o dono, com ajuste pedido (o backend não reabre equipe em análise), e se o backend não disse que não. */
 export function getReturnToDraftPermission(team: Pick<TeamDetail, "status" | "owner_id" | "can_return_to_draft">, viewer: TeamViewer): Permission {
-    if ((team.status !== "SUBMITTED" && team.status !== "REJECTED") || !isOwner(team, viewer) || team.can_return_to_draft === false) return { state: "hidden" }
+    if (team.status !== "REJECTED" || !isOwner(team, viewer) || team.can_return_to_draft === false) return { state: "hidden" }
     return { state: "allowed" }
 }
 

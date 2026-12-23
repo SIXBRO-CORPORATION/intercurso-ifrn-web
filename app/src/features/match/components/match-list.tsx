@@ -110,7 +110,7 @@ export function MatchList({ season }: { season: Season }) {
             aria-current={split && m === selected ? "true" : undefined}
             className="block rounded-[0.875rem] p-3 outline-none hover:bg-card focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-inset aria-[current=true]:bg-muted"
           >
-            <MatchRow match={m} caption={m.modality_name} limit={clockLimit(modalities.data?.find((x) => x.modality_id === m.modality_id), m.current_period)} />
+            <MatchRow match={m} caption={m.modality_name} meta={m.location ?? undefined} limit={clockLimit(modalities.data?.find((x) => x.modality_id === m.modality_id), m.current_period)} />
           </Link>
         </li>
       ))}

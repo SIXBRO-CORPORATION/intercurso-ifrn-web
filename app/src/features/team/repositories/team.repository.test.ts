@@ -129,8 +129,13 @@ describe("detalhe da equipe", () => {
         owner_id: "u1",
         captain_id: "u1",
         invite_token: "tok",
-        next_match: { match_id: "m1", scheduled_date: "2026-12-12T15:30:00Z", opponent_name: "Tigres" },
-        members: [{ user_id: "u1", name: "Ana", has_donated: true, joined_at: "2026-11-01T10:00:00Z" }, { user_id: "u2", name: "Bia" }],
+        submmited_at: "2026-11-02T10:00:00Z",
+        next_match: { match_id: "m1", scheduled_date: "2026-12-12T15:30:00Z", team1: { team_id: "t1", name: "Falcões" }, team2: { team_id: "t2", name: "Tigres" } },
+        members: [
+            { user_id: "u1", name: "Ana", donation_status: "DONATION_CONFIRMED", gender: "F", joined_at: "2026-11-01T10:00:00Z" },
+            { user_id: "u2", name: "Bia", donation_status: "DONATION_PENDING", gender: "M" },
+            { user_id: "u3", name: "Caio" },
+        ],
     }
 
     it("busca a equipe e valida membros, convite e próximo jogo", async () => {
@@ -139,7 +144,15 @@ describe("detalhe da equipe", () => {
         expect(calls[0].url).toBe("/api/team/t1")
         expect(team.invite_token).toBe("tok")
         expect(team.next_match?.opponent_name).toBe("Tigres")
-        expect(team.members[1].has_donated).toBe(false)
+        expect(team.members.map((member) => member.has_donated)).toEqual([true, false, false])
+        expect(team.members.map((member) => member.gender)).toEqual(["FEMALE", "MALE", undefined])
+        expect(team.submitted_at).toBe("2026-11-02T10:00:00Z")
+    })
+
+    it("deixa o adversário em aberto quando só a própria equipe está definida", async () => {
+        reply = { data: { ...detail, next_match: { match_id: "m1", team1: null, team2: { team_id: "t1", name: "Falcões" } } } }
+        const team = await getTeam("t1", signal)
+        expect(team.next_match?.opponent_name).toBeUndefined()
     })
 
     it("aceita equipe sem membros, sem convite e sem próximo jogo", async () => {

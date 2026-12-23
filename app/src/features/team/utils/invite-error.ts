@@ -23,12 +23,12 @@ const MESSAGES: Record<Exclude<InviteErrorKind, "blocked" | "retry">, string> = 
 
 /** Palavras que o backend usa em cada bloqueio, já sem acento e em minúsculas. */
 const RULES: [Exclude<InviteErrorKind, "blocked" | "retry" | "session">, RegExp][] = [
-    ["other_team", /outra equipe|outro time|mesma modalidade/],
-    ["already_member", /ja (e|eh) (membro|integrante)|ja (faz parte|participa|pertence)|ja esta (na|nesta) equipe/],
-    ["full", /cheia|completa|lotada|limite de (membros|integrantes)|numero maximo/],
+    ["other_team", /outra equipe|outro time|mesma modalidade|um (time|equipe) (nessa|nesta|dessa|desta) modalidade/],
+    ["already_member", /ja (e|eh) (membro|integrante)|ja (faz parte|pertence)|ja esta (na|nesta) equipe/],
+    ["full", /cheia|completa|lotada|limite (maximo )?de (membros|integrantes)|numero maximo/],
     ["gender", /genero|sexo/],
     ["closed", /inscric(ao|oes)/],
-    ["inactive", /inativo|desativado|expirado|revogado/],
+    ["inactive", /inativo|nao esta (mais )?ativo|desativado|expirado|revogado/],
     ["not_found", /nao (foi )?encontrad|inexistente|invalido/],
 ]
 

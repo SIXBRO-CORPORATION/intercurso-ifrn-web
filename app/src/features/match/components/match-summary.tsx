@@ -1,7 +1,7 @@
 "use client"
 
 import Link from "next/link"
-import { ChevronRight, Timer } from "lucide-react"
+import { ChevronRight, MapPin, Timer } from "lucide-react"
 import { href } from "@/core/routes/route-registry"
 import { EmptyState, ErrorState } from "@/shared/components/request-states"
 import { Button } from "@/shared/components/ui/button"
@@ -64,6 +64,13 @@ export function MatchPreview({ match }: { match: MatchDetail }) {
           )}
         </Scoreboard>
       </section>
+      {scheduled && match.location && (
+        <p className="flex w-fit items-center gap-3 rounded-lg bg-card px-4.5 py-3.5 text-text-secondary">
+          <MapPin className="size-5 text-muted-foreground" aria-hidden />
+          <span className="sr-only">Local: </span>
+          {match.location}
+        </p>
+      )}
       {duration && (
         <p className="flex w-fit items-center gap-3 rounded-lg bg-card px-4.5 py-3.5 text-text-secondary">
           <Timer className="size-5 text-muted-foreground" aria-hidden />

@@ -94,9 +94,8 @@ function steps(team: TeamDetail): Step[] {
     ]
 }
 
-/** Etapas da inscrição; o dono pode reabrir o time enquanto está em análise. */
-export function SubmissionTimeline({ team, viewer, onReopen }: Pick<Props, "team" | "viewer"> & { onReopen: () => void }) {
-    const reopen = getReturnToDraftPermission(team, viewer)
+/** Etapas da inscrição. */
+export function SubmissionTimeline({ team }: Pick<Props, "team">) {
     return (
         <section aria-labelledby="team-timeline-title" className="flex flex-col gap-5 rounded-2xl bg-card p-6">
             <h2 id="team-timeline-title" className="type-h2">
@@ -115,11 +114,6 @@ export function SubmissionTimeline({ team, viewer, onReopen }: Pick<Props, "team
                     </li>
                 ))}
             </ol>
-            {reopen.state === "allowed" && team.status === "SUBMITTED" && (
-                <Button type="button" variant="secondary" className="self-start" onClick={onReopen}>
-                    <Undo2 aria-hidden /> Reabrir o time
-                </Button>
-            )}
         </section>
     )
 }

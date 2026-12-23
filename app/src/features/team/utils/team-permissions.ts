@@ -11,7 +11,7 @@ const HIDDEN: Permission = { state: "hidden" }
 const ALLOWED: Permission = { state: "allowed" }
 const blocked = (reason: string): Permission => ({ state: "blocked", reason })
 
-export const LOCKED_REASON = "Depois do envio, só o monitor altera a equipe."
+export const LOCKED_REASON = "Depois do envio, a equipe fica fechada."
 export const OWNER_LEAVE_REASON = "O dono não pode sair da equipe. Exclua a equipe se não quiser mais participar."
 
 export const isStaff = (viewer: TeamViewer) => hasRole(viewer.role, "MONITOR")
@@ -32,9 +32,10 @@ export function getCaptainPermission(team: Pick<TeamDetail, "owner_id" | "captai
 }
 
 export function getRemovePermission(team: Pick<TeamDetail, "owner_id" | "status">, viewer: TeamViewer, member: Pick<TeamMember, "user_id">): Permission {
-    if (!manages(team, viewer)) return HIDDEN
+    // O backend só aceita a remoção feita pelo dono, e só em rascunho.
+    if (!isOwner(team, viewer)) return HIDDEN
     if (team.owner_id === member.user_id) return HIDDEN
-    return canChangeMembers(team, viewer)
+    return team.status === "DRAFT" ? ALLOWED : blocked(LOCKED_REASON)
 }
 
 /** Sair só vale para quem está na equipe; o dono, que não pode sair, vê o motivo. */

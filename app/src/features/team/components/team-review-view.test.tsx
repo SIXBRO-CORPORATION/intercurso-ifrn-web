@@ -50,7 +50,6 @@ beforeEach(() => {
     repository.approveTeam.mockResolvedValue(undefined)
     repository.rejectTeam.mockResolvedValue(undefined)
     repository.confirmMemberDonation.mockResolvedValue(undefined)
-    repository.removeTeamMember.mockResolvedValue(undefined)
 })
 
 describe("TeamReviewView", () => {
@@ -100,13 +99,11 @@ describe("TeamReviewView", () => {
         expect(screen.queryByText("Pedir ajuste: Informática B")).toBeNull()
     })
 
-    it("remove um integrante só depois de confirmar", async () => {
+    it("não oferece remover integrante, ação que o backend só aceita do dono", async () => {
         repository.getTeam.mockResolvedValue(makeTeam())
         setup()
-        await userEvent.click(await screen.findByRole("button", { name: /Remover, Enzo Medeiros/ }))
-        expect(repository.removeTeamMember).not.toHaveBeenCalled()
-        await userEvent.click(screen.getByRole("button", { name: "Remover da equipe" }))
-        await vi.waitFor(() => expect(repository.removeTeamMember).toHaveBeenCalledWith("t1", "u2"))
+        expect(await screen.findByRole("heading", { name: "Informática B" })).toBeTruthy()
+        expect(screen.queryByRole("button", { name: /Remover/ })).toBeNull()
     })
 
     it("fora de análise informa o status atual e não oferece aprovar", async () => {
