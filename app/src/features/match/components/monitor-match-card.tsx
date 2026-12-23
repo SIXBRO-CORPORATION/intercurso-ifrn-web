@@ -4,7 +4,7 @@ import { href } from "@/core/routes/route-registry"
 import { Avatar } from "@/shared/components/ui/avatar"
 import { Button } from "@/shared/components/ui/button"
 import type { Match } from "../types/match"
-import { formatScheduledSlot, matchTitle } from "../utils/match-card"
+import { formatScheduledSlot, matchTitleWithLocation } from "../utils/match-card"
 import { countdownLabel } from "../utils/match-day"
 
 /** A próxima partida do dia, em destaque, com o caminho direto para ela. */
@@ -16,7 +16,7 @@ export function NextMatchCard({ match, now }: { match: Match; now: Date }) {
   return (
     <article className="flex flex-col gap-6 rounded-3xl bg-card p-5 inset-ring-[1.5px] inset-ring-foreground sm:p-7">
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
-        <p className="type-small font-bold text-muted-foreground">{matchTitle(match)}</p>
+        <p className="type-small font-bold text-muted-foreground">{matchTitleWithLocation(match)}</p>
         {countdown && <p className="font-extrabold">{countdown}</p>}
       </div>
       <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-4">

@@ -22,6 +22,7 @@ export const matchSchema = z.object({
   match_category: z.string().nullable(),
   status: z.enum(MATCH_STATUSES),
   scheduled_date: z.string().nullable(),
+  location: z.string().nullish(),
   team1: matchTeamSchema.nullable(),
   team2: matchTeamSchema.nullable(),
   winner_id: z.string().nullable(),

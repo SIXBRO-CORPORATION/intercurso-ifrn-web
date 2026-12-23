@@ -43,6 +43,10 @@ describe("matchListSchema", () => {
 })
 
 describe("matchSchema", () => {
+  it("lê o local do jogo", () => {
+    expect(matchListSchema.parse(page([{ ...match, location: "Quadra 1" }])).data.items[0].location).toBe("Quadra 1")
+  })
+
   it("aceita group_name ausente e normaliza para null", () => {
     const rest: Partial<typeof match> = { ...match }
     delete rest.group_name

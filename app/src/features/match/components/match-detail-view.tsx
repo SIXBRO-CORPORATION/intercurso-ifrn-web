@@ -18,7 +18,7 @@ import { useMatch } from "../hooks/use-match"
 import { useMatchLive } from "../hooks/use-match-live"
 import type { MatchDetail, MatchTeam } from "../types/match"
 import { resultArt } from "../utils/match-art"
-import { formatClock, isVolleyMatch, matchClockLimit, matchTitle } from "../utils/match-card"
+import { formatClock, isVolleyMatch, matchClockLimit, matchTitle, matchTitleWithLocation } from "../utils/match-card"
 import { slotLabel } from "../utils/match-day"
 import { matchWinnerTeam } from "../utils/match-finish"
 import { hasShootout } from "../utils/match-penalties"
@@ -82,7 +82,7 @@ function MatchScoreboard({ match, connection }: { match: MatchDetail; connection
   const winner = match.status === "FINISHED" ? matchWinnerTeam(match) : null
   const loser = loserIdOf(match)
   const toWin = match.modality_configuration?.sets_to_win
-  const title = [matchTitle(match), volley && toWin ? `melhor de ${toWin * 2 - 1}` : null, live ? null : slotLabel(match.scheduled_date, new Date())?.toLowerCase()]
+  const title = [matchTitleWithLocation(match), volley && toWin ? `melhor de ${toWin * 2 - 1}` : null, live ? null : slotLabel(match.scheduled_date, new Date())?.toLowerCase()]
 
   return (
     <section aria-label="Placar" className="relative overflow-hidden rounded-2xl bg-card">

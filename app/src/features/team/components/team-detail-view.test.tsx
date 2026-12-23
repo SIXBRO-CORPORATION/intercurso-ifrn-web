@@ -160,7 +160,8 @@ describe("TeamDetailView", () => {
         repository.getTeam.mockResolvedValue(makeTeam({ status: "APPROVED" }))
         setup(sessionUser("mon", "MONITOR"))
         await openMemberMenu("Ana Souza")
-        expect((screen.getByRole("menuitem", { name: /Remover do time/ }) as HTMLButtonElement).disabled).toBe(false)
+        expect((screen.getByRole("menuitem", { name: /Tornar capit/ }) as HTMLButtonElement).disabled).toBe(false)
+        expect(screen.queryByRole("menuitem", { name: /Remover do time/ })).toBeNull()
     })
 
     it("não oferece remover o dono nem tornar capitão quem já é", async () => {
@@ -320,11 +321,10 @@ describe("TeamDetailView", () => {
         expect(screen.queryByRole("button", { name: "Reabrir o time" })).toBeNull()
     })
 
-    it("devolve a equipe em análise ao rascunho depois de confirmar", async () => {
+    it("em análise não oferece reabrir o time", async () => {
         repository.getTeam.mockResolvedValue(makeTeam({ status: "SUBMITTED", invite_token: null }))
         setup(sessionUser("owner"))
-        await userEvent.click(await screen.findByRole("button", { name: "Reabrir o time" }))
-        await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Reabrir o time" }))
-        await waitFor(() => expect(repository.returnTeamToDraft).toHaveBeenCalledWith("t1"))
+        expect(await screen.findByText("Inscrita")).toBeTruthy()
+        expect(screen.queryByRole("button", { name: "Reabrir o time" })).toBeNull()
     })
 })

@@ -5,7 +5,7 @@ import Link from "next/link"
 import { ChevronRight, Moon } from "lucide-react"
 import type { RealtimeStatus } from "@/core/realtime/types"
 import { href } from "@/core/routes/route-registry"
-import { LiveClock, MAX_PAGE_SIZE, dayTitle, formatScheduledSlot, isVolleyMatch, matchTitle, mergeLive, useMatches, useMatchesLive, type Match, type MatchFilters } from "@/features/match"
+import { LiveClock, MAX_PAGE_SIZE, dayTitle, formatScheduledSlot, isVolleyMatch, matchTitleWithLocation, mergeLive, useMatches, useMatchesLive, type Match, type MatchFilters } from "@/features/match"
 import { useActiveSeason, type Season } from "@/features/season"
 import { cn } from "@/lib/utils"
 import { toIsoDate } from "@/lib/iso-date"
@@ -45,7 +45,7 @@ function LiveMatch({ match, connection }: { match: Match; connection: RealtimeSt
       className="flex flex-col gap-6 rounded-xl bg-card p-5 outline-none focus-visible:ring-3 focus-visible:ring-ring md:px-8 md:py-7"
     >
       <div className="flex items-center justify-between gap-3">
-        <span className="type-small font-semibold text-muted-foreground">{matchTitle(match)}</span>
+        <span className="type-small font-semibold text-muted-foreground">{matchTitleWithLocation(match)}</span>
         <span className="type-small inline-flex items-center gap-1.5 rounded-full bg-live-soft px-2.5 py-1 font-extrabold whitespace-nowrap text-live tabular-nums">
           <span aria-hidden className="size-1.5 rounded-full bg-live" />
           <span className="sr-only">Ao vivo </span>
@@ -101,7 +101,7 @@ function UpcomingRows({ matches }: { matches: Match[] }) {
                 <span className="type-small text-faint">x</span>
                 <span className={cn("type-body", !match.team2 && "font-normal text-muted-foreground")}>{teamName(match.team2)}</span>
               </span>
-              <span className="type-small font-semibold text-muted-foreground max-md:col-start-2 max-md:row-start-2">{matchTitle(match)}</span>
+              <span className="type-small font-semibold text-muted-foreground max-md:col-start-2 max-md:row-start-2">{matchTitleWithLocation(match)}</span>
               <ChevronRight className="size-5 text-faint max-md:col-start-3 max-md:row-start-1" aria-hidden />
             </Link>
           </li>
@@ -120,7 +120,7 @@ function Results({ matches }: { matches: Match[] }) {
             href={href("match", { id: match.match_id })}
             className="flex flex-col gap-2 px-5 py-4 outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-inset"
           >
-            <span className="text-xs leading-4 font-semibold text-faint">{matchTitle(match)}</span>
+            <span className="text-xs leading-4 font-semibold text-faint">{matchTitleWithLocation(match)}</span>
             {[match.team1, match.team2].map((team, i) => {
               const lost = !!match.winner_id && match.winner_id !== team?.team_id
               return (

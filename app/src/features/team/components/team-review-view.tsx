@@ -15,7 +15,6 @@ import { TEAM_STATUS_LABELS, TEAM_STATUS_VARIANTS } from "../constants"
 import { useApproveTeam } from "../hooks/use-team-actions"
 import { useTeam } from "../hooks/use-team"
 import type { TeamDetail, TeamMember } from "../schemas/team-detail-schema"
-import type { TeamAction } from "../utils/team-action"
 import { sortMembers } from "../utils/team-detail"
 import { getTeamLoadErrorKind, parseTeamActionError } from "../utils/team-error"
 import { getApproveBlockReason, getChecklist } from "../utils/team-review"
@@ -23,7 +22,6 @@ import { activityTimeLabel, shortDayLabel } from "../utils/team-room"
 import { DonationConfirmDialog } from "./donation-confirm-dialog"
 import { MemberAvatar } from "./member-avatar"
 import { RejectTeamDialog } from "./reject-team-dialog"
-import { TeamActionDialog } from "./team-action-dialog"
 
 const BACK = { label: "Inscrições", href: href("registrations") }
 const GENDER_LABELS: Record<string, string> = { MALE: "Masculino", FEMALE: "Feminino" }
@@ -64,7 +62,6 @@ function ReviewContent({ team }: { team: TeamDetail }) {
     const approve = useApproveTeam(team.team_id)
     const [rejecting, setRejecting] = useState(false)
     const [donor, setDonor] = useState<TeamMember | null>(null)
-    const [action, setAction] = useState<TeamAction | null>(null)
     const rule = modalities.data?.find((modality) => modality.modality_id === team.modality_id)
     const checklist = getChecklist(team, rule)
     const blockReason = getApproveBlockReason(team, rule)
@@ -89,7 +86,6 @@ function ReviewContent({ team }: { team: TeamDetail }) {
                                 <th scope="col" className="py-3 pr-4 font-extrabold">Integrante</th>
                                 <th scope="col" className="px-4 py-3 font-extrabold">Gênero</th>
                                 <th scope="col" className="px-4 py-3 font-extrabold">Doação</th>
-                                <th scope="col" className="py-3 pl-4"><span className="sr-only">Ações</span></th>
                             </tr>
                         </thead>
                         <tbody>
@@ -107,11 +103,6 @@ function ReviewContent({ team }: { team: TeamDetail }) {
                                     <td className="px-4 py-3 text-muted-foreground">{GENDER_LABELS[member.gender?.toUpperCase() ?? ""] ?? "Não informado"}</td>
                                     <td className="px-4 py-3">
                                         <DonationCell member={member} canAct={team.status !== "DRAFT"} onConfirm={() => setDonor(member)} />
-                                    </td>
-                                    <td className="py-3 pl-4 text-right">
-                                        <Button size="sm" variant="secondary" aria-label={`Remover, ${member.name}`} onClick={() => setAction({ kind: "remove", member })}>
-                                            Remover
-                                        </Button>
                                     </td>
                                 </tr>
                             ))}
@@ -163,7 +154,6 @@ function ReviewContent({ team }: { team: TeamDetail }) {
             </div>
             {rejecting && <RejectTeamDialog team={team} onClose={() => setRejecting(false)} />}
             {donor && <DonationConfirmDialog teamId={team.team_id} member={donor} onClose={() => setDonor(null)} />}
-            {action && <TeamActionDialog key={action.kind} teamId={team.team_id} teamName={team.name} action={action} team={team} minMembers={rule?.min_members} onClose={() => setAction(null)} />}
         </Page>
     )
 }
